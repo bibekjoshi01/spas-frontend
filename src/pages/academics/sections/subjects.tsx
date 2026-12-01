@@ -111,7 +111,7 @@ export function SubjectsSection() {
         search={{
           value: filters.search,
           onChange: (value) => setFilters({ search: value }),
-          placeholder: "Search by code or name",
+          placeholder: "Search by Code or Name",
         }}
         filters={
           <>
@@ -124,7 +124,7 @@ export function SubjectsSection() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All programs</SelectItem>
+                  <SelectItem value="all">All Programs</SelectItem>
                   {programs.data?.results.map((row) => (
                     <SelectItem key={row.id} value={String(row.id)}>
                       {row.code}
@@ -142,7 +142,7 @@ export function SubjectsSection() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All semesters</SelectItem>
+                <SelectItem value="all">All Semesters</SelectItem>
                 {Array.from({ length: 8 }, (_, index) => index + 1).map(
                   (number) => (
                     <SelectItem key={number} value={String(number)}>
@@ -188,7 +188,7 @@ export function SubjectsSection() {
             </Button>
           ) : null
         }
-        emptyTitle="No subjects here"
+        emptyTitle="No Subjects Here"
         emptyMessage="A subject sits in one semester of one program's curriculum."
         columns={[
           {
@@ -275,7 +275,7 @@ export function SubjectsSection() {
         key={importProgram}
         open={isImporting}
         onOpenChange={setIsImporting}
-        title="Import subjects"
+        title="Import Subjects"
         description="Bring a program's whole curriculum in from one sheet. Nothing is written until you have seen what it would do."
         templatePath="academics-mod/subjects/import"
         templateFilename="subject-import-template.csv"
@@ -283,13 +283,13 @@ export function SubjectsSection() {
         ready={Boolean(importProgram)}
         preface={
           <div className="space-y-1.5">
-            <p className="text-sm font-medium">Import into</p>
+            <p className="text-sm font-medium">Import Into</p>
             <Select value={importProgram} onValueChange={setImportProgram}>
               <SelectTrigger
                 className="w-full"
                 aria-label="Program to import into"
               >
-                <SelectValue placeholder="Choose a program" />
+                <SelectValue placeholder="Choose a Program" />
               </SelectTrigger>
               <SelectContent>
                 {programs.data?.results.map((row) => (
@@ -333,7 +333,7 @@ export function SubjectsSection() {
         }}
         title={
           archiveBlockedReason
-            ? `Can't delete ${archiving?.code}`
+            ? `Can't Delete ${archiving?.code}`
             : `Archive ${archiving?.code}?`
         }
         description="It leaves the curriculum and frees its code for reuse. Only a subject no class is teaching can be archived — deactivate it instead to keep it off new allocations."
@@ -427,7 +427,7 @@ function SubjectForm({
       canSubmit={Boolean(
         (subject || effectiveProgram) && form.code.trim() && form.name.trim()
       )}
-      submitLabel={subject ? "Save changes" : "Create"}
+      submitLabel={subject ? "Save Changes" : "Create"}
       onSubmit={submit}
     >
       {!subject && programs.data && programs.data.results.length > 1 && (
@@ -441,7 +441,7 @@ function SubjectForm({
             onValueChange={(value) => setForm({ ...form, program: value })}
           >
             <SelectTrigger>
-              <SelectValue placeholder="Choose a program" />
+              <SelectValue placeholder="Choose a Program" />
             </SelectTrigger>
             <SelectContent>
               {programs.data?.results.map((row) => (
@@ -498,7 +498,7 @@ function SubjectForm({
 
       <div className="grid gap-3 sm:grid-cols-2 sm:items-end">
         <Field
-          label="Credit hours"
+          label="Credit Hours"
           htmlFor="subject-credits"
           error={errors.creditHours}
         >
@@ -526,7 +526,7 @@ function SubjectForm({
 
       <div className="grid gap-3 sm:grid-cols-2">
         <Field
-          label="Internal full marks"
+          label="Internal Full Marks"
           htmlFor="subject-internal-full"
           error={errors.internalFullMarks}
           hint="The weighted performance score is scaled to this total."
@@ -544,7 +544,7 @@ function SubjectForm({
           />
         </Field>
         <Field
-          label="Internal pass marks"
+          label="Internal Pass Marks"
           htmlFor="subject-internal-pass"
           error={errors.internalPassMarks}
         >
@@ -562,7 +562,7 @@ function SubjectForm({
         </Field>
       </div>
       <Field
-        label="Internal assessment component"
+        label="Internal Assessment Component"
         error={errors.assessmentComponent}
         hint="Printed as the paper label on the sheet."
       >

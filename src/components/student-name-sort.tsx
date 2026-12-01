@@ -9,7 +9,7 @@ import {
 export function StudentNameSortButton({
   direction,
   onChange,
-  label = "Full name",
+  label = "Full Name",
   className,
 }: {
   direction: StudentNameSortDirection

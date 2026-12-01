@@ -77,7 +77,7 @@ function ChangePasswordForm({
     <>
       <div className="space-y-4">
         <div className="space-y-[5px]">
-          <Label htmlFor="current-password">Current password</Label>
+          <Label htmlFor="current-password">Current Password</Label>
           <PasswordInput
             id="current-password"
             autoComplete="current-password"
@@ -86,7 +86,7 @@ function ChangePasswordForm({
           />
         </div>
         <div className="space-y-[5px]">
-          <Label htmlFor="new-password">New password</Label>
+          <Label htmlFor="new-password">New Password</Label>
           <PasswordInput
             id="new-password"
             autoComplete="new-password"
@@ -100,7 +100,7 @@ function ChangePasswordForm({
           </p>
         </div>
         <div className="space-y-[5px]">
-          <Label htmlFor="confirm-new-password">Confirm new password</Label>
+          <Label htmlFor="confirm-new-password">Confirm New Password</Label>
           <PasswordInput
             id="confirm-new-password"
             autoComplete="new-password"
@@ -123,7 +123,7 @@ function ChangePasswordForm({
           Cancel
         </Button>
         <Button onClick={handleSubmit} disabled={!canSubmit}>
-          {isSaving ? "Changing…" : "Change password"}
+          {isSaving ? "Changing…" : "Change Password"}
         </Button>
       </DialogFooter>
     </>

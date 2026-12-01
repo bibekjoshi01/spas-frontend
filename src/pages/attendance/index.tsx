@@ -180,12 +180,12 @@ export default function AttendancePage() {
       {chosen && <ClassWorkspaceNav value={chosen} active="Attendance" />}
 
       <div className="flex flex-col gap-2 border bg-card p-2 sm:flex-row sm:items-center">
-        <span className="shrink-0 text-sm font-medium">Select class</span>
+        <span className="shrink-0 text-sm font-medium">Select Class</span>
         <ClassPicker
           classes={classes.data ?? []}
           value={allocation}
           onChange={chooseClass}
-          label="Select class"
+          label="Select Class"
           className="sm:w-[28rem]"
         />
         {allocation &&
@@ -194,7 +194,7 @@ export default function AttendancePage() {
           (todaySessions.length ? (
             <Button size="sm" className="sm:ml-auto" onClick={viewTodayInline}>
               <Eye className="size-4" aria-hidden />
-              View today's attendance
+              View Today's Attendance
             </Button>
           ) : canAddAttendance && todayOpen ? (
             <Button asChild size="sm" className="sm:ml-auto">
@@ -215,16 +215,16 @@ export default function AttendancePage() {
           sessions.refetch()
         }}
         skeleton="table"
-        emptyTitle="No classes allocated"
+        emptyTitle="No Classes Allocated"
         emptyMessage="Attendance becomes available after a class is allocated to you."
       >
         <div className="grid gap-3 lg:grid-cols-[auto_minmax(0,1fr)]">
           <section
             className="self-start border bg-card"
-            aria-label="Attendance calendar"
+            aria-label="Attendance Calendar"
           >
             <div className="border-b bg-band px-3 py-2">
-              <h2 className="font-semibold">Attendance calendar</h2>
+              <h2 className="font-semibold">Attendance Calendar</h2>
               <p className="text-xs text-muted-foreground">
                 Recorded dates have a green marker. Blank dates are not
                 absences.
@@ -257,14 +257,14 @@ export default function AttendancePage() {
                 <p className="text-xs text-muted-foreground">
                   {chosen
                     ? `${chosen.code} — ${chosen.name}`
-                    : "Choose a class"}
+                    : "Choose a Class"}
                 </p>
               </div>
               {chosen && !isWritable && (
                 <Badge variant="outline">
                   {chosen.semesterStatus === "COMPLETED"
-                    ? "Completed · read only"
-                    : "Upcoming · read only"}
+                    ? "Completed · Read Only"
+                    : "Upcoming · Read Only"}
                 </Badge>
               )}
               {selectedKey === todayKey &&
@@ -290,7 +290,7 @@ export default function AttendancePage() {
             )}
             {selectedDay.isError && (
               <Button variant="ghost" onClick={() => selectedDay.refetch()}>
-                Retry calendar
+                Retry Calendar
               </Button>
             )}
 
@@ -369,7 +369,7 @@ function SessionRow({
           </span>
           <div>
             <div className="flex items-center gap-2">
-              <span className="font-medium">Recorded attendance</span>
+              <span className="font-medium">Recorded Attendance</span>
               {session.period > 1 && (
                 <Badge variant="outline" className="gap-1">
                   <Clock3 className="size-3" aria-hidden />
@@ -385,7 +385,7 @@ function SessionRow({
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" onClick={onToggle}>
             <Eye className="size-4" aria-hidden />
-            {expanded ? "Hide attendance" : "View attendance"}
+            {expanded ? "Hide Attendance" : "View Attendance"}
           </Button>
           {canEdit && (
             <Button asChild size="sm">
@@ -393,7 +393,7 @@ function SessionRow({
                 to={`/attendance/${session.allocation}/${session.date}?period=${session.period}`}
               >
                 <Pencil className="size-4" aria-hidden />
-                Edit attendance
+                Edit Attendance
               </Link>
             </Button>
           )}
@@ -426,7 +426,7 @@ function InlineSessionDetail({
         <div className="flex min-h-24 flex-col items-center justify-center gap-2 text-sm text-muted-foreground">
           Attendance details could not be loaded.
           <Button variant="outline" size="sm" onClick={detail.refetch}>
-            Try again
+            Try Again
           </Button>
         </div>
       ) : (

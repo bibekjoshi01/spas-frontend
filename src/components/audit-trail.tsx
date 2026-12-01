@@ -88,7 +88,7 @@ export function AuditTrail({
         isEmpty={entries?.length === 0}
         onRetry={refetch}
         skeleton="table"
-        emptyTitle="Nothing recorded"
+        emptyTitle="Nothing Recorded"
         emptyMessage={emptyMessage}
       >
         <div className="space-y-5">

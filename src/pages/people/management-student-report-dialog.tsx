@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react"
+import { useMemo, useState, type ReactNode } from "react"
 import {
   BookOpen,
   CalendarCheck,
@@ -11,6 +11,7 @@ import { AttendanceMeter } from "@/components/attendance-meter"
 import { QueryState } from "@/components/query-state"
 import { StudentReportSkeleton } from "@/components/skeletons"
 import { Badge } from "@/components/ui/badge"
+import { StudentStatusBadge } from "@/components/student-status-badge"
 import {
   Dialog,
   DialogContent,
@@ -37,7 +38,7 @@ import { exportManagementStudentReportPdf } from "@/lib/pdf-reports"
 import { ExportMenu } from "@/components/export-menu"
 import { exportSpreadsheet, type ExportFormat } from "@/lib/spreadsheet-export"
 import { managementStudentExportTable } from "@/lib/spreadsheet-reports"
-import { formatPercentage } from "@/lib/utils"
+import { formatPercentage, formatStatusLabel } from "@/lib/utils"
 import { formatDisplayDate } from "@/lib/utils/date"
 import { notifier } from "@/lib/utils/notifier"
 
@@ -102,7 +103,7 @@ export function ManagementStudentReportDialog({
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <DialogTitle>
-                {data?.student.fullName ?? "Student report"}
+                {data?.student.fullName ?? "Student Report"}
               </DialogTitle>
               <DialogDescription className="mt-1">
                 {data
@@ -113,7 +114,7 @@ export function ManagementStudentReportDialog({
             <ExportMenu
               exporting={exporting}
               disabled={!data}
-              label="Export full report"
+              label="Export Full Report"
               onExport={(format) => void exportReport(format)}
             />
           </div>
@@ -126,7 +127,7 @@ export function ManagementStudentReportDialog({
           isEmpty={!data}
           onRetry={report.refetch}
           skeleton={<StudentReportSkeleton />}
-          emptyTitle="Student report unavailable"
+          emptyTitle="Student Report Unavailable"
           emptyMessage="This student is outside your management scope or has no accessible record."
         >
           {data && (
@@ -144,14 +145,14 @@ export function ManagementStudentReportDialog({
               <section className="border bg-card">
                 <div className="border-b bg-band-info px-3 py-2.5">
                   <h3 className="font-semibold text-band-info-foreground">
-                    Student profile
+                    Student Profile
                   </h3>
                   <p className="text-xs text-band-info-foreground/70">
                     Identity, contact and academic placement.
                   </p>
                 </div>
                 <dl className="grid gap-x-8 gap-y-3 p-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
-                  <Detail label="Roll number" value={data.student.rollNumber} />
+                  <Detail label="Roll Number" value={data.student.rollNumber} />
                   <Detail
                     label="Registration"
                     value={data.student.registrationNumber}
@@ -162,21 +163,21 @@ export function ManagementStudentReportDialog({
                     value={data.student.departmentName}
                   />
                   <Detail
-                    label="Admission batch"
+                    label="Admission Batch"
                     value={String(data.student.batchYear)}
                   />
                   <Detail
-                    label="Student status"
-                    value={displayStatus(data.student.status)}
+                    label="Student Status"
+                    value={<StudentStatusBadge status={data.student.status} />}
                   />
                   <Detail label="Email" value={data.student.email} />
-                  <Detail label="Primary phone" value={data.student.phoneNo} />
+                  <Detail label="Primary Phone" value={data.student.phoneNo} />
                   <Detail
-                    label="Alternate phone"
+                    label="Alternate Phone"
                     value={data.student.alternatePhoneNo}
                   />
                   <Detail
-                    label="Academic record"
+                    label="Academic Record"
                     value={`${semesters.length} semesters · ${data.subjects.length} subjects`}
                   />
                 </dl>
@@ -209,7 +210,7 @@ function SemesterTabs({
   return (
     <section className="border bg-card" aria-label="Semester selection">
       <div className="border-b bg-band px-3 py-2.5">
-        <h3 className="font-semibold">Semester history</h3>
+        <h3 className="font-semibold">Semester History</h3>
         <p className="text-xs text-muted-foreground">
           Select a semester to view only its subjects and records.
         </p>
@@ -288,7 +289,7 @@ function SemesterReport({ group }: { group: SemesterGroup }) {
           />
           <SummaryMetric
             icon={CalendarCheck}
-            label="Average attendance"
+            label="Average Attendance"
             value={
               summary.attendancePercentage === null
                 ? "—"
@@ -297,17 +298,17 @@ function SemesterReport({ group }: { group: SemesterGroup }) {
           />
           <SummaryMetric
             icon={ClipboardList}
-            label="Assessment results"
+            label="Assessment Results"
             value={`${summary.assessmentsRecorded}/${summary.assessments}`}
           />
           <SummaryMetric
             icon={ClipboardCheck}
-            label="Assignment results"
+            label="Assignment Results"
             value={`${summary.assignmentsRecorded}/${summary.assignments}`}
           />
           <SummaryMetric
             icon={Star}
-            label="Subjects rated"
+            label="Subjects Rated"
             value={`${summary.subjectsRated}/${group.subjects.length}`}
           />
         </div>
@@ -428,7 +429,7 @@ function SubjectReportCard({
         />
 
         <section>
-          <h4 className="mb-2 text-sm font-semibold">Class performance</h4>
+          <h4 className="mb-2 text-sm font-semibold">Class Performance</h4>
           <div className="grid border bg-card text-sm sm:grid-cols-[9rem_minmax(0,1fr)]">
             <div className="border-b p-3 sm:border-r sm:border-b-0">
               <div className="text-xs text-muted-foreground">Rating</div>
@@ -438,7 +439,7 @@ function SubjectReportCard({
             </div>
             <div className="p-3">
               <div className="text-xs text-muted-foreground">
-                Teacher remarks
+                Teacher Remarks
               </div>
               <p className="mt-1 leading-5">
                 {subject.classPerformance?.remarks || "No remarks recorded."}
@@ -485,7 +486,7 @@ function StatusBadge({
         status === "RUNNING" ? "bg-emerald-600 hover:bg-emerald-600" : "bg-card"
       }`}
     >
-      {status.toLowerCase()}
+      {formatStatusLabel(status)}
     </Badge>
   )
 }
@@ -549,18 +550,11 @@ function summarizeSemester(subjects: SubjectReport[]) {
 function assessmentResult(exam: SubjectReport["assessments"][number]): string {
   if (exam.isAbsent) return "Absent"
   if (exam.marksObtained === null) return "Not marked"
-  if (exam.passMarks === null) return "Pass mark unavailable"
+  if (exam.passMarks === null) return "Pass Mark Unavailable"
   return Number(exam.marksObtained) >= exam.passMarks ? "Passed" : "Failed"
 }
 
-function displayStatus(value: string): string {
-  return value
-    .replaceAll("_", " ")
-    .toLowerCase()
-    .replace(/\b\w/g, (letter) => letter.toUpperCase())
-}
-
-function Detail({ label, value }: { label: string; value: string }) {
+function Detail({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div>
       <dt className="text-xs text-muted-foreground">{label}</dt>

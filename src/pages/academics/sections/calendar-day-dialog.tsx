@@ -212,7 +212,7 @@ function EntryForm({
       formError={formErrorFrom(state.error)}
       isSubmitting={state.isLoading}
       canSubmit={Boolean(title.trim())}
-      submitLabel={entry ? "Save changes" : "Add Entry"}
+      submitLabel={entry ? "Save Changes" : "Add Entry"}
       onSubmit={async () => {
         try {
           if (entry) {
@@ -237,8 +237,8 @@ function EntryForm({
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="HOLIDAY">Holiday — campus closed</SelectItem>
-            <SelectItem value="EVENT">Event — a working day</SelectItem>
+            <SelectItem value="HOLIDAY">Holiday — Campus Closed</SelectItem>
+            <SelectItem value="EVENT">Event — a Working Day</SelectItem>
           </SelectContent>
         </Select>
       </Field>

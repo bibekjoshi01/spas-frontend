@@ -198,7 +198,7 @@ export default function ForgotPasswordPage() {
                 We’ll email a six-digit code if the account is active.
               </p>
               <div className="mt-6 space-y-[5px]">
-                <Label htmlFor="reset-persona">Username or email</Label>
+                <Label htmlFor="reset-persona">Username or Email</Label>
                 <Input
                   id="reset-persona"
                   value={persona}
@@ -218,7 +218,7 @@ export default function ForgotPasswordPage() {
                 className="mt-5 h-10 w-full rounded-sm"
                 disabled={isSubmitting}
               >
-                {isSubmitting ? "Sending code…" : "Send verification code"}
+                {isSubmitting ? "Sending Code…" : "Send Verification Code"}
               </Button>
             </form>
           )}
@@ -242,7 +242,7 @@ export default function ForgotPasswordPage() {
                 , a code was sent to its email. It expires in 10 minutes.
               </p>
               <div className="mt-6 space-y-[5px]">
-                <Label htmlFor="reset-code">Six-digit code</Label>
+                <Label htmlFor="reset-code">Six-Digit Code</Label>
                 <Input
                   ref={codeInput}
                   id="reset-code"
@@ -267,7 +267,7 @@ export default function ForgotPasswordPage() {
                 className="mt-5 h-10 w-full rounded-sm"
                 disabled={isSubmitting || code.length !== 6}
               >
-                {isSubmitting ? "Checking code…" : "Verify code"}
+                {isSubmitting ? "Checking Code…" : "Verify Code"}
               </Button>
               <div className="mt-4 flex items-center justify-between text-xs">
                 <button
@@ -275,7 +275,7 @@ export default function ForgotPasswordPage() {
                   className="text-muted-foreground hover:text-foreground"
                   onClick={startOver}
                 >
-                  Use another account
+                  Use Another Account
                 </button>
                 <button
                   type="button"
@@ -285,7 +285,7 @@ export default function ForgotPasswordPage() {
                 >
                   {resendSeconds > 0
                     ? `Resend in ${resendSeconds}s`
-                    : "Resend code"}
+                    : "Resend Code"}
                 </button>
               </div>
             </form>
@@ -300,14 +300,14 @@ export default function ForgotPasswordPage() {
             >
               <ShieldCheck className="mb-4 size-5 text-primary" />
               <h1 className="font-heading text-2xl font-bold tracking-tight">
-                Choose A New Password
+                Choose a New Password
               </h1>
               <p className="mt-2 text-sm leading-6 text-muted-foreground">
                 Use a strong password you haven’t used before. All existing SPAS
                 sessions will be signed out.
               </p>
               <div className="mt-6 space-y-[5px]">
-                <Label htmlFor="new-password">New password</Label>
+                <Label htmlFor="new-password">New Password</Label>
                 <PasswordInput
                   id="new-password"
                   value={newPassword}
@@ -317,7 +317,7 @@ export default function ForgotPasswordPage() {
                 />
               </div>
               <div className="mt-4 space-y-[5px]">
-                <Label htmlFor="confirm-password">Confirm new password</Label>
+                <Label htmlFor="confirm-password">Confirm New Password</Label>
                 <PasswordInput
                   id="confirm-password"
                   value={confirmPassword}
@@ -340,14 +340,14 @@ export default function ForgotPasswordPage() {
                 className="mt-5 h-10 w-full rounded-sm"
                 disabled={isSubmitting || !newPassword || !confirmPassword}
               >
-                {isSubmitting ? "Updating password…" : "Reset password"}
+                {isSubmitting ? "Updating Password…" : "Reset Password"}
               </Button>
               <button
                 type="button"
                 className="mt-4 w-full text-xs text-muted-foreground hover:text-foreground"
                 onClick={startOver}
               >
-                Request another code
+                Request Another Code
               </button>
             </form>
           )}
@@ -368,7 +368,7 @@ export default function ForgotPasswordPage() {
                 className="mt-6 h-10 w-full rounded-sm"
                 onClick={() => navigate("/login", { replace: true })}
               >
-                Return to sign in
+                Return to Sign In
               </Button>
             </div>
           )}
@@ -378,7 +378,7 @@ export default function ForgotPasswordPage() {
               to="/login"
               className="mt-5 flex items-center justify-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
             >
-              <ArrowLeft className="size-3.5" /> Back to sign in
+              <ArrowLeft className="size-3.5" /> Back to Sign In
             </Link>
           )}
         </div>

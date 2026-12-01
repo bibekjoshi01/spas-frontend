@@ -171,12 +171,12 @@ export function AllocationReportDialog({
             <div className="space-y-3">
               <div className="grid gap-3 sm:grid-cols-3">
                 <Metric
-                  label="Enrolled students"
+                  label="Enrolled Students"
                   value={students.data?.length ?? 0}
                 />
-                <Metric label="Need attention" value={attentionCount} danger />
+                <Metric label="Need Attention" value={attentionCount} danger />
                 <Metric
-                  label="Average performance"
+                  label="Average Performance"
                   value={formatPercentage(average)}
                 />
               </div>
@@ -190,7 +190,7 @@ export function AllocationReportDialog({
                   <Input
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
-                    placeholder="Search student, roll or phone"
+                    placeholder="Search Student, Roll or Phone"
                     className="pl-8"
                   />
                 </div>
@@ -200,8 +200,8 @@ export function AllocationReportDialog({
                   onClick={() => setAttentionOnly((value) => !value)}
                 >
                   {attentionOnly
-                    ? "Showing attention only"
-                    : "Show attention only"}
+                    ? "Showing Attention Only"
+                    : "Show Attention Only"}
                 </Button>
               </div>
 
@@ -220,7 +220,7 @@ export function AllocationReportDialog({
                       <TableHead>Attendance</TableHead>
                       <TableHead>Assessment</TableHead>
                       <TableHead>Assignments</TableHead>
-                      <TableHead>Class performance</TableHead>
+                      <TableHead>Class Performance</TableHead>
                       <TableHead>Overall</TableHead>
                     </TableRow>
                   </TableHeader>
@@ -279,7 +279,7 @@ export function AllocationReportDialog({
                             threshold
                           ) && (
                             <Badge variant="destructive" className="mt-1">
-                              Needs attention
+                              Needs Attention
                             </Badge>
                           )}
                         </TableCell>
@@ -307,7 +307,7 @@ export function AllocationReportDialog({
         <Suspense
           fallback={
             <ReportDialogFallback
-              title="Loading student record…"
+              title="Loading Student Record…"
               description="Fetching this student's record for the subject."
               overlayClassName="z-[90]"
               className="z-[100]"

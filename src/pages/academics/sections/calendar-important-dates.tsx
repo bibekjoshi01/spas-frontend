@@ -89,7 +89,7 @@ export function CalendarImportantDates({
         }
       >
         <DialogHeader className="pr-10">
-          <DialogTitle>Important dates · {year.year} BS</DialogTitle>
+          <DialogTitle>Important Dates · {year.year} BS</DialogTitle>
           <DialogDescription>
             {all.length === 0
               ? "Nothing is marked on this year yet."

@@ -48,7 +48,7 @@ export function AssignmentDescriptionEditor({
     editorProps: {
       attributes: {
         role: "textbox",
-        "aria-label": "Task description",
+        "aria-label": "Task Description",
         "aria-multiline": "true",
         class: `${ASSIGNMENT_CONTENT_STYLES} min-h-40 px-3 py-2 outline-none`,
       },
@@ -94,13 +94,13 @@ export function AssignmentDescriptionEditor({
       run: () => editor?.chain().focus().toggleBold().run(),
     },
     {
-      label: "Bullet list",
+      label: "Bullet List",
       icon: List,
       active: active?.bulletList,
       run: () => editor?.chain().focus().toggleBulletList().run(),
     },
     {
-      label: "Numbered list",
+      label: "Numbered List",
       icon: ListOrdered,
       active: active?.orderedList,
       run: () => editor?.chain().focus().toggleOrderedList().run(),

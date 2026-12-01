@@ -225,7 +225,7 @@ function AssignmentForm({
           </div>
         </div>
         <div className="space-y-1">
-          <p className="text-sm font-medium">Task description</p>
+          <p className="text-sm font-medium">Task Description</p>
           <AssignmentDescriptionEditor
             key={descriptionRevision}
             value={form.description}
@@ -289,7 +289,7 @@ function AssignmentForm({
                   }}
                 >
                   {removed ? (
-                    "Undo removal"
+                    "Undo Removal"
                   ) : (
                     <X className="size-4" aria-hidden />
                   )}
@@ -355,7 +355,7 @@ function AssignmentForm({
           }
         >
           {saving && <InlineSpinner />}
-          {assignment ? "Save changes" : "Create"}
+          {assignment ? "Save Changes" : "Create"}
         </Button>
       </DialogFooter>
     </form>

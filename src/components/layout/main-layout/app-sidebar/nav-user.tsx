@@ -58,7 +58,7 @@ export default function NavUser() {
   const fullName = profile?.fullName ?? "Profile"
   const isStudent = profile?.roles.some((item) => item.codename === "STUDENT")
   const role = isSuperUser
-    ? "System administrator"
+    ? "System Administrator"
     : (profile?.roles.map((item) => item.name).join(", ") ?? "Member")
 
   async function handleLogout() {
@@ -112,19 +112,19 @@ export default function NavUser() {
 
             <DropdownMenuItem onClick={toggleTheme}>
               {isDark ? <Sun className="text-amber-500" /> : <Moon />}
-              {isDark ? "Light mode" : "Dark mode"}
+              {isDark ? "Light Mode" : "Dark Mode"}
             </DropdownMenuItem>
 
             {!isStudent && (
               <DropdownMenuItem onClick={() => setIsEditProfileOpen(true)}>
                 <UserPen />
-                Edit profile
+                Edit Profile
               </DropdownMenuItem>
             )}
 
             <DropdownMenuItem onClick={() => setIsChangePasswordOpen(true)}>
               <KeyRound />
-              Change password
+              Change Password
             </DropdownMenuItem>
 
             <DropdownMenuSeparator />
@@ -135,7 +135,7 @@ export default function NavUser() {
               onClick={handleLogout}
             >
               <LogOut />
-              {isLoggingOut ? "Signing out…" : "Logout"}
+              {isLoggingOut ? "Signing Out…" : "Logout"}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

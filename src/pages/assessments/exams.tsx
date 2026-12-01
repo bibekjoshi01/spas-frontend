@@ -141,9 +141,9 @@ export default function ExamsPage() {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All assessments</SelectItem>
-            <SelectItem value="incomplete">Marks incomplete</SelectItem>
-            <SelectItem value="complete">Marks complete</SelectItem>
+            <SelectItem value="all">All Assessments</SelectItem>
+            <SelectItem value="incomplete">Marks Incomplete</SelectItem>
+            <SelectItem value="complete">Marks Complete</SelectItem>
           </SelectContent>
         </Select>
         <Button
@@ -153,7 +153,7 @@ export default function ExamsPage() {
           onClick={() => setIsCreating(true)}
         >
           <Plus className="size-4" aria-hidden />
-          {isReadOnly ? "Read only" : "Add Assessment"}
+          {isReadOnly ? "Read Only" : "Add Assessment"}
         </Button>
       </div>
 
@@ -165,8 +165,8 @@ export default function ExamsPage() {
         skeleton="cards"
         emptyTitle={
           completion !== "all"
-            ? "No assessments match these filters"
-            : "No assessments yet"
+            ? "No Assessments Match These Filters"
+            : "No Assessments Yet"
         }
         emptyMessage={
           completion !== "all"
@@ -200,7 +200,7 @@ export default function ExamsPage() {
                   </Badge>
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  Full marks {exam.fullMarks}
+                  Full Marks {exam.fullMarks}
                   {exam.passMarks !== null && ` · pass ${exam.passMarks}`}
                   {exam.examDate && ` · ${exam.examDate}`}
                 </p>
@@ -226,7 +226,7 @@ export default function ExamsPage() {
                     onClick={() => setOpenExam(exam)}
                   >
                     <ClipboardList className="size-4" aria-hidden />
-                    {canChange ? "Enter marks" : "View marks"}
+                    {canChange ? "Enter Marks" : "View Marks"}
                   </Button>
                   {canChange && (
                     <Button
@@ -361,7 +361,7 @@ function EditExamDialog({
           </div>
           <div className="grid items-start gap-3 sm:grid-cols-3">
             <div className="space-y-[5px]">
-              <Label htmlFor="edit-exam-full">Full marks</Label>
+              <Label htmlFor="edit-exam-full">Full Marks</Label>
               <Input
                 id="edit-exam-full"
                 type="number"
@@ -373,7 +373,7 @@ function EditExamDialog({
               />
             </div>
             <div className="space-y-[5px]">
-              <Label htmlFor="edit-exam-pass">Pass marks</Label>
+              <Label htmlFor="edit-exam-pass">Pass Marks</Label>
               <Input
                 id="edit-exam-pass"
                 type="number"
@@ -385,12 +385,12 @@ function EditExamDialog({
               />
             </div>
             <div className="space-y-[5px]">
-              <Label htmlFor="edit-exam-date">Exam date</Label>
+              <Label htmlFor="edit-exam-date">Exam Date</Label>
               <DatePickerInput
                 id="edit-exam-date"
                 value={form.examDate}
                 onValueChange={(examDate) => setForm({ ...form, examDate })}
-                aria-label="Exam date"
+                aria-label="Exam Date"
               />
             </div>
           </div>
@@ -409,7 +409,7 @@ function EditExamDialog({
               isLoading
             }
           >
-            {isLoading && <InlineSpinner />}Save changes
+            {isLoading && <InlineSpinner />}Save Changes
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -497,7 +497,7 @@ function CreateExamDialog({
 
           <div className="grid items-start gap-3 sm:grid-cols-3">
             <div className="space-y-[5px]">
-              <Label htmlFor="exam-full">Full marks</Label>
+              <Label htmlFor="exam-full">Full Marks</Label>
               <Input
                 id="exam-full"
                 type="number"
@@ -509,7 +509,7 @@ function CreateExamDialog({
               />
             </div>
             <div className="space-y-[5px]">
-              <Label htmlFor="exam-pass">Pass marks</Label>
+              <Label htmlFor="exam-pass">Pass Marks</Label>
               <Input
                 id="exam-pass"
                 type="number"
@@ -522,12 +522,12 @@ function CreateExamDialog({
               />
             </div>
             <div className="space-y-[5px]">
-              <Label htmlFor="exam-date">Exam date</Label>
+              <Label htmlFor="exam-date">Exam Date</Label>
               <DatePickerInput
                 id="exam-date"
                 value={form.examDate}
                 onValueChange={(examDate) => setForm({ ...form, examDate })}
-                aria-label="Exam date"
+                aria-label="Exam Date"
               />
             </div>
           </div>
@@ -676,7 +676,7 @@ function MarksDialog({
             }}
             isEmpty={(roster.data?.length ?? 0) === 0}
             skeleton="table"
-            emptyTitle="No students registered"
+            emptyTitle="No Students Registered"
             emptyMessage="Register students onto this class first."
           >
             <div className="h-full max-h-[72dvh] overflow-auto rounded-lg border">
@@ -687,7 +687,7 @@ function MarksDialog({
                       scope="col"
                       className="min-w-52 px-3 py-2 text-left text-[11px] font-semibold tracking-wide text-muted-foreground uppercase"
                     >
-                      Roll number
+                      Roll Number
                     </th>
                     <th
                       scope="col"
@@ -810,7 +810,7 @@ function MarksDialog({
               ) : (
                 <Save className="size-4" aria-hidden />
               )}
-              Save marks
+              Save Marks
             </Button>
           )}
         </DialogFooter>

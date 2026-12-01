@@ -1,5 +1,5 @@
 export function displayDate(value: string | null) {
-  if (!value) return "Not set"
+  if (!value) return "Not Set"
   const [year, month, day] = value.split("-").map(Number)
   return new Intl.DateTimeFormat("en", {
     day: "numeric",

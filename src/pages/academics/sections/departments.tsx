@@ -75,7 +75,7 @@ export function DepartmentsSection() {
         search={{
           value: filters.search,
           onChange: (value) => setFilters({ search: value }),
-          placeholder: "Search departments",
+          placeholder: "Search Departments",
         }}
         filters={
           <Select
@@ -109,7 +109,7 @@ export function DepartmentsSection() {
           ) : null
         }
         emptyTitle={
-          filters.search ? "No departments match that" : "No departments yet"
+          filters.search ? "No Departments Match That" : "No Departments Yet"
         }
         emptyMessage={
           filters.search
@@ -209,7 +209,7 @@ export function DepartmentsSection() {
         }}
         title={
           archiveBlockedReason
-            ? `Can't delete ${archiving?.name}`
+            ? `Can't Delete ${archiving?.name}`
             : `Archive ${archiving?.name}?`
         }
         description="It leaves every listing and frees its name for reuse. Only a department with no programs left under it can be archived."
@@ -280,7 +280,7 @@ function DepartmentForm({
       formError={formErrorFrom(state.error)}
       isSubmitting={state.isLoading}
       canSubmit={Boolean(name.trim() && code.trim())}
-      submitLabel={department ? "Save changes" : "Create"}
+      submitLabel={department ? "Save Changes" : "Create"}
       onSubmit={submit}
     >
       <Field label="Name" htmlFor="dept-name" error={errors.name}>
@@ -307,13 +307,13 @@ function DepartmentForm({
       </Field>
 
       <Field
-        label="Head of department"
+        label="Head of Department"
         error={errors.head}
         hint="Assigning an HOD grants access only to this department and its programs."
       >
         <Select value={head} onValueChange={setHead}>
           <SelectTrigger clearable={Boolean(head)} onClear={() => setHead("")}>
-            <SelectValue placeholder="Nobody yet" />
+            <SelectValue placeholder="Nobody Yet" />
           </SelectTrigger>
           <SelectContent>
             {staff.data?.results.map((row) => (

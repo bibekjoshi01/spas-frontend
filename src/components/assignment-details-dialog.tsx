@@ -67,7 +67,7 @@ export function AssignmentDetailsDialog({
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeading
-          title={data?.title ?? "Assignment details"}
+          title={data?.title ?? "Assignment Details"}
           help="Task instructions and resources from your teacher."
         />
         <QueryState
@@ -87,7 +87,7 @@ export function AssignmentDetailsDialog({
               )}
               <p className="text-sm text-muted-foreground">
                 Assigned {data.assignedDate} ·{" "}
-                {data.dueDate ? `Due ${data.dueDate}` : "No due date"}
+                {data.dueDate ? `Due ${data.dueDate}` : "No Due Date"}
               </p>
               <section aria-label="Task instructions">
                 <AssignmentDescription value={data.description} />
@@ -126,11 +126,11 @@ export function AssignmentDetailsDialog({
               </section>
               {studentQuery.currentData && (
                 <section className="space-y-2">
-                  <h2 className="text-sm font-semibold">Teacher evaluation</h2>
+                  <h2 className="text-sm font-semibold">Teacher Evaluation</h2>
                   <Badge variant="secondary">
                     {studentQuery.currentData.status
                       ? ASSIGNMENT_LABELS[studentQuery.currentData.status]
-                      : "Not recorded"}
+                      : "Not Recorded"}
                   </Badge>
                   {studentQuery.currentData.remarks && (
                     <p className="text-sm whitespace-pre-wrap">

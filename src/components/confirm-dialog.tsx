@@ -18,6 +18,7 @@ interface ConfirmDialogProps {
   title: string
   description: string
   confirmLabel?: string
+  confirmVariant?: "default" | "destructive"
   /** Explain why the action is unavailable and omit footer actions. */
   blockedReason?: string | null
   isPending?: boolean
@@ -44,6 +45,7 @@ export function ConfirmDialog({
   title,
   description,
   confirmLabel = "Archive",
+  confirmVariant = "destructive",
   blockedReason,
   isPending,
   error,
@@ -52,7 +54,10 @@ export function ConfirmDialog({
   const message = error && !blockedReason ? apiErrorMessage(error) : null
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-sm">
+      <DialogContent
+        className="max-w-sm data-[state=closed]:hidden"
+        overlayClassName="data-[state=closed]:hidden"
+      >
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{blockedReason || description}</DialogDescription>
@@ -71,7 +76,7 @@ export function ConfirmDialog({
               Cancel
             </Button>
             <Button
-              variant="destructive"
+              variant={confirmVariant}
               onClick={onConfirm}
               disabled={isPending}
             >

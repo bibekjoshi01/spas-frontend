@@ -371,13 +371,6 @@
   html {
     @apply font-sans;
   }
-  h1,
-  h2,
-  h3,
-  [role="menuitem"],
-  [role="tab"] {
-    text-transform: capitalize;
-  }
 }
 
 /* Flat application surfaces. Focus rings remain intact for keyboard users. */

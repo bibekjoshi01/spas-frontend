@@ -102,13 +102,13 @@ export function ClassCard({ item, today }: ClassCardProps) {
             <Button asChild size="sm" variant="outline" className="flex-1">
               <Link to={`/attendance?class=${item.allocation}`}>
                 <CalendarDays className="size-4" aria-hidden />
-                View history
+                View History
               </Link>
             </Button>
           ) : (
             <Button size="sm" variant="outline" className="flex-1" disabled>
               <CalendarDays className="size-4" aria-hidden />
-              Not started
+              Not Started
             </Button>
           )}
           <Button asChild size="sm" variant="outline" className="flex-1">

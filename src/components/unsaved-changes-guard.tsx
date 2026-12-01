@@ -25,7 +25,7 @@ export function UnsavedChangesGuard({ when }: { when: boolean }) {
     <Dialog open={blocker.state === "blocked"}>
       <DialogContent showCloseButton={false}>
         <DialogHeader>
-          <DialogTitle>Leave without saving?</DialogTitle>
+          <DialogTitle>Leave Without Saving?</DialogTitle>
           <DialogDescription>
             Your attendance changes have not been saved. Leaving now will
             discard them.
@@ -33,10 +33,10 @@ export function UnsavedChangesGuard({ when }: { when: boolean }) {
         </DialogHeader>
         <DialogFooter>
           <Button variant="outline" onClick={() => blocker.reset?.()}>
-            Continue editing
+            Continue Editing
           </Button>
           <Button variant="destructive" onClick={() => blocker.proceed?.()}>
-            Discard and leave
+            Discard and Leave
           </Button>
         </DialogFooter>
       </DialogContent>

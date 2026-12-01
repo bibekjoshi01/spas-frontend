@@ -150,7 +150,7 @@ export function ImportDialog({
               disabled={!ready || isReading || isImporting}
             >
               <FileSpreadsheet className="size-4" aria-hidden />
-              {file ? "Choose another file" : "Choose a file"}
+              {file ? "Choose Another File" : "Choose a File"}
             </Button>
             <Button
               type="button"
@@ -159,7 +159,7 @@ export function ImportDialog({
               onClick={() => void downloadTemplate()}
             >
               <Download className="size-4" aria-hidden />
-              Download template
+              Download Template
             </Button>
             <input
               ref={inputRef}
@@ -189,8 +189,8 @@ export function ImportDialog({
             <>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 <Tally label="Rows" value={summary.total} />
-                <Tally label="To create" value={summary.create} tone="create" />
-                <Tally label="To update" value={summary.update} tone="update" />
+                <Tally label="To Create" value={summary.create} tone="create" />
+                <Tally label="To Update" value={summary.update} tone="update" />
                 <Tally label="Errors" value={summary.error} tone="error" />
               </div>
 
@@ -295,7 +295,7 @@ function ResultRow({ row }: { row: ImportRow }) {
           <span className="text-amber-700 dark:text-amber-400">
             {row.changes.length
               ? `Updates ${row.changes.join(", ")}`
-              : "Already up to date"}
+              : "Already Up To Date"}
           </span>
         ) : (
           <span className="text-emerald-700 dark:text-emerald-400">New</span>
@@ -307,7 +307,7 @@ function ResultRow({ row }: { row: ImportRow }) {
 
 /** Field errors flattened into one readable line. */
 function messagesFor(row: ImportRow): string {
-  if (!row.errors) return "Could not be imported"
+  if (!row.errors) return "Could Not Be Imported"
   return Object.entries(row.errors)
     .map(([field, messages]) => {
       const text = Array.isArray(messages)

@@ -151,9 +151,9 @@ export default function AssignmentsPage() {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All assignments</SelectItem>
-            <SelectItem value="incomplete">Evaluation incomplete</SelectItem>
-            <SelectItem value="complete">Evaluation complete</SelectItem>
+            <SelectItem value="all">All Assignments</SelectItem>
+            <SelectItem value="incomplete">Evaluation Incomplete</SelectItem>
+            <SelectItem value="complete">Evaluation Complete</SelectItem>
           </SelectContent>
         </Select>
         <Button
@@ -163,7 +163,7 @@ export default function AssignmentsPage() {
           onClick={() => setIsCreating(true)}
         >
           <Plus className="size-4" aria-hidden />
-          {isReadOnly ? "Read only" : "Add Assignment"}
+          {isReadOnly ? "Read Only" : "Add Assignment"}
         </Button>
       </div>
 
@@ -175,8 +175,8 @@ export default function AssignmentsPage() {
         skeleton="cards"
         emptyTitle={
           completion !== "all"
-            ? "No assignments match these filters"
-            : "No assignments yet"
+            ? "No Assignments Match These Filters"
+            : "No Assignments Yet"
         }
         emptyMessage={
           completion !== "all"
@@ -225,7 +225,7 @@ export default function AssignmentsPage() {
                     className="w-full"
                     onClick={() => setDetails(assignment.id)}
                   >
-                    View assignment
+                    View Assignment
                   </Button>
                   <div className="space-y-1.5">
                     <div className="flex justify-between text-xs text-muted-foreground">
@@ -251,7 +251,7 @@ export default function AssignmentsPage() {
                       onClick={() => setOpen(assignment)}
                     >
                       <ClipboardCheck className="size-4" aria-hidden />
-                      {canChange ? "Update statuses" : "View statuses"}
+                      {canChange ? "Update Statuses" : "View Statuses"}
                     </Button>
                     {canChange && (
                       <Button
@@ -383,7 +383,7 @@ function StatusDialog({
                   setEdits(next)
                 }}
               >
-                All {ASSIGNMENT_LABELS[status].toLowerCase()}
+                All {ASSIGNMENT_LABELS[status]}
               </Button>
             ))}
           </div>
@@ -398,7 +398,7 @@ function StatusDialog({
           }}
           isEmpty={(roster.data?.length ?? 0) === 0}
           skeleton={<ListSkeleton rows={8} />}
-          emptyTitle="No students registered"
+          emptyTitle="No Students Registered"
           emptyMessage="Register students onto this class first."
         >
           <ul className="max-h-[72dvh] divide-y overflow-y-auto rounded-lg border bg-table-surface">

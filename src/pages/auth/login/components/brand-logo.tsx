@@ -10,7 +10,7 @@ export function BrandLogo({ className }: { className?: string }) {
             SPAS
           </span>
           <span className="block text-[10px] tracking-wide text-muted-foreground uppercase">
-            Academic operations
+            Academic Operations
           </span>
         </div>
       </div>

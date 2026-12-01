@@ -22,7 +22,7 @@ import {
   useGetStudentPortalAttendanceQuery,
   useGetStudentPortalSubjectQuery,
 } from "@/lib/api"
-import { formatPercentage } from "@/lib/utils"
+import { formatPercentage, formatStatusLabel } from "@/lib/utils"
 
 import { displayDate } from "./format"
 
@@ -55,7 +55,7 @@ export function StudentSubjectDialog({
           title={
             data
               ? `${data.class.code} · ${data.class.name}`
-              : "My subject record"
+              : "My Subject Record"
           }
           help="Your marks, assignments and attendance for this subject."
         />
@@ -68,7 +68,8 @@ export function StudentSubjectDialog({
             <div className="space-y-5">
               <div className="flex flex-wrap gap-2">
                 <Badge variant="secondary">
-                  Semester {data.semester} · {data.semesterStatus.toLowerCase()}
+                  Semester {data.semester} ·{" "}
+                  {formatStatusLabel(data.semesterStatus)}
                 </Badge>
                 <Badge variant="outline">
                   {data.class.creditHours} credits
@@ -76,13 +77,13 @@ export function StudentSubjectDialog({
                 {data.isRetake && <Badge variant="outline">Retake</Badge>}
               </div>
               <p className="text-sm text-muted-foreground">
-                Teacher: {data.class.teacher.fullName || "Name unavailable"} ·
+                Teacher: {data.class.teacher.fullName || "Name Unavailable"} ·
                 Progress:{" "}
-                {formatPercentage(data.performancePercentage, "Not recorded")}
+                {formatPercentage(data.performancePercentage, "Not Recorded")}
               </p>
               <Card>
                 <CardHeader>
-                  <CardTitle>Class schedule</CardTitle>
+                  <CardTitle>Class Schedule</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-2 text-sm">
                   <p>
@@ -93,21 +94,21 @@ export function StudentSubjectDialog({
                     data.class.meetings.map((meeting, index) => (
                       <p key={index}>
                         {weekdays[meeting.weekday - 1]} ·{" "}
-                        {meeting.startTime?.slice(0, 5) ?? "Time not set"} –{" "}
-                        {meeting.endTime?.slice(0, 5) ?? "Time not set"}
+                        {meeting.startTime?.slice(0, 5) ?? "Time Not Set"} –{" "}
+                        {meeting.endTime?.slice(0, 5) ?? "Time Not Set"}
                       </p>
                     ))
                   ) : (
                     <p className="text-muted-foreground">
                       {data.class.startTime
-                        ? `${data.class.startTime.slice(0, 5)} – ${data.class.endTime?.slice(0, 5) ?? "End not set"} · Days not set`
+                        ? `${data.class.startTime.slice(0, 5)} – ${data.class.endTime?.slice(0, 5) ?? "End Not Set"} · Days Not Set`
                         : "Timetable not set yet."}
                     </p>
                   )}
                 </CardContent>
               </Card>
               <section className="space-y-3">
-                <h2 className="font-semibold">My assessment marks</h2>
+                <h2 className="font-semibold">My Assessment Marks</h2>
                 {data.assessments.length ? (
                   <Table>
                     <TableHeader>
@@ -115,8 +116,8 @@ export function StudentSubjectDialog({
                         <TableHead>Assessment</TableHead>
                         <TableHead>Date</TableHead>
                         <TableHead>Marks</TableHead>
-                        <TableHead>Full marks</TableHead>
-                        <TableHead>Pass marks</TableHead>
+                        <TableHead>Full Marks</TableHead>
+                        <TableHead>Pass Marks</TableHead>
                         <TableHead>Result</TableHead>
                       </TableRow>
                     </TableHeader>
@@ -134,11 +135,11 @@ export function StudentSubjectDialog({
                             {exam.isAbsent
                               ? "Absent"
                               : exam.marksObtained === null
-                                ? "Not recorded"
+                                ? "Not Recorded"
                                 : `${exam.marksObtained} / ${exam.fullMarks}`}
                           </TableCell>
                           <TableCell>{exam.fullMarks}</TableCell>
-                          <TableCell>{exam.passMarks ?? "Not set"}</TableCell>
+                          <TableCell>{exam.passMarks ?? "Not Set"}</TableCell>
                           <TableCell>
                             <Badge
                               variant={
@@ -149,8 +150,8 @@ export function StudentSubjectDialog({
                               }
                             >
                               {exam.result === "NOT_RECORDED"
-                                ? "Not recorded"
-                                : exam.result.toLowerCase()}
+                                ? "Not Recorded"
+                                : formatStatusLabel(exam.result)}
                             </Badge>
                           </TableCell>
                         </TableRow>
@@ -164,7 +165,7 @@ export function StudentSubjectDialog({
                 )}
               </section>
               <section className="space-y-3">
-                <h2 className="font-semibold">My assignments</h2>
+                <h2 className="font-semibold">My Assignments</h2>
                 {data.assignments.length ? (
                   data.assignments.map((item) => (
                     <Card key={item.assignmentId}>
@@ -174,7 +175,7 @@ export function StudentSubjectDialog({
                           <Badge variant="secondary">
                             {item.status
                               ? ASSIGNMENT_LABELS[item.status]
-                              : "Not recorded"}
+                              : "Not Recorded"}
                           </Badge>
                         </div>
                         <p className="text-xs text-muted-foreground">
@@ -183,7 +184,7 @@ export function StudentSubjectDialog({
                         </p>
                         {item.remarks && (
                           <p className="text-sm whitespace-pre-wrap">
-                            Teacher feedback: {item.remarks}
+                            Teacher Feedback: {item.remarks}
                           </p>
                         )}
                         <Button
@@ -191,7 +192,7 @@ export function StudentSubjectDialog({
                           size="sm"
                           onClick={() => setAssignmentId(item.assignmentId)}
                         >
-                          View assignment details
+                          View Assignment Details
                         </Button>
                       </CardContent>
                     </Card>
@@ -204,7 +205,7 @@ export function StudentSubjectDialog({
               </section>
               <Card>
                 <CardHeader>
-                  <CardTitle>Class performance</CardTitle>
+                  <CardTitle>Class Performance</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-2">
                   {data.classPerformance ? (
@@ -218,7 +219,7 @@ export function StudentSubjectDialog({
                         </p>
                       )}
                       <p className="text-xs text-muted-foreground">
-                        Last updated{" "}
+                        Last Updated{" "}
                         {displayDate(
                           data.classPerformance.updatedAt.slice(0, 10)
                         )}
@@ -232,7 +233,7 @@ export function StudentSubjectDialog({
                 </CardContent>
               </Card>
               <section className="space-y-3">
-                <h2 className="font-semibold">My attendance</h2>
+                <h2 className="font-semibold">My Attendance</h2>
                 {data.attendance.percentage === null ? (
                   <p className="text-sm text-muted-foreground">
                     No classes recorded yet.
@@ -281,7 +282,7 @@ function AttendanceHistory({ enrollment }: { enrollment: number }) {
       error={query.error}
       onRetry={query.refetch}
       isEmpty={data?.count === 0}
-      emptyTitle="No attendance history"
+      emptyTitle="No Attendance History"
       emptyMessage="Held classes will appear here after your teacher records attendance."
       skeleton="table"
     >
@@ -292,8 +293,8 @@ function AttendanceHistory({ enrollment }: { enrollment: number }) {
               <TableRow>
                 <TableHead>Date</TableHead>
                 <TableHead>Period</TableHead>
-                <TableHead>My status</TableHead>
-                <TableHead>Excuse reason</TableHead>
+                <TableHead>My Status</TableHead>
+                <TableHead>Excuse Reason</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -302,7 +303,7 @@ function AttendanceHistory({ enrollment }: { enrollment: number }) {
                   <TableCell>{displayDate(row.date)}</TableCell>
                   <TableCell>{row.period}</TableCell>
                   <TableCell>
-                    {row.status?.toLowerCase() ?? "Unmarked"}
+                    {row.status ? formatStatusLabel(row.status) : "Unmarked"}
                   </TableCell>
                   <TableCell className="whitespace-normal">
                     {row.excuseReason || "—"}

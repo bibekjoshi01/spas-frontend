@@ -53,7 +53,7 @@ export function CalendarDownloadDialog({
     <FormDialog
       open
       onOpenChange={(open) => !open && !pending && onClose()}
-      title="Download calendar"
+      title="Download Calendar"
       submitLabel={`Download PDF (${count} ${count === 1 ? "month" : "months"})`}
       canSubmit={count > 0}
       isSubmitting={pending}
@@ -77,7 +77,7 @@ export function CalendarDownloadDialog({
       }}
     >
       <fieldset disabled={pending} className="space-y-3">
-        <legend className="sr-only">Months to include</legend>
+        <legend className="sr-only">Months to Include</legend>
         <div className="flex items-center justify-between">
           <Button
             type="button"
@@ -122,7 +122,7 @@ export function CalendarDownloadDialog({
               }))
             }
           >
-            Select this year
+            Select This Year
           </Button>
           <Button
             type="button"
@@ -132,7 +132,7 @@ export function CalendarDownloadDialog({
             disabled={!count}
             onClick={() => setSelected({})}
           >
-            Clear all
+            Clear All
           </Button>
         </div>
         <QueryState

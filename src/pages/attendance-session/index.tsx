@@ -280,7 +280,7 @@ export default function AttendanceSessionPage() {
             {existingId && (
               <Badge variant="secondary" className="gap-1">
                 <Check className="size-3" aria-hidden />
-                Already recorded
+                Already Recorded
               </Badge>
             )}
           </>
@@ -295,7 +295,7 @@ export default function AttendanceSessionPage() {
               }
             >
               <CalendarDays className="size-4" aria-hidden />
-              <span className="hidden sm:inline">View attendance history</span>
+              <span className="hidden sm:inline">View Attendance History</span>
               <span className="sm:hidden">History</span>
             </Button>
             <Button
@@ -315,11 +315,11 @@ export default function AttendanceSessionPage() {
                 <Save className="size-4" aria-hidden />
               )}
               {!canWrite
-                ? "Read only"
+                ? "Read Only"
                 : existingId && !isDirty
                   ? "Saved"
                   : isComplete
-                    ? "Save attendance"
+                    ? "Save Attendance"
                     : "Unsaved"}
             </Button>
           </>
@@ -338,7 +338,7 @@ export default function AttendanceSessionPage() {
       )}
       {calendar.isError && (
         <Button variant="outline" onClick={() => calendar.refetch()}>
-          Retry calendar
+          Retry Calendar
         </Button>
       )}
 
@@ -353,7 +353,7 @@ export default function AttendanceSessionPage() {
           if (existingId) detail.refetch()
         }}
         skeleton="table"
-        emptyTitle="No students on this class"
+        emptyTitle="No Students on This Class"
         emptyMessage="Contact your department head to add students to this subject."
       >
         <div className="space-y-4">
@@ -389,7 +389,7 @@ export default function AttendanceSessionPage() {
                 onClick={copyPrevious}
               >
                 <Copy className="size-4" aria-hidden />
-                <span className="hidden sm:inline">Copy previous</span>
+                <span className="hidden sm:inline">Copy Previous</span>
                 <span className="sm:hidden">Copy</span>
               </Button>
               <Button
@@ -398,7 +398,7 @@ export default function AttendanceSessionPage() {
                 disabled={!canWrite}
                 onClick={() => markAll("PRESENT")}
               >
-                All present
+                All Present
               </Button>
               <Button
                 variant="outline"
@@ -406,7 +406,7 @@ export default function AttendanceSessionPage() {
                 disabled={!canWrite}
                 onClick={() => markAll("ABSENT")}
               >
-                All absent
+                All Absent
               </Button>
             </div>
           </div>
@@ -414,7 +414,7 @@ export default function AttendanceSessionPage() {
           <Input
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Find a student by name or roll number"
+            placeholder="Find a Student by Name or Roll Number"
             aria-label="Find a student"
             className="bg-card dark:bg-input/30"
           />
@@ -503,7 +503,7 @@ export default function AttendanceSessionPage() {
             <RecordHistory
               resource="attendance-session"
               objectId={existingId}
-              label="Who changed this register"
+              label="Who Changed This Register"
             />
           )}
         </div>
@@ -513,7 +513,7 @@ export default function AttendanceSessionPage() {
         statuses[reasonEnrollment] === "EXCUSED" && (
           <aside
             className="fixed inset-y-0 right-0 z-40 flex w-full max-w-sm flex-col border-l bg-background shadow-xl"
-            aria-label="Excuse reason"
+            aria-label="Excuse Reason"
           >
             <div className="flex items-start justify-between gap-3 border-b p-4">
               <div>
@@ -522,7 +522,7 @@ export default function AttendanceSessionPage() {
                     className="size-4 text-sky-600"
                     aria-hidden
                   />
-                  Excuse reason
+                  Excuse Reason
                 </div>
                 <p className="mt-3 text-base font-semibold text-foreground">
                   {reasonStudent
@@ -545,7 +545,7 @@ export default function AttendanceSessionPage() {
                 htmlFor="excuse-reason"
                 className="block text-sm font-medium"
               >
-                Comment or reason{" "}
+                Comment or Reason{" "}
                 <span className="text-muted-foreground">(optional)</span>
               </label>
               <textarea

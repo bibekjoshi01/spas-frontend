@@ -12,7 +12,7 @@ export default function LoginPage() {
 
           <div>
             <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground">
-              Sign In To SPAS
+              Sign in to SPAS
             </h1>
           </div>
 

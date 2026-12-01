@@ -32,7 +32,7 @@ export default function InstitutionSettings() {
             ) : (
               <Plus className="size-4" aria-hidden />
             )}
-            {institution ? "Edit details" : "Add Institution"}
+            {institution ? "Edit Details" : "Add Institution"}
           </Button>
         }
       />
@@ -51,7 +51,7 @@ export default function InstitutionSettings() {
               {[
                 ["University", institution.universityName],
                 ["Institute", institution.instituteName],
-                ["College / campus", institution.name],
+                ["College / Campus", institution.name],
                 ["Address", institution.address],
               ].map(([label, value]) => (
                 <div key={label}>
@@ -111,7 +111,7 @@ function InstitutionForm({
       open
       onOpenChange={(open) => !open && onClose()}
       title={
-        institution ? "Edit institution details" : "Add institution details"
+        institution ? "Edit Institution Details" : "Add Institution Details"
       }
       formError={formErrorFrom(state.error)}
       canSubmit={Boolean(form.name.trim() && form.universityName.trim())}
@@ -122,7 +122,7 @@ function InstitutionForm({
         [
           ["universityName", "University", "Tribhuvan University"],
           ["instituteName", "Institute (optional)", "Institute of Engineering"],
-          ["name", "College / campus", "Thapathali Campus"],
+          ["name", "College / Campus", "Thapathali Campus"],
           ["address", "Address (optional)", "Thapathali, Kathmandu"],
         ] as const
       ).map(([key, label, placeholder]) => (

@@ -25,7 +25,7 @@ const Unauthorized = () => {
             className="text-md mt-8 font-normal text-primary underline"
             onClick={() => navigate(-1)}
           >
-            previous page
+            Previous Page
           </Button>
           .
         </p>

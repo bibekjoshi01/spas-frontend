@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils"
  * the dialog itself draws while waiting on data, so the swap is invisible.
  */
 export function ReportDialogFallback({
-  title = "Loading report…",
+  title = "Loading Report…",
   description = "Fetching the record and drawing the report.",
   overlayClassName,
   className,

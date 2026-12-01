@@ -14,6 +14,9 @@ import { Combobox } from "@/components/ui/combobox"
 import { FormDialog, Field } from "@/components/form-dialog"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
+import { Toaster } from "@/components/ui/sonner"
+import { notifier } from "@/lib/utils/notifier"
+import { toTitleCase } from "@/lib/utils/title-case"
 import {
   Select,
   SelectTrigger,
@@ -33,8 +36,44 @@ const user = {
   email: "alexandra.chandrasekhar.sharma@example.edu.np",
   roles: [],
   isActive: true,
+  isArchived: false,
+  archivedAt: null,
   isSuperuser: true,
 }
+const accountRole = {
+  id: 2,
+  codename: "TEACHER",
+  name: "Teacher",
+  isActive: true,
+  isSystemManaged: false,
+  permissions: [],
+}
+window.resetAccountFixtures = () => {
+  const staff = {
+    ...user,
+    isSuperuser: false,
+    roles: [accountRole],
+    lastLogin: null,
+  }
+  window.accountRows = [
+    ...Array.from({ length: 12 }, (_, index) => ({
+      ...staff,
+      id: index + 100,
+      username: index ? `staff.${index}` : "active.staff",
+    })),
+    { ...staff, id: 3, username: "inactive.staff", isActive: false },
+    {
+      ...staff,
+      id: 4,
+      username: "archived.staff",
+      isActive: false,
+      isArchived: true,
+      archivedAt: "2026-11-01T10:00:00Z",
+    },
+  ]
+  window.accountWrites = []
+}
+window.resetAccountFixtures()
 const department = {
   id: 1,
   uuid: "department",
@@ -145,6 +184,19 @@ const enrollmentStudents = Array.from({ length: 80 }, (_, index) => ({
   rollNumber: `2083-CSIT-${String(index + 1).padStart(3, "0")}`,
   fullName: `Student ${String(index + 1).padStart(3, "0")} Chandrasekhar Sharma`,
 }))
+const statusStudents = [
+  "STUDYING",
+  "GRADUATED",
+  "DROPPED_OUT",
+  "TRANSFERRED",
+].map((status, index) => ({
+  ...student,
+  id: index + 1,
+  status,
+  fullName: `Student ${index + 1} Sharma`,
+}))
+window.qaTitleCase = toTitleCase
+window.qaNotify = (type, message) => notifier[type](message)
 const roster = {
   enrollment: 1,
   studentId: 1,
@@ -220,7 +272,35 @@ axiosInstance.defaults.adapter = async (config) => {
       { status: 503, data: { message: "Please retry." }, config }
     )
   let data
-  if (path.endsWith("subject-enrollments/bulk") && config.method === "post") {
+  if (path.match(/users\/\d+\/restore$/) && config.method === "post") {
+    const id = Number(path.split("/").at(-2))
+    window.accountWrites.push(id)
+    if (window.fixtureMode === "accounts-conflict")
+      throw new axios.AxiosError(
+        "Email conflict",
+        "ERR_BAD_RESPONSE",
+        config,
+        null,
+        {
+          status: 400,
+          data: {
+            email: [
+              "This email is already used by a current account. Resolve the duplicate account before restoring this one.",
+            ],
+          },
+          config,
+        }
+      )
+    window.accountRows = window.accountRows.map((row) =>
+      row.id === id
+        ? { ...row, isArchived: false, isActive: true, archivedAt: null }
+        : row
+    )
+    data = { message: "User restored and activated successfully." }
+  } else if (
+    path.endsWith("subject-enrollments/bulk") &&
+    config.method === "post"
+  ) {
     const body =
       typeof config.data === "string" ? JSON.parse(config.data) : config.data
     window.enrollmentWrites.push(body)
@@ -355,8 +435,23 @@ axiosInstance.defaults.adapter = async (config) => {
       workQueue: [],
       recentActivity: [],
     }
-  else if (path.endsWith("student-portal/overview"))
+  else if (/analytics\/students\/\d+\/report$/.test(path)) {
+    const selected =
+      statusStudents.find((row) => row.id === Number(path.split("/").at(-2))) ??
+      student
     data = {
+      student: {
+        ...selected,
+        programName: program.name,
+        programCode: program.code,
+        departmentName: department.name,
+        batchYear: batch.year,
+      },
+      subjects: [],
+    }
+  } else if (path.endsWith("student-portal/overview"))
+    data = {
+      semesters: [],
       student: {
         ...student,
         programName: program.name,
@@ -455,9 +550,26 @@ axiosInstance.defaults.adapter = async (config) => {
           },
         ])
   else if (path.endsWith("allocations")) data = list([allocation])
-  else if (path.endsWith("users")) data = list([user])
-  else if (path.endsWith("permissions")) data = []
-  else if (path.endsWith("roles")) data = list([])
+  else if (path.endsWith("users")) {
+    if (window.fixtureMode.startsWith("accounts-")) {
+      const params = config.params ?? {}
+      const rows = window.accountRows.filter(
+        (row) =>
+          row.isArchived === (params.is_archived === "true") &&
+          (params.is_active === undefined ||
+            row.isActive === (params.is_active === "true")) &&
+          (!params.search || row.username.includes(params.search))
+      )
+      const offset = Number(params.offset ?? 0)
+      const limit = Number(params.limit ?? 10)
+      data = {
+        ...list(limit ? rows.slice(offset, offset + limit) : rows),
+        count: rows.length,
+      }
+    } else data = list([user])
+  } else if (path.endsWith("permissions")) data = []
+  else if (path.endsWith("roles"))
+    data = list(window.fixtureMode.startsWith("accounts-") ? [accountRole] : [])
   else if (path.endsWith("subject-enrollments"))
     data = list(
       window.fixtureMode === "enrol-many"
@@ -486,9 +598,11 @@ axiosInstance.defaults.adapter = async (config) => {
     data = list(
       window.fixtureMode === "enrol-many"
         ? enrollmentStudents
-        : window.fixtureMode === "enrol-empty"
-          ? []
-          : [student]
+        : window.fixtureMode === "student-status"
+          ? statusStudents
+          : window.fixtureMode === "enrol-empty"
+            ? []
+            : [student]
     )
   } else if (path.endsWith("roster")) data = [roster]
   else if (path.endsWith("class-performance"))
@@ -659,9 +773,13 @@ window.mountResponsive = (path) => {
   store.dispatch(
     setProfile({
       ...user,
-      isSuperuser: path !== "/student",
+      isSuperuser:
+        path !== "/student" && window.fixtureMode !== "accounts-view-only",
       roles: [{ codename: path === "/student" ? "STUDENT" : "TEACHER" }],
-      permissions: [],
+      permissions:
+        window.fixtureMode === "accounts-view-only"
+          ? ["view_user", "view_user_role"]
+          : [],
     })
   )
   host?.remove()
@@ -689,6 +807,7 @@ window.mountResponsive = (path) => {
   root.render(
     <Provider store={store}>
       <ThemeProvider>
+        {window.fixtureMode === "student-status" && <Toaster richColors />}
         <Suspense fallback={<p>Loading QA page…</p>}>
           <RouterProvider router={router} />
         </Suspense>

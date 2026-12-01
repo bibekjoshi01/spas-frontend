@@ -75,11 +75,11 @@ export function ClassWorkspaceNav({
   )
 
   return (
-    <section className="border bg-card" aria-label="Class workspace">
+    <section className="border bg-card" aria-label="Class Workspace">
       <div className="flex flex-wrap items-center justify-between gap-3 border-l-4 border-l-sky-500 bg-banner px-4 py-3 text-banner-foreground">
         <div className="min-w-0">
-          <p className="mb-0.5 text-[10px] font-bold tracking-[0.14em] text-sky-300 uppercase">
-            Class workspace
+          <p className="mb-0.5 text-[10px] font-bold tracking-[0.14em] text-sky-300">
+            Class Workspace
           </p>
           <p className="text-base font-bold tracking-tight break-words">
             {value.code} — {value.name}
@@ -105,7 +105,7 @@ export function ClassWorkspaceNav({
             {value.semesterStatus === "RUNNING"
               ? "Running"
               : value.semesterStatus === "COMPLETED"
-                ? "Read only"
+                ? "Read Only"
                 : "Upcoming"}
           </Badge>
         </div>

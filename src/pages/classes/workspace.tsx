@@ -129,7 +129,7 @@ export default function ClassWorkspacePage() {
           sessions.refetch()
         }}
         skeleton="stats"
-        emptyTitle="Class unavailable"
+        emptyTitle="Class Unavailable"
         emptyMessage="This class is not allocated to you or is no longer available."
       >
         {selected && (
@@ -144,7 +144,7 @@ export default function ClassWorkspacePage() {
               />
               <Metric
                 icon={CalendarCheck}
-                label="Classes held"
+                label="Classes Held"
                 value={selected.classesHeld}
               />
               {canViewAssessments && (
@@ -164,7 +164,7 @@ export default function ClassWorkspacePage() {
               {canViewPerformance && (
                 <Metric
                   icon={Star}
-                  label="Need attention"
+                  label="Need Attention"
                   value={atRisk.length}
                   tone={atRisk.length ? "risk" : undefined}
                 />
@@ -174,7 +174,7 @@ export default function ClassWorkspacePage() {
             <div className="grid gap-3 lg:grid-cols-[1fr_1fr]">
               <section className="border bg-card">
                 <div className="border-b bg-band px-3 py-2">
-                  <h2 className="font-semibold">Next actions</h2>
+                  <h2 className="font-semibold">Next Actions</h2>
                   <p className="text-xs text-muted-foreground">
                     Incomplete work in this class.
                   </p>
@@ -184,8 +184,8 @@ export default function ClassWorkspacePage() {
                     icon={CalendarCheck}
                     label={
                       sessions.data?.count
-                        ? "Today’s attendance recorded"
-                        : "Open today’s attendance"
+                        ? "Today’s Attendance Recorded"
+                        : "Open Today’s Attendance"
                     }
                     href={`/attendance?class=${allocation}`}
                     done={Boolean(sessions.data?.count)}
@@ -226,7 +226,7 @@ export default function ClassWorkspacePage() {
                   <div className="flex items-center justify-between border-b bg-band px-3 py-2">
                     <div>
                       <h2 className="font-semibold">
-                        Students needing attention
+                        Students Needing Attention
                       </h2>
                       <p className="text-xs text-muted-foreground">
                         Based on weighted performance.

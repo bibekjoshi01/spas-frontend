@@ -61,7 +61,7 @@ export function AppFooter() {
                   {item.href === "/attention"
                     ? "Attention"
                     : item.href === "/student"
-                      ? "My progress"
+                      ? "My Progress"
                       : item.label}
                 </span>
               </Button>

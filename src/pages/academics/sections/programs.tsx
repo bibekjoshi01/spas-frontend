@@ -97,7 +97,7 @@ export function ProgramsSection() {
         search={{
           value: filters.search,
           onChange: (value) => setFilters({ search: value }),
-          placeholder: "Search programs",
+          placeholder: "Search Programs",
         }}
         filters={
           <>
@@ -131,7 +131,7 @@ export function ProgramsSection() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All departments</SelectItem>
+                  <SelectItem value="all">All Departments</SelectItem>
                   {departments.data?.results.map((row) => (
                     <SelectItem key={row.id} value={String(row.id)}>
                       {row.name}
@@ -154,7 +154,7 @@ export function ProgramsSection() {
             </Button>
           ) : null
         }
-        emptyTitle="No programs yet"
+        emptyTitle="No Programs Yet"
         emptyMessage="A program belongs to a department and runs for a number of semesters."
         columns={[
           {
@@ -241,7 +241,7 @@ export function ProgramsSection() {
         }}
         title={
           archiveBlockedReason
-            ? `Can't delete ${archiving?.name}`
+            ? `Can't Delete ${archiving?.name}`
             : `Archive ${archiving?.name}?`
         }
         description="It leaves every listing. Only a program with no batches or subjects left under it can be archived."
@@ -330,7 +330,7 @@ function ProgramForm({
       canSubmit={Boolean(
         effectiveDepartment && form.name.trim() && form.code.trim()
       )}
-      submitLabel={program ? "Save changes" : "Create"}
+      submitLabel={program ? "Save Changes" : "Create"}
       onSubmit={submit}
     >
       {departments.data && departmentOptions.length > 1 ? (
@@ -344,7 +344,7 @@ function ProgramForm({
             onValueChange={(value) => setForm({ ...form, department: value })}
           >
             <SelectTrigger>
-              <SelectValue placeholder="Choose a department" />
+              <SelectValue placeholder="Choose a Department" />
             </SelectTrigger>
             <SelectContent>
               {departmentOptions.map((row) => (
@@ -398,7 +398,7 @@ function ProgramForm({
       </div>
 
       <Field
-        label="Academic level"
+        label="Academic Level"
         htmlFor="program-level"
         error={errors.academicLevel}
         hint="Required on internal evaluation sheets, for example Bachelor or Master."
@@ -426,7 +426,7 @@ function ProgramForm({
             clearable={Boolean(form.coordinator)}
             onClear={() => setForm({ ...form, coordinator: "" })}
           >
-            <SelectValue placeholder="Nobody yet" />
+            <SelectValue placeholder="Nobody Yet" />
           </SelectTrigger>
           <SelectContent>
             {coordinators.data?.results.map((row) => (

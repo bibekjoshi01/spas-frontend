@@ -111,7 +111,7 @@ export function ResourceList<T>({
                 className="text-muted-foreground"
               >
                 <X className="size-4" aria-hidden />
-                Clear filters
+                Clear Filters
               </Button>
             )}
           </div>

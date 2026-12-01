@@ -63,7 +63,7 @@ const StudentDetailDialog = lazy(async () => ({
 const ELIGIBILITY_LABEL = {
   eligible: "Eligible",
   borderline: "Borderline",
-  "at-risk": "At risk",
+  "at-risk": "At Risk",
 } as const
 
 const ELIGIBILITY_VARIANT = {
@@ -279,7 +279,7 @@ export default function RosterPage() {
           <Input
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search by name, roll or registration number"
+            placeholder="Search by Name, Roll or Registration Number"
             className="pl-8"
             aria-label="Search students"
           />
@@ -295,7 +295,7 @@ export default function RosterPage() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent position="popper" align="start">
-                <SelectItem value="all">All batches</SelectItem>
+                <SelectItem value="all">All Batches</SelectItem>
                 {batchOptions.map((batch) => (
                   <SelectItem key={batch.value} value={batch.value}>
                     {batch.label}
@@ -307,7 +307,7 @@ export default function RosterPage() {
               classes={filteredClasses}
               value={allocation}
               onChange={choose}
-              label="Filter roster by subject"
+              label="Filter Roster by Subject"
               className="sm:w-[28rem]"
               showBatchFilter={false}
             />
@@ -319,12 +319,12 @@ export default function RosterPage() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent position="popper" align="start">
-                <SelectItem value="all">All standings</SelectItem>
-                <SelectItem value="needs-attention">Needs attention</SelectItem>
-                <SelectItem value="at-risk">At risk</SelectItem>
+                <SelectItem value="all">All Standings</SelectItem>
+                <SelectItem value="needs-attention">Needs Attention</SelectItem>
+                <SelectItem value="at-risk">At Risk</SelectItem>
                 <SelectItem value="borderline">Borderline</SelectItem>
                 <SelectItem value="eligible">Eligible</SelectItem>
-                <SelectItem value="no-data">No performance data</SelectItem>
+                <SelectItem value="no-data">No Performance Data</SelectItem>
               </SelectContent>
             </Select>
             {(search ||
@@ -340,7 +340,7 @@ export default function RosterPage() {
                 }}
               >
                 <X className="size-4" aria-hidden />
-                Clear filters
+                Clear Filters
               </Button>
             )}
           </>
@@ -354,7 +354,7 @@ export default function RosterPage() {
         onRetry={students.refetch}
         skeleton="table"
         emptyTitle={
-          search ? "No students match that" : "No students on this class"
+          search ? "No Students Match That" : "No Students on This Class"
         }
         emptyMessage={
           search
@@ -373,12 +373,12 @@ export default function RosterPage() {
                     onChange={setNameSort}
                   />
                 </TableHead>
-                <TableHead className="min-w-52">Contact info</TableHead>
+                <TableHead className="min-w-52">Contact Info</TableHead>
                 <TableHead className="w-56">Attendance</TableHead>
                 <TableHead className="w-32 text-right">Internal</TableHead>
                 <TableHead className="w-32 text-right">Assignments</TableHead>
                 <TableHead className="w-32 text-right">
-                  Class performance
+                  Class Performance
                 </TableHead>
                 <TableHead className="w-40">Standing</TableHead>
                 <TableHead className="w-14 px-1 text-center">
@@ -415,7 +415,7 @@ export default function RosterPage() {
                     </TableCell>
                     <TableCell className="text-sm text-muted-foreground">
                       <div className="space-y-0.5">
-                        <div>{row.email || "No email"}</div>
+                        <div>{row.email || "No Email"}</div>
                         <div className="tabular-nums">
                           Primary: {row.phoneNo || "—"}
                         </div>
@@ -460,7 +460,7 @@ export default function RosterPage() {
                           {row.classPerformance.score}/10
                         </span>
                       ) : (
-                        <span className="text-muted-foreground">Not rated</span>
+                        <span className="text-muted-foreground">Not Rated</span>
                       )}
                     </TableCell>
                     <TableCell>
@@ -472,7 +472,7 @@ export default function RosterPage() {
                         >
                           {standing
                             ? `${ELIGIBILITY_LABEL[standing]} · ${formatPercentage(row.performancePercentage)}`
-                            : "No data"}
+                            : "No Data"}
                         </Badge>
                         <RecentAttendance records={row.attendance.recent} />
                         <span className="block text-[11px] text-muted-foreground">
@@ -496,7 +496,7 @@ export default function RosterPage() {
                             onSelect={() => openDetail(row.enrollment)}
                           >
                             <Eye className="size-4" aria-hidden />
-                            View details
+                            View Details
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
@@ -512,7 +512,7 @@ export default function RosterPage() {
         <Suspense
           fallback={
             <ReportDialogFallback
-              title="Loading student record…"
+              title="Loading Student Record…"
               description="Fetching this student's record for the subject."
               overlayClassName="z-[90]"
               className="z-[100]"
@@ -541,13 +541,13 @@ function concernFor(row: ClassStudent, threshold: number) {
     row.internalMarks.total > 0 &&
     (row.internalMarks.obtained / row.internalMarks.total) * 100 < 50
   ) {
-    return "Low assessment result"
+    return "Low Assessment Result"
   }
   if (row.assignments.done < row.assignments.total) {
     return `${row.assignments.total - row.assignments.done} assignments incomplete`
   }
-  if (row.classPerformance.score === null) return "Not rated"
-  return "No immediate concern"
+  if (row.classPerformance.score === null) return "Not Rated"
+  return "No Immediate Concern"
 }
 
 const ATTENDANCE_DOT = {
@@ -565,7 +565,7 @@ function RecentAttendance({
   if (!records.length) {
     return (
       <span className="block text-[11px] text-muted-foreground">
-        No attendance yet
+        No Attendance Yet
       </span>
     )
   }

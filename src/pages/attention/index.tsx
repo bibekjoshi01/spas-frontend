@@ -46,7 +46,7 @@ export default function AttendanceAttentionPage() {
   })
   const batchOptions = useMemo(
     () => [
-      { value: "all", label: "All batches" },
+      { value: "all", label: "All Batches" },
       ...(batches.data?.results ?? []).map((batch) => ({
         value: String(batch.id),
         label: `${batch.program.code} · Batch ${batch.year}`,
@@ -64,7 +64,7 @@ export default function AttendanceAttentionPage() {
   return (
     <div className="mx-auto max-w-[1600px] space-y-3 p-3 md:p-4">
       <PageHeader
-        title="Attendance attention"
+        title="Attendance Attention"
         description={`Active students below ${formatPercentage(threshold)} attendance in the classes you manage.`}
         meta={data ? `${data.count} need follow-up` : undefined}
       />
@@ -82,7 +82,7 @@ export default function AttendanceAttentionPage() {
         search={{
           value: filters.search,
           onChange: (search) => setFilters({ search }),
-          placeholder: "Search student, roll or subject",
+          placeholder: "Search Student, Roll or Subject",
         }}
         filters={
           <>
@@ -97,7 +97,7 @@ export default function AttendanceAttentionPage() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All programs</SelectItem>
+                <SelectItem value="all">All Programs</SelectItem>
                 {programs.data?.results.map((row) => (
                   <SelectItem key={row.id} value={String(row.id)}>
                     {row.code} — {row.name}
@@ -111,8 +111,8 @@ export default function AttendanceAttentionPage() {
               aria-label="Filter by batch"
               value={filters.batch}
               onValueChange={(batch) => setFilters({ batch: batch || "all" })}
-              placeholder="All batches"
-              searchPlaceholder="Search batches"
+              placeholder="All Batches"
+              searchPlaceholder="Search Batches"
               options={batchOptions}
             />
             <Select
@@ -132,19 +132,19 @@ export default function AttendanceAttentionPage() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="full_name">Student name</SelectItem>
+                <SelectItem value="full_name">Student Name</SelectItem>
                 <SelectItem value="-full_name">
-                  Student name descending
+                  Student Name Descending
                 </SelectItem>
                 <SelectItem value="attendance_percentage">
-                  Lowest attendance first
+                  Lowest Attendance First
                 </SelectItem>
                 <SelectItem value="-attendance_percentage">
-                  Highest attendance first
+                  Highest Attendance First
                 </SelectItem>
-                <SelectItem value="roll_number">Roll number</SelectItem>
+                <SelectItem value="roll_number">Roll Number</SelectItem>
                 <SelectItem value="-last_attendance_date">
-                  Most recently recorded
+                  Most Recently Recorded
                 </SelectItem>
               </SelectContent>
             </Select>
@@ -160,7 +160,7 @@ export default function AttendanceAttentionPage() {
             setFilters({ batch: "all", program: "all", ordering: "full_name" })
           },
         }}
-        emptyTitle="No students need attendance follow-up"
+        emptyTitle="No Students Need Attendance Follow-Up"
         emptyMessage={`No active student in your management scope is below ${formatPercentage(threshold)} attendance.`}
         columns={[
           {
@@ -193,7 +193,7 @@ export default function AttendanceAttentionPage() {
             header: "Contact",
             cell: (row) => (
               <div className="space-y-0.5 text-xs">
-                <div>{row.phoneNo || "No phone"}</div>
+                <div>{row.phoneNo || "No Phone"}</div>
                 {row.alternatePhoneNo && (
                   <div className="text-muted-foreground">
                     Alt: {row.alternatePhoneNo}
@@ -217,7 +217,7 @@ export default function AttendanceAttentionPage() {
                   {row.semester}
                 </div>
                 <div className="text-xs text-muted-foreground">
-                  {row.teacherName || "Teacher not assigned"}
+                  {row.teacherName || "Teacher Not Assigned"}
                 </div>
               </div>
             ),
@@ -236,13 +236,13 @@ export default function AttendanceAttentionPage() {
             ),
           },
           {
-            header: "Status counts",
+            header: "Status Counts",
             className: "whitespace-nowrap text-xs",
             cell: (row) =>
               `${row.absentCount} absent · ${row.lateCount} late · ${row.excusedCount} excused`,
           },
           {
-            header: "Last record",
+            header: "Last Record",
             className: "whitespace-nowrap text-sm text-muted-foreground",
             cell: (row) => row.lastAttendanceDate || "—",
           },

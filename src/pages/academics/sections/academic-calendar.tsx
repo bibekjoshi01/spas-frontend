@@ -199,7 +199,7 @@ export function AcademicCalendarSection() {
             onClick={() => setShowDownload(true)}
           >
             <Download className="size-4" aria-hidden />
-            Download calendar
+            Download Calendar
           </Button>
           <Button
             variant="outline"
@@ -209,7 +209,7 @@ export function AcademicCalendarSection() {
             onClick={() => setShowImportant(true)}
           >
             <CalendarSearch className="size-4" aria-hidden />
-            Important dates
+            Important Dates
             {markedCount > 0 && (
               <Badge variant="secondary" className="ml-0.5 tabular-nums">
                 {markedCount}
@@ -310,7 +310,7 @@ function WeekendPolicy() {
     <section className="border bg-card">
       <div className="border-b bg-band-info px-4 py-3">
         <h2 className="text-base font-bold text-band-info-foreground">
-          Weekend days
+          Weekend Days
         </h2>
         <p className="mt-1 text-sm text-band-info-foreground/70">
           Choose which weekdays are marked as weekends on the calendar.
@@ -370,7 +370,7 @@ function WeekendPolicy() {
             ) : (
               <Save className="size-4" aria-hidden />
             )}
-            {dirty ? "Save weekend" : "Saved"}
+            {dirty ? "Save Weekend" : "Saved"}
           </Button>
         </div>
         {chosen.length === 7 && (

@@ -113,10 +113,10 @@ try {
   }
 
   await evaluate("window.mount('workspace')")
-  await waitText("Class workspace")
+  await waitText("Class Workspace")
   assert(
     !(await evaluate(
-      "document.querySelector('[data-slot=card]').textContent.includes('Internal evaluation sheet')"
+      "document.querySelector('[data-slot=card]').textContent.includes('Internal Evaluation Sheet')"
     ))
   )
   for (const width of [320, 1280]) {
@@ -129,8 +129,8 @@ try {
     await pause(200)
     assert(
       await evaluate(`(() => {
-      const workspace = document.querySelector('[aria-label="Class workspace"]')
-      const button = Array.from(workspace.querySelectorAll('button')).find(b => b.textContent.includes('Internal evaluation sheet'))
+      const workspace = document.querySelector('[aria-label="Class Workspace"]')
+      const button = Array.from(workspace.querySelectorAll('button')).find(b => b.textContent.includes('Internal Evaluation Sheet'))
       const status = workspace.querySelector('[data-slot="badge"]')
       return button.getBoundingClientRect().bottom <= status.getBoundingClientRect().top && document.documentElement.scrollWidth <= window.innerWidth + 1
     })()`),
@@ -142,19 +142,19 @@ try {
       Buffer.from(shot.data, "base64")
     )
   }
-  await click("Internal evaluation sheet")
+  await click("Internal Evaluation Sheet")
   await waitText("Assignments: 1 unevaluated assignment(s).")
   assert(
     await evaluate(
-      "Array.from(document.querySelectorAll('button')).find(b=>b.textContent.includes('Download calculated sheet')).disabled"
+      "Array.from(document.querySelectorAll('button')).find(b=>b.textContent.includes('Download Calculated Sheet')).disabled"
     )
   )
   assert(
     await evaluate(
-      "!Array.from(document.querySelectorAll('button')).find(b=>b.textContent.includes('Download blank sheet')).disabled"
+      "!Array.from(document.querySelectorAll('button')).find(b=>b.textContent.includes('Download Blank Sheet')).disabled"
     )
   )
-  await click("Download blank sheet")
+  await click("Download Blank Sheet")
   await pause(300)
   assert(
     await evaluate(
@@ -182,19 +182,19 @@ try {
     )
   }
   await evaluate("window.scenario='complete';window.mount()")
-  await click("Internal evaluation sheet")
+  await click("Internal Evaluation Sheet")
   await waitText("Full marks: 40")
   assert(
     await evaluate(
-      "!Array.from(document.querySelectorAll('button')).find(b=>b.textContent.includes('Download calculated sheet')).disabled"
+      "!Array.from(document.querySelectorAll('button')).find(b=>b.textContent.includes('Download Calculated Sheet')).disabled"
     )
   )
   // The actual download must surface a server rejection even after a valid preview.
   await evaluate("window.scenario='changed'")
-  await click("Download calculated sheet")
+  await click("Download Calculated Sheet")
   await waitText("01: Assessments: 1 unmarked assessment(s).")
   await evaluate("window.scenario='setup';window.mount()")
-  await click("Internal evaluation sheet")
+  await click("Internal Evaluation Sheet")
   await waitText("An administrator must add institution details in Settings.")
   assert(
     await evaluate(
@@ -205,13 +205,13 @@ try {
   await pause(200)
   assert(
     !(await evaluate(
-      "document.body.textContent.includes('Internal evaluation sheet')"
+      "document.body.textContent.includes('Internal Evaluation Sheet')"
     ))
   )
   await evaluate("window.mount('institution')")
   await waitText("Thapathali Campus")
-  await click("Edit details")
-  await waitText("Edit institution details")
+  await click("Edit Details")
+  await waitText("Edit Institution Details")
   await evaluate(
     "(()=>{const input=document.querySelector('#institution-name');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'Updated Campus');input.dispatchEvent(new Event('input',{bubbles:true}))})()"
   )

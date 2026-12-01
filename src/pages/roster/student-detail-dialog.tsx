@@ -69,7 +69,7 @@ export function StudentDetailDialog({
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <DialogTitle>
-                {data?.student.fullName ?? "Student details"}
+                {data?.student.fullName ?? "Student Details"}
               </DialogTitle>
               <DialogDescription className="mt-1">
                 {data
@@ -92,22 +92,22 @@ export function StudentDetailDialog({
           isEmpty={!data}
           onRetry={detail.refetch}
           skeleton={<SubjectRecordSkeleton />}
-          emptyTitle="Student record unavailable"
+          emptyTitle="Student Record Unavailable"
           emptyMessage="This student may no longer be enrolled in the selected class."
         >
           {data && (
             <div className="space-y-5">
               <section className="border bg-card p-3">
-                <h3 className="mb-2 font-semibold">Student and contact</h3>
+                <h3 className="mb-2 font-semibold">Student and Contact</h3>
                 <dl className="grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2 lg:grid-cols-4">
                   <Detail
                     label="Registration"
                     value={data.student.registrationNumber}
                   />
                   <Detail label="Email" value={data.student.email} />
-                  <Detail label="Primary phone" value={data.student.phoneNo} />
+                  <Detail label="Primary Phone" value={data.student.phoneNo} />
                   <Detail
-                    label="Alternate phone"
+                    label="Alternate Phone"
                     value={data.student.alternatePhoneNo}
                   />
                 </dl>
@@ -201,7 +201,7 @@ export function StudentDetailDialog({
 
               <section>
                 <SectionTitle
-                  title="Class performance"
+                  title="Class Performance"
                   count={data.classPerformance ? 1 : 0}
                 />
                 <div className="border bg-card p-3 text-sm">

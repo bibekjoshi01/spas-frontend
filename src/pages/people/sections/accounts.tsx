@@ -1,5 +1,12 @@
 import { useState } from "react"
-import { ChevronDown, Pencil, Plus, ShieldCheck, Trash2 } from "lucide-react"
+import {
+  ChevronDown,
+  Pencil,
+  Plus,
+  RotateCcw,
+  ShieldCheck,
+  Trash2,
+} from "lucide-react"
 
 import { ConfirmDialog } from "@/components/confirm-dialog"
 import { Field, FormDialog } from "@/components/form-dialog"
@@ -9,6 +16,13 @@ import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { PasswordInput } from "@/components/ui/password-input"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -27,6 +41,7 @@ import {
   useDeleteUserMutation,
   useGetRolesQuery,
   useGetUsersQuery,
+  useRestoreUserMutation,
   useUpdateUserMutation,
 } from "@/lib/api"
 import { useAppSelector } from "@/lib/redux/hooks"
@@ -38,6 +53,8 @@ export function AccountsSection() {
   const roles = useGetRolesQuery({ ...ALL, assignable: true })
   const { params, offset, setOffset, filters, setFilters } = usePagedQuery({
     search: "",
+    is_archived: "false",
+    is_active: "all",
   })
   const { data, isLoading, isFetching, error, refetch } =
     useGetUsersQuery(params)
@@ -45,13 +62,23 @@ export function AccountsSection() {
   const [isCreating, setIsCreating] = useState(false)
   const [editing, setEditing] = useState<AppUser | null>(null)
   const [archiving, setArchiving] = useState<AppUser | null>(null)
+  const [restoring, setRestoring] = useState<AppUser | null>(null)
   const [archive, { isLoading: isArchiving }] = useDeleteUserMutation()
+  const [restore, restoreState] = useRestoreUserMutation()
   const [update] = useUpdateUserMutation()
   const currentAccountId = useAppSelector((state) => state.auth.profile?.id)
 
   const canAdd = useHasPermission("add_user")
   const canEdit = useHasPermission("edit_user")
   const canDelete = useHasPermission("delete_user")
+  const accountStatus =
+    filters.is_archived === "true"
+      ? "archived"
+      : filters.is_active === "true"
+        ? "active"
+        : filters.is_active === "false"
+          ? "inactive"
+          : "current"
 
   const toggleRole = async (
     user: AppUser,
@@ -88,7 +115,40 @@ export function AccountsSection() {
         search={{
           value: filters.search,
           onChange: (value) => setFilters({ search: value }),
-          placeholder: "Search accounts",
+          placeholder: "Search Accounts",
+        }}
+        filters={
+          <Select
+            value={accountStatus}
+            onValueChange={(value) =>
+              setFilters({
+                is_archived: value === "archived" ? "true" : "false",
+                is_active:
+                  value === "active"
+                    ? "true"
+                    : value === "inactive"
+                      ? "false"
+                      : "all",
+              })
+            }
+          >
+            <SelectTrigger
+              className="w-52"
+              aria-label="Filter Accounts By Status"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="current">Current Accounts</SelectItem>
+              <SelectItem value="active">Active Accounts</SelectItem>
+              <SelectItem value="inactive">Inactive Accounts</SelectItem>
+              <SelectItem value="archived">Archived Accounts</SelectItem>
+            </SelectContent>
+          </Select>
+        }
+        clearFilters={{
+          visible: accountStatus !== "current",
+          onClear: () => setFilters({ is_archived: "false", is_active: "all" }),
         }}
         action={
           canAdd ? (
@@ -98,7 +158,7 @@ export function AccountsSection() {
             </Button>
           ) : null
         }
-        emptyTitle="No accounts match that"
+        emptyTitle="No Accounts Match That"
         emptyMessage="Everyone who signs in to this college appears here."
         columns={[
           {
@@ -148,9 +208,9 @@ export function AccountsSection() {
             cell: (row) =>
               row.isSuperuser ? (
                 <span className="text-sm text-muted-foreground">
-                  All permissions
+                  All Permissions
                 </span>
-              ) : canEdit ? (
+              ) : canEdit && !row.isArchived ? (
                 <RolePicker
                   roles={roles.data?.results ?? []}
                   selectedIds={row.roles.map((role) => role.id)}
@@ -172,13 +232,21 @@ export function AccountsSection() {
             header: "Status",
             className: "whitespace-nowrap",
             cell: (row) => (
-              <Badge variant={row.isActive ? "secondary" : "destructive"}>
-                {row.isActive ? "Active" : "Inactive"}
+              <Badge
+                variant={
+                  row.isArchived || !row.isActive ? "destructive" : "secondary"
+                }
+              >
+                {row.isArchived
+                  ? "Archived"
+                  : row.isActive
+                    ? "Active"
+                    : "Inactive"}
               </Badge>
             ),
           },
           {
-            header: "Last login",
+            header: "Last Login",
             className: "min-w-40 whitespace-nowrap",
             cell: (row) =>
               row.lastLogin ? (
@@ -187,11 +255,11 @@ export function AccountsSection() {
                     {formatDisplayDateTime(row.lastLogin)}
                   </div>
                   <div className="text-xs text-muted-foreground">
-                    Details locked
+                    Details Locked
                   </div>
                 </div>
               ) : (
-                <Badge variant="outline">Never signed in</Badge>
+                <Badge variant="outline">Never Signed In</Badge>
               ),
           },
           {
@@ -199,20 +267,24 @@ export function AccountsSection() {
             className: "w-20 text-right",
             cell: (row) => (
               <RowActions>
-                {canEdit && !row.isSuperuser && row.id !== currentAccountId && (
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label={`Edit ${row.username}`}
-                    title={
-                      row.lastLogin ? "Manage account access" : "Edit account"
-                    }
-                    onClick={() => setEditing(row)}
-                  >
-                    <Pencil className="size-4" aria-hidden />
-                  </Button>
-                )}
+                {canEdit &&
+                  !row.isArchived &&
+                  !row.isSuperuser &&
+                  row.id !== currentAccountId && (
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label={`Edit ${row.username}`}
+                      title={
+                        row.lastLogin ? "Manage Account Access" : "Edit Account"
+                      }
+                      onClick={() => setEditing(row)}
+                    >
+                      <Pencil className="size-4" aria-hidden />
+                    </Button>
+                  )}
                 {canDelete &&
+                  !row.isArchived &&
                   !row.isSuperuser &&
                   row.id !== currentAccountId && (
                     <Button
@@ -224,6 +296,23 @@ export function AccountsSection() {
                       <Trash2 className="size-4 text-destructive" aria-hidden />
                     </Button>
                   )}
+                {canEdit &&
+                  row.isArchived &&
+                  !row.isSuperuser &&
+                  row.id !== currentAccountId && (
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label={`Restore ${row.username}`}
+                      title="Restore Account"
+                      onClick={() => {
+                        restoreState.reset()
+                        setRestoring(row)
+                      }}
+                    >
+                      <RotateCcw className="size-4" aria-hidden />
+                    </Button>
+                  )}
               </RowActions>
             ),
           },
@@ -232,6 +321,33 @@ export function AccountsSection() {
 
       {isCreating && <UserForm onClose={() => setIsCreating(false)} />}
       {editing && <UserForm user={editing} onClose={() => setEditing(null)} />}
+
+      <ConfirmDialog
+        open={Boolean(restoring)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setRestoring(null)
+            restoreState.reset()
+          }
+        }}
+        title={`Restore ${restoring?.username}?`}
+        description="This account will be unarchived and made active so it can sign in again. Its existing roles are kept."
+        confirmLabel="Restore Account"
+        confirmVariant="default"
+        isPending={restoreState.isLoading}
+        error={restoreState.error}
+        onConfirm={async () => {
+          if (!restoring || restoreState.isLoading) return
+          try {
+            await restore(restoring.id).unwrap()
+            notifier.success("Account restored and activated.")
+            setRestoring(null)
+            setOffset(0)
+          } catch {
+            /* the dialog shows the refusal */
+          }
+        }}
+      />
 
       <ConfirmDialog
         open={Boolean(archiving)}
@@ -277,7 +393,7 @@ function RolePicker({
           aria-label={ariaLabel}
         >
           <span className="truncate">
-            {selected.map((role) => role.name).join(", ") || "No role yet"}
+            {selected.map((role) => role.name).join(", ") || "No Role Yet"}
           </span>
           <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
         </Button>
@@ -341,7 +457,7 @@ function UserForm({ user, onClose }: { user?: AppUser; onClose: () => void }) {
           ? !detailsEditable || (form.username.trim() && form.email.trim())
           : form.username.trim() && form.email.trim() && form.password
       )}
-      submitLabel={user ? "Save changes" : "Create Account"}
+      submitLabel={user ? "Save Changes" : "Create Account"}
       contentClassName="sm:max-w-2xl"
       onSubmit={async () => {
         try {
@@ -393,7 +509,7 @@ function UserForm({ user, onClose }: { user?: AppUser; onClose: () => void }) {
         <>
           <div className="grid gap-4 sm:grid-cols-3">
             <Field
-              label="First name"
+              label="First Name"
               htmlFor="u-first"
               error={errors.firstName}
             >
@@ -406,7 +522,7 @@ function UserForm({ user, onClose }: { user?: AppUser; onClose: () => void }) {
               />
             </Field>
             <Field
-              label="Middle name"
+              label="Middle Name"
               htmlFor="u-middle"
               error={errors.middleName}
             >
@@ -419,7 +535,7 @@ function UserForm({ user, onClose }: { user?: AppUser; onClose: () => void }) {
                 placeholder="Optional"
               />
             </Field>
-            <Field label="Last name" htmlFor="u-last" error={errors.lastName}>
+            <Field label="Last Name" htmlFor="u-last" error={errors.lastName}>
               <Input
                 id="u-last"
                 value={form.lastName}
@@ -458,7 +574,7 @@ function UserForm({ user, onClose }: { user?: AppUser; onClose: () => void }) {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <Field
-              label="Primary phone"
+              label="Primary Phone"
               htmlFor="u-phone"
               error={errors.phoneNo}
             >
@@ -474,7 +590,7 @@ function UserForm({ user, onClose }: { user?: AppUser; onClose: () => void }) {
               />
             </Field>
             <Field
-              label="Alternate phone"
+              label="Alternate Phone"
               htmlFor="u-alt-phone"
               error={errors.alternatePhoneNo}
             >
@@ -492,7 +608,7 @@ function UserForm({ user, onClose }: { user?: AppUser; onClose: () => void }) {
           </div>
 
           <Field
-            label={user ? "New temporary password" : "Temporary password"}
+            label={user ? "New Temporary Password" : "Temporary Password"}
             htmlFor="u-password"
             error={errors.password}
             hint={
@@ -545,7 +661,7 @@ function UserForm({ user, onClose }: { user?: AppUser; onClose: () => void }) {
       )}
 
       {user && (
-        <Field label="Account access" error={errors.isActive}>
+        <Field label="Account Access" error={errors.isActive}>
           <label
             htmlFor="u-active"
             className="flex cursor-pointer items-start gap-3 border bg-card p-3"
@@ -560,7 +676,7 @@ function UserForm({ user, onClose }: { user?: AppUser; onClose: () => void }) {
             />
             <span>
               <span className="block text-sm font-semibold">
-                {form.isActive ? "Account is active" : "Account is deactivated"}
+                {form.isActive ? "Account Is Active" : "Account Is Deactivated"}
               </span>
               <span className="block text-xs text-muted-foreground">
                 {form.isActive

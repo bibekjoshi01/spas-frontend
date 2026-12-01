@@ -50,7 +50,7 @@ export default function AppSidebar() {
             </p>
 
             <p className="truncate text-xs text-muted-foreground">
-              Academic operations
+              Academic Operations
             </p>
           </div>
         </Link>

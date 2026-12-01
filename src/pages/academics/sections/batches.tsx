@@ -44,6 +44,7 @@ import {
   useUpdateBatchMutation,
   useUpdateBatchSemesterMutation,
 } from "@/lib/api"
+import { formatStatusLabel } from "@/lib/utils"
 import { notifier } from "@/lib/utils/notifier"
 
 const STATUS_TONE: Record<SemesterStatus, string> = {
@@ -115,7 +116,7 @@ export function BatchesSection() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All programs</SelectItem>
+                  <SelectItem value="all">All Programs</SelectItem>
                   {programs.data.results.map((row) => (
                     <SelectItem key={row.id} value={String(row.id)}>
                       {row.code} — {row.name}
@@ -132,7 +133,7 @@ export function BatchesSection() {
                   className="text-muted-foreground"
                 >
                   <X className="size-4" aria-hidden />
-                  Clear filters
+                  Clear Filters
                 </Button>
               )}
             </>
@@ -154,7 +155,7 @@ export function BatchesSection() {
         isEmpty={batches.data?.results.length === 0}
         onRetry={batches.refetch}
         skeleton="table"
-        emptyTitle="No batches yet"
+        emptyTitle="No Batches Yet"
         emptyMessage="A batch is one intake year of one program."
       >
         <div className="space-y-[5px]">
@@ -196,7 +197,7 @@ export function BatchesSection() {
         }}
         title={
           archiveBlockedReason
-            ? `Can't delete ${archiving?.program.code} ${archiving?.year}`
+            ? `Can't Delete ${archiving?.program.code} ${archiving?.year}`
             : `Archive ${archiving?.program.code} ${archiving?.year}?`
         }
         description="The batch leaves every listing. Only a batch with no students or semesters left under it can be archived, so nothing disappears along with it."
@@ -340,7 +341,7 @@ function BatchRow({
             error={semesters.error}
             isEmpty={semesters.data?.results.length === 0}
             skeleton={<ListSkeleton rows={4} />}
-            emptyTitle="No semesters yet"
+            emptyTitle="No Semesters Yet"
             emptyMessage="Open the first semester to start enrolling students."
           >
             <ul className="space-y-2">
@@ -360,7 +361,7 @@ function BatchRow({
                         }
                         className={STATUS_TONE[semester.status]}
                       >
-                        {semester.status.toLowerCase()}
+                        {formatStatusLabel(semester.status)}
                       </Badge>
                     </div>
                     <p className="mt-0.5 text-xs text-muted-foreground">
@@ -386,7 +387,7 @@ function BatchRow({
                           className="h-7 text-xs"
                           onClick={() => setStatus(semester.id, "RUNNING")}
                         >
-                          Mark running
+                          Mark Running
                         </Button>
                       )}
                       {semester.status !== "COMPLETED" && (
@@ -396,7 +397,7 @@ function BatchRow({
                           className="h-7 text-xs"
                           onClick={() => setStatus(semester.id, "COMPLETED")}
                         >
-                          Mark completed
+                          Mark Completed
                         </Button>
                       )}
                     </div>
@@ -458,7 +459,7 @@ function BatchForm({ batch, onClose }: { batch?: Batch; onClose: () => void }) {
       formError={formErrorFrom(state.error)}
       isSubmitting={state.isLoading}
       canSubmit={Boolean((batch || effectiveProgram) && form.year)}
-      submitLabel={batch ? "Save changes" : "Create"}
+      submitLabel={batch ? "Save Changes" : "Create"}
       onSubmit={async () => {
         try {
           if (batch) {
@@ -491,7 +492,7 @@ function BatchForm({ batch, onClose }: { batch?: Batch; onClose: () => void }) {
             onValueChange={(value) => setForm({ ...form, program: value })}
           >
             <SelectTrigger>
-              <SelectValue placeholder="Choose a program" />
+              <SelectValue placeholder="Choose a Program" />
             </SelectTrigger>
             <SelectContent>
               {programs.data?.results.map((row) => (
@@ -505,7 +506,7 @@ function BatchForm({ batch, onClose }: { batch?: Batch; onClose: () => void }) {
       )}
 
       <Field
-        label="Entry year"
+        label="Entry Year"
         htmlFor="batch-year"
         error={errors.year}
         hint="The year this batch was admitted, in the calendar your college uses."
@@ -547,11 +548,11 @@ function SemesterForm({
     <FormDialog
       open
       onOpenChange={(next) => !next && onClose()}
-      title={`${semester ? "Edit" : "Open"} semester · ${batch.program.code} ${batch.year}`}
+      title={`${semester ? "Edit" : "Open"} Semester · ${batch.program.code} ${batch.year}`}
       titleHelp="Set the semester tenure and lifecycle. Attendance changes are restricted to running semesters and these dates."
       formError={formErrorFrom(requestState.error)}
       isSubmitting={requestState.isLoading}
-      submitLabel={semester ? "Save semester" : "Open Semester"}
+      submitLabel={semester ? "Save Semester" : "Open Semester"}
       contentClassName="max-h-[90dvh] sm:max-w-2xl"
       onSubmit={async () => {
         try {
@@ -599,7 +600,7 @@ function SemesterForm({
 
       <div className="grid gap-3 sm:grid-cols-2">
         <Field
-          label="Start date"
+          label="Start Date"
           htmlFor="semester-start-date"
           error={errors.startDate}
           hint="Optional"
@@ -609,11 +610,11 @@ function SemesterForm({
             value={form.startDate}
             max={form.endDate || undefined}
             onValueChange={(startDate) => setForm({ ...form, startDate })}
-            aria-label="Start date"
+            aria-label="Start Date"
           />
         </Field>
         <Field
-          label="End date"
+          label="End Date"
           htmlFor="semester-end-date"
           error={errors.endDate}
           hint="Optional"
@@ -623,7 +624,7 @@ function SemesterForm({
             value={form.endDate}
             min={form.startDate || undefined}
             onValueChange={(endDate) => setForm({ ...form, endDate })}
-            aria-label="End date"
+            aria-label="End Date"
           />
         </Field>
       </div>
@@ -654,7 +655,7 @@ function SemesterForm({
 }
 
 function formatSemesterRange(semester: BatchSemester) {
-  if (!semester.startDate && !semester.endDate) return "Dates not set"
+  if (!semester.startDate && !semester.endDate) return "Dates Not Set"
   const format = (value: string) =>
     new Date(`${value}T00:00:00`).toLocaleDateString(undefined, {
       day: "numeric",

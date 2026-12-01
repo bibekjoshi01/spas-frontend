@@ -33,7 +33,7 @@ export default function NavMain({ items }: Props) {
 
         return (
           <SidebarGroup key={section} className="py-2">
-            <SidebarGroupLabel className="text-[10px] font-semibold tracking-[0.08em] capitalize">
+            <SidebarGroupLabel className="text-[10px] font-semibold tracking-[0.08em]">
               {section}
             </SidebarGroupLabel>
             <SidebarGroupContent>

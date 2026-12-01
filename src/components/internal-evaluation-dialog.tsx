@@ -41,7 +41,7 @@ export function InternalEvaluationButton({
         onClick={() => setOpen(true)}
       >
         <FileText className="size-4" aria-hidden />
-        Internal evaluation sheet
+        Internal Evaluation Sheet
       </Button>
       {open && (
         <InternalEvaluationDialog
@@ -79,7 +79,7 @@ export function InternalEvaluationDialog({
     setDownloadError(null)
     try {
       await downloadInternalEvaluation(options, mode)
-      notifier.success("Internal evaluation sheet downloaded.")
+      notifier.success("Internal Evaluation Sheet Downloaded.")
     } catch (error) {
       setDownloadError(
         error instanceof Error ? error.message : "Could not download the sheet."
@@ -97,11 +97,11 @@ export function InternalEvaluationDialog({
         className="z-[110] max-h-[90dvh] overflow-y-auto sm:max-w-2xl"
       >
         <DialogHeading
-          title="Download internal evaluation sheet"
+          title="Download Internal Evaluation Sheet"
           help="Print a blank register or download the completed internal marks sheet for the entire subject roster."
         />
         <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="Sheet date (AD)" htmlFor="evaluation-date">
+          <Field label="Sheet Date (AD)" htmlFor="evaluation-date">
             <Input
               id="evaluation-date"
               type="date"
@@ -111,7 +111,7 @@ export function InternalEvaluationDialog({
             />
           </Field>
           <Field
-            label="Programme section (optional)"
+            label="Programme Section (Optional)"
             htmlFor="evaluation-section"
             hint="For example A. Leave empty if the batch has no section."
           >
@@ -134,7 +134,7 @@ export function InternalEvaluationDialog({
             <div className="space-y-4">
               <div className="border bg-muted/30 p-3 text-sm">
                 <p className="font-semibold">
-                  {data.institution?.name ?? "Institution details required"}
+                  {data.institution?.name ?? "Institution Details Required"}
                 </p>
                 <p>
                   {data.subject.code} — {data.subject.name}
@@ -165,7 +165,7 @@ export function InternalEvaluationDialog({
                   </ul>
                   {isAdmin && (
                     <Link className="underline" to="/settings/institution">
-                      Edit institution details
+                      Edit Institution Details
                     </Link>
                   )}
                 </div>
@@ -216,7 +216,7 @@ export function InternalEvaluationDialog({
             onClick={() => void download("blank")}
           >
             <Download className="size-4" aria-hidden />
-            {downloading === "blank" ? "Downloading…" : "Download blank sheet"}
+            {downloading === "blank" ? "Downloading…" : "Download Blank Sheet"}
           </Button>
           <Button
             disabled={
@@ -229,7 +229,7 @@ export function InternalEvaluationDialog({
             <Download className="size-4" aria-hidden />
             {downloading === "calculated"
               ? "Downloading…"
-              : "Download calculated sheet"}
+              : "Download Calculated Sheet"}
           </Button>
         </div>
       </DialogContent>

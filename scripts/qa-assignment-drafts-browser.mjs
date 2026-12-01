@@ -238,7 +238,7 @@ try {
   await click("Draft with AI")
   assert(
     await evaluate(
-      "[...document.querySelectorAll('button')].find(button=>button.textContent.trim()==='Generate draft').disabled"
+      "[...document.querySelectorAll('button')].find(button=>button.textContent.trim()==='Generate Draft').disabled"
     )
   )
   await input("assignment-title", "Teacher title")
@@ -250,7 +250,7 @@ try {
   await input("assignment-draft-count", 0)
   assert(
     await evaluate(
-      "[...document.querySelectorAll('button')].find(button=>button.textContent.trim()==='Generate draft').disabled"
+      "[...document.querySelectorAll('button')].find(button=>button.textContent.trim()==='Generate Draft').disabled"
     )
   )
   await input("assignment-draft-count", 3)
@@ -262,7 +262,7 @@ try {
     ["timeout", "generation timed out"],
   ]) {
     scenario = mode
-    await click("Generate draft")
+    await click("Generate Draft")
     await waitText(expected)
     assert.equal(
       await evaluate("document.getElementById('assignment-draft-topic').value"),
@@ -280,8 +280,8 @@ try {
     )
   }
   scenario = "success"
-  await click("Generate draft")
-  await waitText("AI draft · Review before use")
+  await click("Generate Draft")
+  await waitText("AI Draft · Review Before Use")
   assert.equal(await count(), 0)
   assert.equal(
     await evaluate("document.getElementById('assignment-title').value"),
@@ -326,17 +326,17 @@ try {
       Buffer.from(screenshot.data, "base64")
     )
   }
-  await click("Replace title and instructions")
+  await click("Replace Title and Instructions")
   assert.equal(
     await evaluate("document.getElementById('assignment-title').value"),
     "Binary search tree practice"
   )
   await wait(
-    "document.querySelector('[aria-label=\"Task description\"]')?.textContent.includes('Question 3')"
+    "document.querySelector('[aria-label=\"Task Description\"]')?.textContent.includes('Question 3')"
   )
   await input("assignment-title", "Teacher-reviewed tree practice")
   await evaluate(
-    "(() => {const editor=document.querySelector('[aria-label=\"Task description\"]'); editor.focus(); const range=document.createRange(); range.selectNodeContents(editor); range.collapse(false); const selection=window.getSelection(); selection.removeAllRanges(); selection.addRange(range)})()"
+    "(() => {const editor=document.querySelector('[aria-label=\"Task Description\"]'); editor.focus(); const range=document.createRange(); range.selectNodeContents(editor); range.collapse(false); const selection=window.getSelection(); selection.removeAllRanges(); selection.addRange(range)})()"
   )
   await send("Input.insertText", { text: " Teacher-reviewed note." })
   await click("Create")
@@ -361,7 +361,7 @@ try {
   await input("assignment-draft-topic", "Cancelable draft")
   await input("assignment-draft-objective", "Explain a tree.")
   scenario = "slow"
-  await click("Generate draft")
+  await click("Generate Draft")
   assert(
     await evaluate(
       "[...document.querySelectorAll('button')].find(button=>button.textContent.trim()==='Create').disabled"
@@ -376,7 +376,7 @@ try {
   await click("Draft with AI")
   await input("assignment-draft-topic", "Retry after limit")
   await input("assignment-draft-objective", "Explain a tree.")
-  await click("Generate draft")
+  await click("Generate Draft")
   await waitText("throttled")
   assert.equal(gatewayCalls.length, 5)
   assert.equal(await count(), 1)

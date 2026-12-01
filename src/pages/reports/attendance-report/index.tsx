@@ -134,7 +134,7 @@ export default function AttendanceReportPage() {
   return (
     <div className="mx-auto max-w-[1600px] space-y-3 p-3 md:p-4">
       <PageHeader
-        title="Attendance reports"
+        title="Attendance Reports"
         description="Daily, weekly, and custom-range attendance across the classes you manage."
         actions={
           <ExportMenu
@@ -186,7 +186,7 @@ export default function AttendanceReportPage() {
         search={{
           value: filters.search,
           onChange: (search) => setFilters({ search }),
-          placeholder: "Search subject or teacher",
+          placeholder: "Search Subject or Teacher",
         }}
         filters={
           <FilterBar
@@ -194,7 +194,7 @@ export default function AttendanceReportPage() {
             filters={[
               {
                 id: "range",
-                label: "Date range",
+                label: "Date Range",
                 // The report is *of* a date range; without one there is nothing
                 // to show, so it never leaves the toolbar.
                 pinned: true,
@@ -213,14 +213,14 @@ export default function AttendanceReportPage() {
                         variant="outline"
                         onClick={() => setPreset(7)}
                       >
-                        7 days
+                        7 Days
                       </Button>
                       <Button
                         size="sm"
                         variant="outline"
                         onClick={() => setPreset(30)}
                       >
-                        30 days
+                        30 Days
                       </Button>
                     </div>
                     <DatePickerInput
@@ -271,7 +271,7 @@ export default function AttendanceReportPage() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">All programs</SelectItem>
+                      <SelectItem value="all">All Programs</SelectItem>
                       {programs.data?.results.map((row) => (
                         <SelectItem key={row.id} value={String(row.id)}>
                           {row.code} — {row.name}
@@ -309,7 +309,7 @@ export default function AttendanceReportPage() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">All batches</SelectItem>
+                      <SelectItem value="all">All Batches</SelectItem>
                       {visibleBatches.map((row) => (
                         <SelectItem key={row.id} value={String(row.id)}>
                           {row.program.code} · {row.year}
@@ -339,7 +339,7 @@ export default function AttendanceReportPage() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">All semesters</SelectItem>
+                      <SelectItem value="all">All Semesters</SelectItem>
                       {visibleSemesters.map((row) => (
                         <SelectItem key={row.id} value={String(row.id)}>
                           {row.batch.program.code} {row.batch.year} · Semester{" "}
@@ -368,7 +368,7 @@ export default function AttendanceReportPage() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">All classes</SelectItem>
+                      <SelectItem value="all">All Classes</SelectItem>
                       {visibleAllocations.map((row) => (
                         <SelectItem key={row.id} value={String(row.id)}>
                           {row.subject.code} ·{" "}
@@ -382,7 +382,7 @@ export default function AttendanceReportPage() {
               },
               {
                 id: "ordering",
-                label: "Sort order",
+                label: "Sort Order",
                 defaultVisible: false,
                 isActive: filters.ordering !== "-date",
                 onReset: () => setFilters({ ordering: "-date" }),
@@ -395,9 +395,9 @@ export default function AttendanceReportPage() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="-date">Newest first</SelectItem>
-                      <SelectItem value="date">Oldest first</SelectItem>
-                      <SelectItem value="-absent">Most absent first</SelectItem>
+                      <SelectItem value="-date">Newest First</SelectItem>
+                      <SelectItem value="date">Oldest First</SelectItem>
+                      <SelectItem value="-absent">Most Absent First</SelectItem>
                       <SelectItem value="subject">Subject</SelectItem>
                     </SelectContent>
                   </Select>
@@ -426,7 +426,7 @@ export default function AttendanceReportPage() {
               end_date: today,
             }),
         }}
-        emptyTitle="No attendance sessions found"
+        emptyTitle="No Attendance Sessions Found"
         emptyMessage="No held classes match this date range and filter selection."
         columns={[
           {

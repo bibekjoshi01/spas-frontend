@@ -23,7 +23,7 @@ const DIRECTION: Record<
     className: "text-emerald-700 dark:text-emerald-400",
   },
   FALLING: {
-    label: "Still falling",
+    label: "Still Falling",
     icon: TrendingDown,
     className: "text-rose-700 dark:text-rose-400",
   },

@@ -566,7 +566,7 @@ export const ATTENDANCE_LABELS: Record<AttendanceStatus, string> = {
 export const ASSIGNMENT_LABELS: Record<AssignmentStatus, string> = {
   DONE: "Done",
   PARTIAL: "Partial",
-  NOT_DONE: "Not done",
+  NOT_DONE: "Not Done",
 }
 
 export const EXAM_TYPE_LABELS: Record<ExamType, string> = {

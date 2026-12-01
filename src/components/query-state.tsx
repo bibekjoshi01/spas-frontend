@@ -45,7 +45,7 @@ export function QueryState({
   isEmpty,
   onRetry,
   skeleton = "cards",
-  emptyTitle = "Nothing here yet",
+  emptyTitle = "Nothing Here Yet",
   emptyMessage = "Once there is something to show, it will appear here.",
   emptyAction,
   children,
@@ -71,7 +71,7 @@ export function QueryState({
         {onRetry && (
           <Button variant="outline" size="sm" onClick={onRetry}>
             <RefreshCw className="size-4" aria-hidden />
-            Try again
+            Try Again
           </Button>
         )}
       </div>

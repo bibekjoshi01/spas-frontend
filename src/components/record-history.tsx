@@ -15,7 +15,7 @@ import { useGetAuditTrailQuery } from "@/lib/api"
 export function RecordHistory({
   resource,
   objectId,
-  label = "Change history",
+  label = "Change History",
 }: {
   /** Registry slug, e.g. "attendance-session". */
   resource: string

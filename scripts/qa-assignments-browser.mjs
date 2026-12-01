@@ -139,7 +139,7 @@ try {
   }
   await waitText("Add Assignment")
   await click("Add Assignment")
-  await waitText("Task description")
+  await waitText("Task Description")
   await input("assignment-title", "Tree project")
   await tool("Heading")
   await send("Input.insertText", { text: "Build a tree" })
@@ -148,11 +148,11 @@ try {
   await send("Input.insertText", { text: "Use the provided data." })
   await tool("Bold")
   await enter()
-  await tool("Bullet list")
+  await tool("Bullet List")
   await send("Input.insertText", { text: "Draw each step" })
   await enter()
   await enter()
-  await tool("Numbered list")
+  await tool("Numbered List")
   await send("Input.insertText", { text: "Explain complexity" })
   await evaluate("window.chooseFiles()")
   await waitText("task.pdf")
@@ -205,7 +205,7 @@ try {
   )
   await evaluate("window.rejectSave=false")
   await click("Create")
-  await waitText("View assignment")
+  await waitText("View Assignment")
   assert(
     !(await evaluate(`Boolean(document.getElementById('assignment-title'))`)),
     "Successful save did not close form"
@@ -214,7 +214,7 @@ try {
     await evaluate("window.writes.at(-1).files.map(file=>file.name)"),
     ["task.pdf", "example.txt"]
   )
-  await click("View assignment")
+  await click("View Assignment")
   await waitText("Task instructions and resources")
   assert(
     await evaluate(
@@ -238,10 +238,10 @@ try {
   await click("Close")
   await click("Edit")
   await waitText("Edit Assignment")
-  await waitText("Task description")
+  await waitText("Task Description")
   assert(
     await evaluate(
-      `document.querySelector('[aria-label="Task description"] h2').textContent==='Build a tree'`
+      `document.querySelector('[aria-label="Task Description"] h2').textContent==='Build a tree'`
     )
   )
   await evaluate(
@@ -249,14 +249,14 @@ try {
   )
   await evaluate(`window.chooseFiles(['updated.txt'])`)
   await input("edit-assignment-title", "Revised tree project")
-  await click("Save changes")
+  await click("Save Changes")
   await waitText("Revised tree project")
   assert.deepEqual(
     await evaluate("window.task.attachments.map(file=>file.name)"),
     ["example.txt", "updated.txt"]
   )
   assert.equal((await evaluate("window.writes.at(-1).removes")).length, 1)
-  await click("Update statuses")
+  await click("Update Statuses")
   await waitText("Student Thapa")
   assert(
     await evaluate(
@@ -264,7 +264,7 @@ try {
     ),
     "Manual evaluation unavailable"
   )
-  await click("All done")
+  await click("All Done")
   await click("Save")
   await pause(250)
   assert.deepEqual(await evaluate("window.manualEntries"), [
@@ -272,17 +272,17 @@ try {
   ])
   await click("Close")
   await evaluate("window.mount(true)")
-  await waitText("Current subjects")
+  await waitText("Current Subjects")
   await click("Assignments")
-  await waitText("Ongoing assignments")
+  await waitText("Ongoing Assignments")
   await waitText("Revised tree project")
   assert(
     !(await evaluate(`document.body.textContent.includes('Historical task')`))
   )
-  await click("All assignments")
+  await click("All Assignments")
   await waitText("Historical task")
-  await click("Ongoing assignments")
-  await click("View assignment details")
+  await click("Ongoing Assignments")
+  await click("View Assignment Details")
   await waitText("Task instructions and resources")
   await waitText("Finish the final example")
   assert(

@@ -76,7 +76,7 @@ export function ClassPicker({
             <SelectValue />
           </SelectTrigger>
           <SelectContent position="popper" align="start">
-            <SelectItem value="all">All batches</SelectItem>
+            <SelectItem value="all">All Batches</SelectItem>
             {batches.map(([key, text]) => (
               <SelectItem key={key} value={key}>
                 {text}
@@ -93,7 +93,7 @@ export function ClassPicker({
           className={cn("w-full sm:w-[32rem]", className)}
           aria-label={label}
         >
-          <SelectValue placeholder="Choose a class" />
+          <SelectValue placeholder="Choose a Class" />
         </SelectTrigger>
         <SelectContent
           position="popper"

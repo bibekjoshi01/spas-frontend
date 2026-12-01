@@ -45,7 +45,7 @@ export function AttendanceCalendar({
   if (query.isError)
     return (
       <div className="p-4 text-sm">
-        Calendar unavailable{" "}
+        Calendar Unavailable{" "}
         <Button variant="ghost" onClick={() => query.refetch()}>
           Retry
         </Button>
@@ -54,7 +54,7 @@ export function AttendanceCalendar({
   if (!data || !month)
     return (
       <p className="p-4 text-sm" role="status">
-        Loading calendar…
+        Loading Calendar…
       </p>
     )
   const first = month.days[0]!

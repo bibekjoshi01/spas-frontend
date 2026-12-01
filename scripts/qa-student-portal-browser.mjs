@@ -105,7 +105,7 @@ try {
     }
     throw new Error(`Missing portal text: ${text}`)
   }
-  await waitText("Current performance")
+  await waitText("Current Performance")
   assert(
     await evaluate("document.body.textContent.includes('55%')"),
     "Completed classes contaminated current progress"
@@ -113,17 +113,17 @@ try {
   assert(
     !(await evaluate("document.body.textContent.includes('Historical Class')"))
   )
-  assert(await evaluate("document.body.textContent.includes('Past due date')"))
-  await click("Academic record")
+  assert(await evaluate("document.body.textContent.includes('Past Due Date')"))
+  await click("Academic Record")
   await waitText("REG-001")
-  await click("My subjects")
+  await click("My Subjects")
   await waitText("Historical Class")
   await evaluate(
-    "Array.from(document.querySelectorAll('button')).find(b=>b.textContent==='View marks and details').click()"
+    "Array.from(document.querySelectorAll('button')).find(b=>b.textContent==='View Marks and Details').click()"
   )
   await waitText("Zero score exam")
   await waitText("0.00 / 10")
-  await waitText("Not recorded")
+  await waitText("Not Recorded")
   await waitText("Finish your own diagrams")
   await waitText("Unmarked")
   await click("Next")
@@ -157,7 +157,7 @@ try {
   await click("Close")
   await evaluate("window.empty=true;window.mount()")
   await waitText("No current subjects")
-  await click("Academic record")
+  await click("Academic Record")
   await waitText("REG-001")
   await waitText("No semester progression recorded")
   await evaluate("window.empty=false;window.denied=true;window.mount()")

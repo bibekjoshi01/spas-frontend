@@ -51,7 +51,7 @@ export function ClassScheduleField({
 
   return (
     <Field
-      label="Meets on"
+      label="Meets On"
       error={error}
       hint={
         chosen.length
@@ -93,7 +93,7 @@ export function ClassScheduleField({
                   onChange({ ...value, sameTimeEveryDay: checked === true })
                 }
               />
-              Same time every day
+              Same Time Every Day
             </label>
 
             {value.sameTimeEveryDay ? (
@@ -164,7 +164,7 @@ export function ScheduleSummary({
   formatTime: (value: string) => string
 }) {
   if (!meetings?.length) {
-    return <span className="text-muted-foreground">Every day</span>
+    return <span className="text-muted-foreground">Every Day</span>
   }
 
   const days = WEEK.filter(({ weekday }) =>

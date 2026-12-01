@@ -69,17 +69,17 @@ export function GraduateBatchDialog({
           {facts && (
             <div className="space-y-3">
               <dl className="divide-y rounded-md border text-sm">
-                <Row label="Semesters completed">
+                <Row label="Semesters Completed">
                   {facts.semestersCompleted} of {facts.semestersTotal}
                 </Row>
-                <Row label="Students to graduate">
+                <Row label="Students to Graduate">
                   <span className="font-semibold">
                     {facts.studentsToGraduate}
                   </span>{" "}
                   of {facts.studentsTotal}
                 </Row>
                 {facts.studentsAlreadyLeft > 0 && (
-                  <Row label="Already left or graduated">
+                  <Row label="Already Left or Graduated">
                     {facts.studentsAlreadyLeft} unchanged
                   </Row>
                 )}
@@ -109,7 +109,7 @@ export function GraduateBatchDialog({
             ) : (
               <GraduationCap className="size-4" aria-hidden />
             )}
-            Graduate batch
+            Graduate Batch
           </Button>
         </DialogFooter>
       </DialogContent>

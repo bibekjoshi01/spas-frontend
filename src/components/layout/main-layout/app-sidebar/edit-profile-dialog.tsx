@@ -101,7 +101,7 @@ function EditProfileForm({ profile, onDone }: EditProfileFormProps) {
     <>
       <div className="space-y-4">
         <div className="space-y-[5px]">
-          <Label htmlFor="profile-first-name">First name</Label>
+          <Label htmlFor="profile-first-name">First Name</Label>
           <Input
             id="profile-first-name"
             value={firstName}
@@ -111,7 +111,7 @@ function EditProfileForm({ profile, onDone }: EditProfileFormProps) {
 
         <div className="space-y-[5px]">
           <Label htmlFor="profile-middle-name">
-            Middle name{" "}
+            Middle Name{" "}
             <span className="text-muted-foreground">(optional)</span>
           </Label>
           <Input
@@ -121,7 +121,7 @@ function EditProfileForm({ profile, onDone }: EditProfileFormProps) {
           />
         </div>
         <div className="space-y-[5px]">
-          <Label htmlFor="profile-last-name">Last name</Label>
+          <Label htmlFor="profile-last-name">Last Name</Label>
           <Input
             id="profile-last-name"
             value={lastName}
@@ -129,7 +129,7 @@ function EditProfileForm({ profile, onDone }: EditProfileFormProps) {
           />
         </div>
         <div className="space-y-[5px]">
-          <Label htmlFor="profile-phone">Primary phone number</Label>
+          <Label htmlFor="profile-phone">Primary Phone Number</Label>
           <Input
             id="profile-phone"
             value={phoneNo}
@@ -139,7 +139,7 @@ function EditProfileForm({ profile, onDone }: EditProfileFormProps) {
         </div>
         <div className="space-y-[5px]">
           <Label htmlFor="profile-alternate-phone">
-            Alternate phone number{" "}
+            Alternate Phone Number{" "}
             <span className="text-muted-foreground">(optional)</span>
           </Label>
           <Input
@@ -156,7 +156,7 @@ function EditProfileForm({ profile, onDone }: EditProfileFormProps) {
           Cancel
         </Button>
         <Button onClick={handleSubmit} disabled={!canSubmit}>
-          {isSaving ? "Saving..." : "Save changes"}
+          {isSaving ? "Saving..." : "Save Changes"}
         </Button>
       </DialogFooter>
     </>

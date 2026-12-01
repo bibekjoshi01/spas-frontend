@@ -102,7 +102,7 @@ export default function OverviewPage() {
               />
               <StatTile
                 icon={<TrendingUp className="size-4" aria-hidden />}
-                label="Average attendance"
+                label="Average Attendance"
                 value={formatPercentage(data.stats.avgAttendancePercentage)}
                 hint={isTeacher ? "your classes held" : "scoped classes held"}
                 accent="emerald"
@@ -129,7 +129,7 @@ export default function OverviewPage() {
                       <CardTitle className="text-base">
                         {isTeacher
                           ? "Active Teaching Schedule"
-                          : "Active classes in your scope"}
+                          : "Active Classes in Your Scope"}
                       </CardTitle>
                       <Badge
                         variant="secondary"
@@ -175,12 +175,12 @@ export default function OverviewPage() {
                                     className="size-4"
                                     aria-hidden
                                   />
-                                  Open attendance
+                                  Open Attendance
                                 </Link>
                               </Button>
                             ) : (
                               <Badge variant="outline">
-                                Not recorded today
+                                Not Recorded Today
                               </Badge>
                             )}
                           </div>
@@ -262,7 +262,7 @@ export default function OverviewPage() {
                         {!isTeacher && (
                           <Button asChild variant="outline" size="sm">
                             <Link to="/attention">
-                              View all
+                              View All
                               <ArrowRight className="size-3.5" aria-hidden />
                             </Link>
                           </Button>
@@ -276,7 +276,7 @@ export default function OverviewPage() {
                   <Card>
                     <CardHeader>
                       <CardTitle className="text-base">
-                        Recent activity
+                        Recent Activity
                       </CardTitle>
                     </CardHeader>
                     <CardContent>
@@ -328,7 +328,7 @@ function ManagementTodayPanel({
       <section className="border bg-card">
         <div className="flex items-center justify-between gap-3 border-b bg-band-accent px-3 py-2.5">
           <div>
-            <h2 className="font-semibold">Today’s attendance</h2>
+            <h2 className="font-semibold">Today’s Attendance</h2>
             <p className="text-xs text-band-accent-foreground/70">
               {data.isTeachingDay
                 ? `${levelLabel} · ${data.expectedClasses} classes expected today`
@@ -341,19 +341,19 @@ function ManagementTodayPanel({
         <div className="grid grid-cols-2 bg-card sm:grid-cols-3">
           <DailyMetric
             icon={Activity}
-            label="Attendance rate"
+            label="Attendance Rate"
             value={
               data.marked ? formatPercentage(data.attendancePercentage) : "—"
             }
           />
           <DailyMetric
             icon={Users}
-            label="Students marked"
+            label="Students Marked"
             value={data.marked}
           />
           <DailyMetric
             icon={CalendarCheck}
-            label="Classes recorded"
+            label="Classes Recorded"
             value={data.classesRecorded}
           />
           <DailyMetric icon={UserCheck} label="Present" value={data.present} />
@@ -365,7 +365,7 @@ function ManagementTodayPanel({
           />
           <DailyMetric
             icon={Clock3}
-            label="Late / excused"
+            label="Late / Excused"
             value={`${data.late} / ${data.excused}`}
           />
         </div>
@@ -374,7 +374,7 @@ function ManagementTodayPanel({
       <section className="border bg-card">
         <div className="flex items-center justify-between gap-3 border-b bg-band-warn px-3 py-2.5">
           <div>
-            <h3 className="text-sm font-semibold">Classes to review</h3>
+            <h3 className="text-sm font-semibold">Classes to Review</h3>
             <p className="text-xs text-band-warn-foreground/70">
               Expected classes without a record. These are not student absences.
             </p>
@@ -461,7 +461,7 @@ function TeacherWorkQueue({ items }: { items: WorkItem[] }) {
         <div>
           <h2 className="flex items-center gap-2 font-semibold">
             <ListChecks className="size-4" aria-hidden />
-            Work to complete
+            Work to Complete
           </h2>
           <p className="text-xs text-primary-foreground/75">
             Open records across your active classes that still need attention.
@@ -605,9 +605,7 @@ function StatTile({
           >
             {icon}
           </span>
-          <span className="text-xs font-bold tracking-wide uppercase">
-            {label}
-          </span>
+          <span className="text-xs font-bold tracking-wide">{label}</span>
         </div>
         <p
           className={

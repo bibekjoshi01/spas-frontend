@@ -41,18 +41,18 @@ export default function ClassesPage() {
   const sections = [
     {
       status: "RUNNING",
-      title: "Current classes",
+      title: "Current Classes",
       description: "Active classes where teaching records can be updated.",
     },
     {
       status: "UPCOMING",
-      title: "Upcoming classes",
+      title: "Upcoming Classes",
       description:
         "Visible for preparation; records remain read-only until the semester starts.",
     },
     {
       status: "COMPLETED",
-      title: "Previous classes",
+      title: "Previous Classes",
       description:
         "Historical attendance and assessments are available in read-only mode.",
     },
@@ -83,9 +83,9 @@ export default function ClassesPage() {
             <Input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search classes"
+              placeholder="Search Classes"
               className="bg-card pl-8 dark:bg-input/30"
-              aria-label="Search classes"
+              aria-label="Search Classes"
             />
           </div>
         }
@@ -98,7 +98,7 @@ export default function ClassesPage() {
         onRetry={refetch}
         skeleton="cards"
         emptyTitle={
-          search ? "No classes match that" : "No classes allocated yet"
+          search ? "No Classes Match That" : "No Classes Allocated Yet"
         }
         emptyMessage={
           search

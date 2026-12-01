@@ -9,6 +9,14 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
 
+/** Turns enum statuses into readable, title-case captions. */
+export function formatStatusLabel(value: string) {
+  return value
+    .replaceAll("_", " ")
+    .toLowerCase()
+    .replace(/\b\w/g, (letter) => letter.toUpperCase())
+}
+
 /** Formats a percentage consistently without exposing backend decimal noise. */
 export function formatPercentage(
   value: number | null | undefined,

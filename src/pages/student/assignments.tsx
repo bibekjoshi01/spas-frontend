@@ -41,26 +41,26 @@ export function StudentAssignments({
         )
     )
   return (
-    <section className="space-y-4" aria-label="My assignments">
+    <section className="space-y-4" aria-label="My Assignments">
       <div className="flex flex-wrap gap-2">
         <Button
           variant={filter === "ongoing" ? "default" : "outline"}
           aria-pressed={filter === "ongoing"}
           onClick={() => setFilter("ongoing")}
         >
-          Ongoing assignments
+          Ongoing Assignments
         </Button>
         <Button
           variant={filter === "all" ? "default" : "outline"}
           aria-pressed={filter === "all"}
           onClick={() => setFilter("all")}
         >
-          All assignments
+          All Assignments
         </Button>
         <Input
           className="w-full sm:ml-auto sm:w-72"
           aria-label="Search assignments"
-          placeholder="Search tasks or subjects"
+          placeholder="Search Tasks or Subjects"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
         />
@@ -80,13 +80,13 @@ export function StudentAssignments({
                     {subject.semesterStatus === "RUNNING"
                       ? "Current"
                       : subject.semesterStatus === "COMPLETED"
-                        ? "Completed semester"
-                        : "Upcoming semester"}
+                        ? "Completed Semester"
+                        : "Upcoming Semester"}
                   </Badge>
                   {assignment.dueDate &&
                     assignment.dueDate < overview.asOfDate &&
                     assignment.status !== "DONE" && (
-                      <Badge variant="destructive">Past due date</Badge>
+                      <Badge variant="destructive">Past Due Date</Badge>
                     )}
                 </div>
               </CardHeader>
@@ -95,19 +95,19 @@ export function StudentAssignments({
                   Assigned {displayDate(assignment.assignedDate)} ·{" "}
                   {assignment.dueDate
                     ? `Due ${displayDate(assignment.dueDate)}`
-                    : "No due date"}
+                    : "No Due Date"}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  Teacher evaluation:{" "}
+                  Teacher Evaluation:{" "}
                   {assignment.status
                     ? ASSIGNMENT_LABELS[assignment.status]
-                    : "Not recorded"}
+                    : "Not Recorded"}
                 </p>
                 <Button
                   variant="outline"
                   onClick={() => setSelected(assignment.assignmentId)}
                 >
-                  View assignment details
+                  View Assignment Details
                 </Button>
               </CardContent>
             </Card>

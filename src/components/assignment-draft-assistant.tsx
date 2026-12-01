@@ -98,7 +98,7 @@ export function AssignmentDraftAssistant({
         onClick={() => setOpen(!open)}
       >
         <Sparkles className="size-4" aria-hidden />
-        {open ? "Hide AI assistant" : "Draft with AI"}
+        {open ? "Hide AI Assistant" : "Draft with AI"}
       </Button>
       {open && (
         <div
@@ -144,7 +144,7 @@ export function AssignmentDraftAssistant({
             </div>
             <div className="space-y-1">
               <Label htmlFor="assignment-draft-objective">
-                Learning objective
+                Learning Objective
               </Label>
               <textarea
                 id="assignment-draft-objective"
@@ -203,7 +203,7 @@ export function AssignmentDraftAssistant({
               </div>
               <div className="space-y-1">
                 <Label htmlFor="assignment-draft-count">
-                  Practice questions
+                  Practice Questions
                 </Label>
                 <Input
                   id="assignment-draft-count"
@@ -237,7 +237,7 @@ export function AssignmentDraftAssistant({
             onClick={() => void requestDraft()}
           >
             {isLoading && <InlineSpinner />}
-            {isLoading ? "Generating draft…" : "Generate draft"}
+            {isLoading ? "Generating Draft…" : "Generate Draft"}
           </Button>
           {isLoading && (
             <p role="status" className="text-xs text-muted-foreground">
@@ -258,7 +258,7 @@ export function AssignmentDraftAssistant({
               aria-label="Draft preview"
             >
               <p className="text-xs font-medium text-muted-foreground">
-                AI draft · Review before use
+                AI Draft · Review Before Use
               </p>
               <h3 className="text-base font-semibold break-words">
                 {draft.title}
@@ -282,7 +282,7 @@ export function AssignmentDraftAssistant({
                   setOpen(false)
                 }}
               >
-                {hasContent ? "Replace title and instructions" : "Use draft"}
+                {hasContent ? "Replace Title and Instructions" : "Use Draft"}
               </Button>
             </div>
           )}

@@ -169,7 +169,7 @@ export default function ClassPerformancePage() {
           <Input
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search student or roll number"
+            placeholder="Search Student or Roll Number"
             className="pl-8"
           />
         </div>
@@ -182,7 +182,7 @@ export default function ClassPerformancePage() {
               remember(next)
               setParams({ class: String(next) })
             }}
-            label="Select class"
+            label="Select Class"
             className="sm:w-[28rem]"
           />
         )}
@@ -219,7 +219,7 @@ export default function ClassPerformancePage() {
         onRetry={ratings.refetch}
         skeleton="table"
         emptyTitle={
-          search ? "No students match that" : "No students on this class"
+          search ? "No Students Match That" : "No Students on This Class"
         }
         emptyMessage={
           search
@@ -316,7 +316,7 @@ export default function ClassPerformancePage() {
                             id={`score-error-${row.enrollment}`}
                             className="mt-1 text-xs text-destructive"
                           >
-                            Invalid value
+                            Invalid Value
                           </p>
                         )}
                       </div>
@@ -333,7 +333,7 @@ export default function ClassPerformancePage() {
                             event.target.value
                           )
                         }
-                        placeholder="Optional evidence or context"
+                        placeholder="Optional Evidence or Context"
                         aria-label={`Remarks for ${row.fullName}`}
                       />
                     </TableCell>

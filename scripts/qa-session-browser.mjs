@@ -255,7 +255,7 @@ try {
   })
   assert(
     await evaluate(
-      `document.body.textContent.includes('Create your private password')`
+      `document.body.textContent.includes('Create Your Private Password')`
     ),
     "A temporary teacher password did not show the first-login prompt"
   )
@@ -310,7 +310,7 @@ try {
   await pause(500)
   assert(
     !(await evaluate(
-      `document.body.textContent.includes('Create your private password')`
+      `document.body.textContent.includes('Create Your Private Password')`
     )),
     "An already changed password prompted again"
   )

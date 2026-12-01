@@ -563,13 +563,13 @@ try {
       `${width}x${height}: scrolling ended in blank space or hid the last student: ${JSON.stringify(bottom)}`
     )
     await screenshot(`enrollment-bottom-${width}`)
-    await click("Select 78 not enrolled")
+    await click("Select 78 Not Enrolled")
     assert(
       await evaluate(
         `document.querySelector('[role="dialog"] button[type="submit"]').textContent.trim()==='Register 78'`
       )
     )
-    await click("Clear new selections")
+    await click("Clear New Selections")
     assert(
       await evaluate(
         `document.querySelectorAll('[role="dialog"] [role="checkbox"][aria-checked="true"]').length===2`
@@ -577,7 +577,7 @@ try {
       "Clearing selections changed existing enrollments"
     )
     if (width === 1280) {
-      await click("Select 78 not enrolled")
+      await click("Select 78 Not Enrolled")
       await click("Register 78")
       assert(
         await evaluate(
@@ -588,7 +588,7 @@ try {
     } else await click("Cancel")
   }
   for (const [mode, phrase] of [
-    ["enrol-empty", "No students in this batch"],
+    ["enrol-empty", "No Students in This Batch"],
     ["enrol-error", "Could not load the batch students."],
   ]) {
     await viewport(390)
@@ -644,7 +644,7 @@ try {
     )
   )
   await evaluate(
-    `const input=document.querySelector('input[aria-label="Search departments"]');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'Computer');input.dispatchEvent(new Event('input',{bubbles:true}))`
+    `const input=document.querySelector('input[aria-label="Search Departments"]');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'Computer');input.dispatchEvent(new Event('input',{bubbles:true}))`
   )
   await pause(300)
   assert(
@@ -659,7 +659,7 @@ try {
   await pause(200)
   await evaluate(`document.querySelector('[role="option"]').click()`)
   await pause(200)
-  await click("Clear filters")
+  await click("Clear Filters")
   assert(
     await evaluate(
       `!window.requests.filter(r=>r.url.endsWith('/departments')).at(-1).params.is_active`
@@ -757,7 +757,7 @@ try {
     assert(await evaluate(`document.documentElement.scrollWidth<=innerWidth`))
     assert(
       await evaluate(
-        `document.body.textContent.includes(${JSON.stringify(mode === "empty" ? "No departments" : "Try again")})`
+        `document.body.textContent.includes(${JSON.stringify(mode === "empty" ? "No Departments" : "Try Again")})`
       )
     )
   }

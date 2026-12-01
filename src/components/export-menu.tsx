@@ -35,13 +35,13 @@ export function ExportMenu({
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="z-[120]">
         <DropdownMenuItem onClick={() => onExport("xlsx")}>
-          Excel workbook (.xlsx)
+          Excel Workbook (.Xlsx)
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => onExport("csv")}>
-          CSV spreadsheet (.csv)
+          CSV Spreadsheet (.Csv)
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => onExport("pdf")}>
-          PDF document (.pdf)
+          PDF Document (.Pdf)
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

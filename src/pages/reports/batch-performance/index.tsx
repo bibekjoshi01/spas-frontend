@@ -50,7 +50,7 @@ const ManagementStudentReportDialog = lazy(async () => ({
 
 const SEMESTER_STATUS: Record<string, string> = {
   UPCOMING: "Upcoming",
-  RUNNING: "Running now",
+  RUNNING: "Running Now",
   COMPLETED: "Completed",
 }
 
@@ -113,7 +113,7 @@ export default function BatchPerformanceReportPage() {
 
   const batchOptions = useMemo(
     () => [
-      { value: "all", label: "All authorized batches" },
+      { value: "all", label: "All Authorized Batches" },
       ...(batches.data?.results ?? []).map((row) => ({
         value: String(row.id),
         label: `${row.program.code} · Batch ${row.year}`,
@@ -183,7 +183,7 @@ export default function BatchPerformanceReportPage() {
   return (
     <div className="mx-auto max-w-[1600px] space-y-3 p-3 md:p-4">
       <PageHeader
-        title="Batch performance"
+        title="Batch Performance"
         description="Semester-level attendance and performance for every student in your management scope."
         actions={
           <ExportMenu
@@ -237,7 +237,7 @@ export default function BatchPerformanceReportPage() {
         search={{
           value: filters.search,
           onChange: (search) => setFilters({ search }),
-          placeholder: "Search student, roll or phone",
+          placeholder: "Search Student, Roll or Phone",
         }}
         filters={
           <FilterBar
@@ -257,7 +257,7 @@ export default function BatchPerformanceReportPage() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">All programs</SelectItem>
+                      <SelectItem value="all">All Programs</SelectItem>
                       {programs.data?.results.map((row) => (
                         <SelectItem key={row.id} value={String(row.id)}>
                           {row.code} — {row.name}
@@ -279,8 +279,8 @@ export default function BatchPerformanceReportPage() {
                     aria-label="Select batch"
                     value={batch}
                     onValueChange={(value) => selectBatch(value || "all")}
-                    placeholder="All authorized batches"
-                    searchPlaceholder="Search batches"
+                    placeholder="All Authorized Batches"
+                    searchPlaceholder="Search Batches"
                     options={batchOptions}
                   />
                 ),
@@ -292,11 +292,11 @@ export default function BatchPerformanceReportPage() {
                 control: (
                   <Combobox
                     className="w-64"
-                    aria-label="Select semester"
+                    aria-label="Select Semester"
                     value={effectiveSemesterId}
                     onValueChange={selectSemester}
-                    placeholder="Select semester"
-                    searchPlaceholder="Search semesters"
+                    placeholder="Select Semester"
+                    searchPlaceholder="Search Semesters"
                     options={semesterOptions}
                   />
                 ),
@@ -318,15 +318,15 @@ export default function BatchPerformanceReportPage() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">All students</SelectItem>
-                      <SelectItem value="true">Needs attention</SelectItem>
+                      <SelectItem value="all">All Students</SelectItem>
+                      <SelectItem value="true">Needs Attention</SelectItem>
                     </SelectContent>
                   </Select>
                 ),
               },
               {
                 id: "ordering",
-                label: "Sort order",
+                label: "Sort Order",
                 defaultVisible: false,
                 isActive: filters.ordering !== "full_name",
                 onReset: () => {
@@ -351,15 +351,15 @@ export default function BatchPerformanceReportPage() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="full_name">Student name</SelectItem>
+                      <SelectItem value="full_name">Student Name</SelectItem>
                       <SelectItem value="-full_name">
-                        Student name descending
+                        Student Name Descending
                       </SelectItem>
-                      <SelectItem value="risk">Attention first</SelectItem>
+                      <SelectItem value="risk">Attention First</SelectItem>
                       <SelectItem value="-overall_percentage">
-                        Highest performance
+                        Highest Performance
                       </SelectItem>
-                      <SelectItem value="roll_number">Roll number</SelectItem>
+                      <SelectItem value="roll_number">Roll Number</SelectItem>
                     </SelectContent>
                   </Select>
                 ),
@@ -376,7 +376,7 @@ export default function BatchPerformanceReportPage() {
           },
         }}
         emptyTitle={
-          effectiveSemesterId ? "No students found" : "Select a semester"
+          effectiveSemesterId ? "No Students Found" : "Select a Semester"
         }
         emptyMessage={
           effectiveSemesterId
@@ -453,7 +453,7 @@ export default function BatchPerformanceReportPage() {
             cell: (row) => percent(row.assignment.percentage),
           },
           {
-            header: "Class performance",
+            header: "Class Performance",
             className: "text-center tabular-nums",
             cell: (row) => percent(row.classPerformancePercentage),
           },
@@ -466,7 +466,7 @@ export default function BatchPerformanceReportPage() {
                   {percent(row.overallPercentage)}
                 </div>
                 {row.needsAttention && (
-                  <Badge variant="destructive">Needs attention</Badge>
+                  <Badge variant="destructive">Needs Attention</Badge>
                 )}
               </div>
             ),
@@ -493,7 +493,7 @@ export default function BatchPerformanceReportPage() {
         <Suspense
           fallback={
             <ReportDialogFallback
-              title="Student report"
+              title="Student Report"
               description="Loading the complete academic performance record…"
               overlayClassName="z-[90]"
               className="z-[100]"

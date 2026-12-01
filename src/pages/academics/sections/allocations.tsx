@@ -59,6 +59,7 @@ import {
   useUpdateAllocationMutation,
 } from "@/lib/api"
 import { withCurrentOption } from "@/lib/utils"
+import { formatStatusLabel } from "@/lib/utils"
 import { notifier } from "@/lib/utils/notifier"
 
 // A report is a screen's worth of code and it is opened from a row, so it
@@ -149,7 +150,7 @@ export function AllocationsSection() {
         search={{
           value: filters.search,
           onChange: (value) => setFilters({ search: value }),
-          placeholder: "Search by subject",
+          placeholder: "Search by Subject",
         }}
         filters={
           <FilterBar
@@ -179,7 +180,7 @@ export function AllocationsSection() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">All programs</SelectItem>
+                      <SelectItem value="all">All Programs</SelectItem>
                       {programs.data?.results.map((row) => (
                         <SelectItem key={row.id} value={String(row.id)}>
                           {row.code} — {row.name}
@@ -208,7 +209,7 @@ export function AllocationsSection() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">All batches</SelectItem>
+                      <SelectItem value="all">All Batches</SelectItem>
                       {batches.data?.results.map((row) => (
                         <SelectItem key={row.id} value={String(row.id)}>
                           {row.program.code} — {row.year}
@@ -237,7 +238,7 @@ export function AllocationsSection() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">All semesters</SelectItem>
+                      <SelectItem value="all">All Semesters</SelectItem>
                       {semesterOptions.map((semester) => (
                         <SelectItem key={semester} value={String(semester)}>
                           {semesterLabel(semester)}
@@ -265,7 +266,7 @@ export function AllocationsSection() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">All subjects</SelectItem>
+                      <SelectItem value="all">All Subjects</SelectItem>
                       {subjects.data?.results.map((row) => (
                         <SelectItem key={row.id} value={String(row.id)}>
                           {row.code} — {row.name}
@@ -293,7 +294,7 @@ export function AllocationsSection() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">All teachers</SelectItem>
+                      <SelectItem value="all">All Teachers</SelectItem>
                       {teachers.data?.results.map((row) => (
                         <SelectItem key={row.id} value={String(row.id)}>
                           {row.fullName || row.username}
@@ -330,7 +331,7 @@ export function AllocationsSection() {
             </Button>
           ) : null
         }
-        emptyTitle="Nothing allocated yet"
+        emptyTitle="Nothing Allocated Yet"
         emptyMessage="Allocate a subject to a batch and a teacher to create a class."
         emptyAction={
           canAdd ? (
@@ -399,7 +400,7 @@ export function AllocationsSection() {
                     ...(canViewReport
                       ? [
                           {
-                            label: "View report",
+                            label: "View Report",
                             description:
                               "Attendance and performance for the whole class.",
                             icon: <Eye className="size-4" aria-hidden />,
@@ -410,7 +411,7 @@ export function AllocationsSection() {
                     ...(canEdit
                       ? [
                           {
-                            label: "Edit allocation",
+                            label: "Edit Allocation",
                             description:
                               "Change the teacher or the scheduled period.",
                             icon: <Pencil className="size-4" aria-hidden />,
@@ -431,7 +432,7 @@ export function AllocationsSection() {
                     ...(canDelete
                       ? [
                           {
-                            label: "Archive allocation",
+                            label: "Archive Allocation",
                             description:
                               "Withdraws the class; its records are kept.",
                             icon: <Trash2 className="size-4" aria-hidden />,
@@ -542,7 +543,7 @@ function AllocationForm({ onClose }: { onClose: () => void }) {
     <FormDialog
       open
       onOpenChange={(next) => !next && onClose()}
-      title="Allocate A Subject"
+      title="Allocate a Subject"
       titleHelp="One subject, taught to one batch in one semester, by one teacher."
       formError={formErrorFrom(state.error)}
       isSubmitting={state.isLoading}
@@ -569,7 +570,7 @@ function AllocationForm({ onClose }: { onClose: () => void }) {
         }
       }}
     >
-      <Field label="Batch semester" error={errors.batchSemester}>
+      <Field label="Batch Semester" error={errors.batchSemester}>
         <Select
           value={form.batchSemester}
           onValueChange={(value) =>
@@ -577,13 +578,13 @@ function AllocationForm({ onClose }: { onClose: () => void }) {
           }
         >
           <SelectTrigger>
-            <SelectValue placeholder="Choose a batch and semester" />
+            <SelectValue placeholder="Choose a Batch and Semester" />
           </SelectTrigger>
           <SelectContent>
             {semesters.data?.results.map((row) => (
               <SelectItem key={row.id} value={String(row.id)}>
                 {row.batch.program.code} {row.batch.year} ·{" "}
-                {semesterLabel(row.semester)} ({row.status.toLowerCase()})
+                {semesterLabel(row.semester)} ({formatStatusLabel(row.status)})
               </SelectItem>
             ))}
           </SelectContent>
@@ -606,7 +607,7 @@ function AllocationForm({ onClose }: { onClose: () => void }) {
             disabled={!chosenSemester}
           >
             <SelectTrigger>
-              <SelectValue placeholder="Choose a subject" />
+              <SelectValue placeholder="Choose a Subject" />
             </SelectTrigger>
             <SelectContent>
               {subjects.data?.results.map((row) => (
@@ -624,7 +625,7 @@ function AllocationForm({ onClose }: { onClose: () => void }) {
             onValueChange={(value) => setForm({ ...form, teacher: value })}
           >
             <SelectTrigger>
-              <SelectValue placeholder="Choose a teacher" />
+              <SelectValue placeholder="Choose a Teacher" />
             </SelectTrigger>
             <SelectContent>
               {teachers.data?.results.map((row) => (
@@ -701,7 +702,7 @@ function AllocationEditForm({
         form.teacher &&
         scheduleIsValid(schedule)
       )}
-      submitLabel="Save changes"
+      submitLabel="Save Changes"
       contentClassName="max-h-[90dvh] sm:max-w-2xl"
       onSubmit={async () => {
         try {
@@ -721,7 +722,7 @@ function AllocationEditForm({
         }
       }}
     >
-      <Field label="Batch semester" error={errors.batchSemester}>
+      <Field label="Batch Semester" error={errors.batchSemester}>
         <Select
           value={form.batchSemester}
           onValueChange={(value) =>
@@ -729,7 +730,7 @@ function AllocationEditForm({
           }
         >
           <SelectTrigger>
-            <SelectValue placeholder="Choose a batch and semester" />
+            <SelectValue placeholder="Choose a Batch and Semester" />
           </SelectTrigger>
           <SelectContent>
             {semesters.data?.results.map((row) => (
@@ -754,7 +755,7 @@ function AllocationEditForm({
             disabled={!chosenSemester}
           >
             <SelectTrigger>
-              <SelectValue placeholder="Choose a subject" />
+              <SelectValue placeholder="Choose a Subject" />
             </SelectTrigger>
             <SelectContent>
               {subjectOptions.map((row) => (
@@ -772,7 +773,7 @@ function AllocationEditForm({
             onValueChange={(value) => setForm({ ...form, teacher: value })}
           >
             <SelectTrigger>
-              <SelectValue placeholder="Choose a teacher" />
+              <SelectValue placeholder="Choose a Teacher" />
             </SelectTrigger>
             <SelectContent>
               {teachers.data?.results.map((row) => (
@@ -837,7 +838,7 @@ function EnrolStudentsDialog({
     <FormDialog
       open
       onOpenChange={(next) => !next && onClose()}
-      title={`Add Students To ${allocation.subject.code}`}
+      title={`Add Students to ${allocation.subject.code}`}
       scrollableBody
       description={`From ${allocation.batchSemester.batch.program.code} ${allocation.batchSemester.batch.year}.`}
       titleHelp="Existing class members are checked and locked."
@@ -865,7 +866,7 @@ function EnrolStudentsDialog({
         error={students.error ?? enrollments.error}
         isEmpty={all.length === 0}
         skeleton={<ListSkeleton />}
-        emptyTitle="No students in this batch"
+        emptyTitle="No Students in This Batch"
         emptyMessage="Admit students to the batch first."
       >
         <div className="space-y-[5px]">
@@ -881,10 +882,10 @@ function EnrolStudentsDialog({
             }
           >
             {allSelected
-              ? "Clear new selections"
+              ? "Clear New Selections"
               : available.length
-                ? `Select ${available.length} not enrolled`
-                : "Everyone is enrolled"}
+                ? `Select ${available.length} Not Enrolled`
+                : "Everyone Is Enrolled"}
           </Button>
 
           <ul className="space-y-1 rounded-md border p-2">

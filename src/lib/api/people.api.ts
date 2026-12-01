@@ -40,6 +40,8 @@ export interface AppUser {
   alternatePhoneNo: string
   photo: string | null
   isActive: boolean
+  isArchived: boolean
+  archivedAt: string | null
   isSuperuser: boolean
   roles: Array<{ id: number; name: string; codename: string }>
   dateJoined: string
@@ -196,6 +198,17 @@ export const peopleApi = rootAPI.injectEndpoints({
       ],
     }),
 
+    restoreUser: build.mutation<MessageResponse, number>({
+      query: (id) => ({ url: `${USERS}/users/${id}/restore`, method: "POST" }),
+      invalidatesTags: [
+        "User",
+        "Department",
+        "Program",
+        "Allocation",
+        "ClassSummary",
+      ],
+    }),
+
     /** Pass `assignable: true` to leave out the internal roles. */
     getRoles: build.query<
       Paginated<Role>,
@@ -223,6 +236,7 @@ export const {
   useCreateUserMutation,
   useUpdateUserMutation,
   useDeleteUserMutation,
+  useRestoreUserMutation,
   useGetRolesQuery,
   useGetPermissionCatalogueQuery,
 } = peopleApi

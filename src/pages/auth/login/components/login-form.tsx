@@ -94,7 +94,7 @@ export function LoginForm() {
             to="/forgot-password"
             className="text-xs font-medium text-primary hover:underline"
           >
-            Forgot password?
+            Forgot Password?
           </Link>
         </div>
         <PasswordInput
@@ -124,7 +124,7 @@ export function LoginForm() {
           htmlFor="keepSignedIn"
           className="font-normal text-muted-foreground"
         >
-          Keep me signed in on this device
+          Keep Me Signed in on This Device
         </Label>
       </div>
 
@@ -133,7 +133,7 @@ export function LoginForm() {
         className="mt-1 h-10 w-full rounded-sm"
         disabled={isSubmitting}
       >
-        {isSubmitting ? "Signing in…" : "Sign in"}
+        {isSubmitting ? "Signing In…" : "Sign In"}
       </Button>
     </form>
   )

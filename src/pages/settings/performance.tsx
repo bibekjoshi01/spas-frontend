@@ -32,7 +32,7 @@ const FIELDS = [
   ],
   [
     "classPerformanceWeight",
-    "Class performance",
+    "Class Performance",
     "Teacher's overall classroom rating.",
   ],
   ["assignmentWeight", "Assignments", "Completion and submission performance."],
@@ -96,7 +96,7 @@ export default function PerformanceSettings() {
             disabled={!valid || isLoading || isError || isSaving}
           >
             <Save className="size-4" aria-hidden />
-            {isSaving ? "Saving…" : "Save settings"}
+            {isSaving ? "Saving…" : "Save Settings"}
           </Button>
         }
       />
@@ -107,7 +107,7 @@ export default function PerformanceSettings() {
             id="weight-heading"
             className="text-base font-bold text-band-info-foreground"
           >
-            Performance weightage
+            Performance Weightage
           </h1>
           <p className="mt-1 text-sm text-band-info-foreground/70">
             Set how much each metric contributes to the overall student
@@ -122,7 +122,7 @@ export default function PerformanceSettings() {
               they load.
             </p>
             <Button type="button" variant="outline" size="sm" onClick={refetch}>
-              Try again
+              Try Again
             </Button>
           </div>
         ) : (
@@ -183,7 +183,7 @@ export default function PerformanceSettings() {
           ) : (
             <>
               <span>
-                {valid ? "Ready to save" : "Weights must total exactly 100%"}
+                {valid ? "Ready to Save" : "Weights must total exactly 100%"}
               </span>
               <span className="tabular-nums">
                 Total: {formatPercentage(total)}
@@ -199,7 +199,7 @@ export default function PerformanceSettings() {
             id="eligibility-heading"
             className="text-base font-bold text-band-info-foreground"
           >
-            Attendance requirement
+            Attendance Requirement
           </h2>
           <p className="mt-1 text-sm text-band-info-foreground/70">
             The attendance your university requires. Set it once and every
@@ -211,7 +211,7 @@ export default function PerformanceSettings() {
         <div className="grid gap-3 px-4 py-4 sm:grid-cols-[1fr_140px] sm:items-center">
           <div>
             <Label htmlFor="eligibility" className="font-semibold">
-              Minimum attendance
+              Minimum Attendance
             </Label>
             <p className="mt-1 text-xs text-muted-foreground">
               A student below this appears in the attendance attention queue.
@@ -252,7 +252,7 @@ export default function PerformanceSettings() {
             id="student-login-heading"
             className="text-base font-bold text-band-info-foreground"
           >
-            Student portal
+            Student Portal
           </h2>
           <p className="mt-1 text-sm text-band-info-foreground/70">
             Control whether students at this college can sign in and view their
@@ -262,7 +262,7 @@ export default function PerformanceSettings() {
         <div className="flex items-center justify-between gap-4 px-4 py-5">
           <div>
             <Label htmlFor="student-login" className="font-semibold">
-              Enable student login
+              Enable Student Login
             </Label>
             <p className="mt-1 text-xs text-muted-foreground">
               When disabled, student credentials are rejected and portal data

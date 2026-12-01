@@ -52,7 +52,7 @@ export default function InitialPasswordChange() {
         <div className="space-y-2 text-center">
           <LockKeyhole className="mx-auto size-9 text-primary" aria-hidden />
           <h1 className="font-heading text-xl font-bold">
-            Create your private password
+            Create Your Private Password
           </h1>
           <p className="text-sm text-muted-foreground">
             Replace your temporary password with a private password before using
@@ -60,7 +60,7 @@ export default function InitialPasswordChange() {
           </p>
         </div>
         <div className="space-y-2">
-          <Label htmlFor="initial-current">Current password</Label>
+          <Label htmlFor="initial-current">Current Password</Label>
           <PasswordInput
             id="initial-current"
             autoComplete="current-password"
@@ -69,7 +69,7 @@ export default function InitialPasswordChange() {
           />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="initial-new">New password</Label>
+          <Label htmlFor="initial-new">New Password</Label>
           <PasswordInput
             id="initial-new"
             autoComplete="new-password"
@@ -81,7 +81,7 @@ export default function InitialPasswordChange() {
           </p>
         </div>
         <div className="space-y-2">
-          <Label htmlFor="initial-confirm">Confirm new password</Label>
+          <Label htmlFor="initial-confirm">Confirm New Password</Label>
           <PasswordInput
             id="initial-confirm"
             autoComplete="new-password"
@@ -101,7 +101,7 @@ export default function InitialPasswordChange() {
           </p>
         )}
         <Button className="w-full" type="submit" disabled={!valid || saving}>
-          {saving ? "Changing password…" : "Continue"}
+          {saving ? "Changing Password…" : "Continue"}
         </Button>
         <Button
           className="w-full"
@@ -111,7 +111,7 @@ export default function InitialPasswordChange() {
           onClick={() => dispatch(logoutSuccess())}
         >
           <LogOut className="size-4" aria-hidden />
-          Sign in with another account
+          Sign in with Another Account
         </Button>
       </form>
     </main>

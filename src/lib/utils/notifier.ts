@@ -1,19 +1,20 @@
 import { toast } from "sonner"
+import { toTitleCase } from "@/lib/utils/title-case"
 
 export const notifier = {
   success(message: string) {
-    toast.success(message)
+    toast.success(toTitleCase(message))
   },
 
   error(message: string) {
-    toast.error(message)
+    toast.error(toTitleCase(message))
   },
 
   warning(message: string) {
-    toast.warning(message)
+    toast.warning(toTitleCase(message))
   },
 
   info(message: string) {
-    toast.info(message)
+    toast.info(toTitleCase(message))
   },
 }

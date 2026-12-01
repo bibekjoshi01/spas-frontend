@@ -66,7 +66,7 @@ export default function AuditPage() {
   return (
     <div className="mx-auto max-w-[1100px] space-y-3 p-3 md:p-4">
       <PageHeader
-        title="Audit trail"
+        title="Audit Trail"
         description="Every change to a record, with who made it and what it was before."
         meta={
           data && (
@@ -83,7 +83,7 @@ export default function AuditPage() {
         isEmpty={options.length === 0}
         onRetry={resources.refetch}
         skeleton="table"
-        emptyTitle="No trails available"
+        emptyTitle="No Trails Available"
         emptyMessage="Your account has no permissions that open an audit trail."
       >
         <div className="space-y-3">
@@ -96,7 +96,7 @@ export default function AuditPage() {
                 filters={[
                   {
                     id: "resource",
-                    label: "Record type",
+                    label: "Record Type",
                     // The trail is *of* one kind of record; without one there is
                     // nothing to show, so it never leaves the toolbar.
                     pinned: true,
@@ -107,9 +107,9 @@ export default function AuditPage() {
                       >
                         <SelectTrigger
                           className="w-56"
-                          aria-label="Choose a record type"
+                          aria-label="Choose a Record Type"
                         >
-                          <SelectValue placeholder="Choose a record type" />
+                          <SelectValue placeholder="Choose a Record Type" />
                         </SelectTrigger>
                         <SelectContent>
                           {options.map((row) => (
@@ -123,7 +123,7 @@ export default function AuditPage() {
                   },
                   {
                     id: "actor",
-                    label: "Changed by",
+                    label: "Changed By",
                     isActive: filters.actor !== "all",
                     onReset: () => setFilters({ actor: "all" }),
                     control: (
@@ -150,7 +150,7 @@ export default function AuditPage() {
                   },
                   {
                     id: "action",
-                    label: "Change type",
+                    label: "Change Type",
                     isActive: filters.action !== "all",
                     onReset: () => setFilters({ action: "all" }),
                     control: (
@@ -165,7 +165,7 @@ export default function AuditPage() {
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="all">All changes</SelectItem>
+                          <SelectItem value="all">All Changes</SelectItem>
                           {ACTIONS.map((row) => (
                             <SelectItem key={row.value} value={row.value}>
                               {row.label}
@@ -177,7 +177,7 @@ export default function AuditPage() {
                   },
                   {
                     id: "range",
-                    label: "Date range",
+                    label: "Date Range",
                     isActive: Boolean(filters.from || filters.to),
                     onReset: () => setFilters({ from: "", to: "" }),
                     control: (

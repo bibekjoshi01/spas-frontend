@@ -100,11 +100,11 @@ export function FilterBar({ pageKey, filters }: FilterBarProps) {
               variant="ghost"
               size="icon"
               className="text-muted-foreground"
-              title="Choose filters"
+              title="Choose Filters"
               aria-label={
                 hiddenCount > 0
                   ? `Choose filters, ${hiddenCount} hidden`
-                  : "Choose filters"
+                  : "Choose Filters"
               }
             >
               <EllipsisVertical className="size-4" aria-hidden />
@@ -138,7 +138,7 @@ export function FilterBar({ pageKey, filters }: FilterBarProps) {
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onSelect={resetLayout}>
                   <RotateCcw className="size-4" aria-hidden />
-                  Reset to default
+                  Reset to Default
                 </DropdownMenuItem>
               </>
             )}

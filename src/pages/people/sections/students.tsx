@@ -15,7 +15,8 @@ import {
   studentNameOrdering,
   type StudentNameSortDirection,
 } from "@/lib/utils/student-sort"
-import { Badge } from "@/components/ui/badge"
+import { StudentStatusBadge } from "@/components/student-status-badge"
+import { STUDENT_STATUS_LABELS as STATUS_LABEL } from "@/lib/student-status"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
@@ -50,13 +51,6 @@ const ManagementStudentReportDialog = lazy(async () => ({
     .ManagementStudentReportDialog,
 }))
 
-const STATUS_LABEL: Record<Student["status"], string> = {
-  STUDYING: "Studying",
-  GRADUATED: "Graduated",
-  DROPPED_OUT: "Dropped out",
-  TRANSFERRED: "Transferred",
-}
-
 /** The student directory — everyone admitted, regardless of class. */
 export function StudentsSection() {
   const programs = useGetProgramsQuery(ALL)
@@ -81,7 +75,7 @@ export function StudentsSection() {
 
   const batchOptions = useMemo(
     () => [
-      { value: "all", label: "All batches" },
+      { value: "all", label: "All Batches" },
       ...(batches.data?.results ?? []).map((row) => ({
         value: String(row.id),
         label: `${row.program.code} ${row.year}`,
@@ -139,7 +133,7 @@ export function StudentsSection() {
         search={{
           value: filters.search,
           onChange: (value) => setFilters({ search: value }),
-          placeholder: "Name, roll or registration number",
+          placeholder: "Name, Roll or Registration Number",
         }}
         filters={
           <>
@@ -155,7 +149,7 @@ export function StudentsSection() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All programs</SelectItem>
+                <SelectItem value="all">All Programs</SelectItem>
                 {programs.data?.results.map((row) => (
                   <SelectItem key={row.id} value={String(row.id)}>
                     {row.code} — {row.name}
@@ -169,8 +163,8 @@ export function StudentsSection() {
               aria-label="Filter by batch"
               value={filters.batch}
               onValueChange={(value) => setFilters({ batch: value || "all" })}
-              placeholder="All batches"
-              searchPlaceholder="Search batches"
+              placeholder="All Batches"
+              searchPlaceholder="Search Batches"
               options={batchOptions}
             />
 
@@ -182,7 +176,7 @@ export function StudentsSection() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Any standing</SelectItem>
+                <SelectItem value="all">Any Standing</SelectItem>
                 {Object.entries(STATUS_LABEL).map(([value, label]) => (
                   <SelectItem key={value} value={value}>
                     {label}
@@ -207,7 +201,7 @@ export function StudentsSection() {
             </Button>
           ) : null
         }
-        emptyTitle={filters.search ? "Nobody matches that" : "No students yet"}
+        emptyTitle={filters.search ? "Nobody Matches That" : "No Students Yet"}
         emptyMessage={
           filters.search
             ? "Try a different name or number."
@@ -252,7 +246,7 @@ export function StudentsSection() {
             cell: (row) => row.registrationNumber || "—",
           },
           {
-            header: "Login username",
+            header: "Login Username",
             className: "font-mono text-xs text-muted-foreground",
             cell: (row) => row.username,
           },
@@ -272,13 +266,7 @@ export function StudentsSection() {
           {
             header: "Standing",
             className: "w-28",
-            cell: (row) => (
-              <Badge
-                variant={row.status === "STUDYING" ? "secondary" : "outline"}
-              >
-                {STATUS_LABEL[row.status]}
-              </Badge>
-            ),
+            cell: (row) => <StudentStatusBadge status={row.status} />,
           },
           {
             header: "",
@@ -291,7 +279,7 @@ export function StudentsSection() {
                   description={`Roll ${row.rollNumber} · ${STATUS_LABEL[row.status]}`}
                   actions={[
                     {
-                      label: "View report",
+                      label: "View Report",
                       description:
                         "The complete academic record, semester by semester.",
                       icon: <Eye className="size-4" aria-hidden />,
@@ -300,7 +288,7 @@ export function StudentsSection() {
                     ...(canEdit
                       ? [
                           {
-                            label: "Edit student",
+                            label: "Edit Student",
                             description:
                               "Correct details, contact or standing.",
                             icon: <Pencil className="size-4" aria-hidden />,
@@ -311,7 +299,7 @@ export function StudentsSection() {
                     ...(canDelete
                       ? [
                           {
-                            label: "Archive student",
+                            label: "Archive Student",
                             description:
                               "Removes them from rosters; their records are kept.",
                             icon: <Trash2 className="size-4" aria-hidden />,
@@ -334,7 +322,7 @@ export function StudentsSection() {
         key={importBatch}
         open={isImporting}
         onOpenChange={setIsImporting}
-        title="Import students"
+        title="Import Students"
         description="Bring a batch in from the spreadsheet you already keep. Nothing is written until you have seen what it would do."
         templatePath="students-mod/students/import"
         templateFilename="student-import-template.csv"
@@ -342,13 +330,13 @@ export function StudentsSection() {
         ready={Boolean(importBatch)}
         preface={
           <div className="space-y-1.5">
-            <p className="text-sm font-medium">Import into</p>
+            <p className="text-sm font-medium">Import Into</p>
             <Select value={importBatch} onValueChange={setImportBatch}>
               <SelectTrigger
                 className="w-full"
                 aria-label="Batch to import into"
               >
-                <SelectValue placeholder="Choose a batch" />
+                <SelectValue placeholder="Choose a Batch" />
               </SelectTrigger>
               <SelectContent>
                 {batches.data?.results.map((row) => (
@@ -489,7 +477,7 @@ function StudentForm({
     <FormDialog
       open
       onOpenChange={(next) => !next && onClose()}
-      title={student ? "Edit Student" : "Admit A Student"}
+      title={student ? "Edit Student" : "Admit a Student"}
       titleHelp={
         student
           ? "Update the student's admission record."
@@ -503,7 +491,7 @@ function StudentForm({
         form.firstName.trim() &&
         form.lastName.trim()
       )}
-      submitLabel={student ? "Save changes" : "Admit"}
+      submitLabel={student ? "Save Changes" : "Admit"}
       onSubmit={submit}
     >
       {!student && (
@@ -517,7 +505,7 @@ function StudentForm({
             onValueChange={(value) => setForm({ ...form, batch: value })}
           >
             <SelectTrigger>
-              <SelectValue placeholder="Choose a batch" />
+              <SelectValue placeholder="Choose a Batch" />
             </SelectTrigger>
             <SelectContent>
               {batches.data?.results.map((row) => (
@@ -532,7 +520,7 @@ function StudentForm({
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Field
-          label="First name"
+          label="First Name"
           htmlFor="student-first"
           error={errors.firstName}
         >
@@ -544,7 +532,7 @@ function StudentForm({
             }
           />
         </Field>
-        <Field label="Last name" htmlFor="student-last" error={errors.lastName}>
+        <Field label="Last Name" htmlFor="student-last" error={errors.lastName}>
           <Input
             id="student-last"
             value={form.lastName}
@@ -557,7 +545,7 @@ function StudentForm({
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Field
-          label="Roll number"
+          label="Roll Number"
           htmlFor="student-roll"
           error={errors.rollNumber}
         >
@@ -598,7 +586,7 @@ function StudentForm({
           />
         </Field>
         <Field
-          label="Primary phone"
+          label="Primary Phone"
           htmlFor="student-phone"
           error={errors.phoneNo}
         >
@@ -613,7 +601,7 @@ function StudentForm({
       </div>
 
       <Field
-        label="Alternate phone"
+        label="Alternate Phone"
         htmlFor="student-alt-phone"
         error={errors.alternatePhoneNo}
         hint="Optional"

@@ -41,7 +41,7 @@ const ROLES: {
   },
   {
     key: "downloadBandColor",
-    label: "Download band",
+    label: "Download Band",
     hint: "The header across each month of the downloaded calendar.",
   },
 ]
@@ -85,7 +85,7 @@ export function CalendarThemeDialog({ onClose }: { onClose: () => void }) {
       formError={formErrorFrom(state.error)}
       isSubmitting={state.isLoading}
       canSubmit={!invalid && !settings.isLoading}
-      submitLabel="Save theme"
+      submitLabel="Save Theme"
       contentClassName="sm:max-w-2xl"
       onSubmit={async () => {
         try {
@@ -157,7 +157,7 @@ export function CalendarThemeDialog({ onClose }: { onClose: () => void }) {
                   set({ showGregorianDates: checked === true })
                 }
               />
-              Show the English date in each cell
+              Show the English Date in Each Cell
             </Label>
           </Field>
 
@@ -173,7 +173,7 @@ export function CalendarThemeDialog({ onClose }: { onClose: () => void }) {
             onClick={() => setDraft(DEFAULT_CALENDAR_THEME)}
           >
             <RotateCcw className="size-4" aria-hidden />
-            Reset to the shipped colours
+            Reset to the Shipped Colours
           </Button>
         </>
       )}

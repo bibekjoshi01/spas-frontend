@@ -5,6 +5,7 @@ import { AttendanceMeter } from "@/components/attendance-meter"
 import { PageHeader } from "@/components/page-header"
 import { QueryState } from "@/components/query-state"
 import { Badge } from "@/components/ui/badge"
+import { StudentStatusBadge } from "@/components/student-status-badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -19,16 +20,16 @@ import {
   type StudentPortalOverview,
   useGetStudentPortalOverviewQuery,
 } from "@/lib/api"
-import { formatPercentage } from "@/lib/utils"
+import { formatPercentage, formatStatusLabel } from "@/lib/utils"
 
 import { StudentSubjectDialog } from "./subject-detail"
 import { StudentAssignments } from "./assignments"
 
 const sections = [
   "Overview",
-  "My subjects",
+  "My Subjects",
   "Assignments",
-  "Academic record",
+  "Academic Record",
 ] as const
 const lifecycle = {
   RUNNING: "Current",
@@ -118,29 +119,29 @@ export default function StudentDashboard() {
                 <section className="grid gap-3 sm:grid-cols-3">
                   <Metric
                     icon={BookOpen}
-                    label="Current subjects"
+                    label="Current Subjects"
                     value={String(current.length)}
                   />
                   <Metric
                     icon={GraduationCap}
-                    label="Current performance"
+                    label="Current Performance"
                     value={formatPercentage(
                       scores.length
                         ? scores.reduce((sum, value) => sum + value, 0) /
                             scores.length
                         : null,
-                      "Not recorded"
+                      "Not Recorded"
                     )}
                   />
                   <Metric
                     icon={CalendarDays}
-                    label="Subjects below attendance requirement"
+                    label="Subjects Below Attendance Requirement"
                     value={String(below.length)}
                   />
                 </section>
                 <Card>
                   <CardHeader>
-                    <CardTitle>Current attendance</CardTitle>
+                    <CardTitle>Current Attendance</CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-4">
                     <p className="text-sm text-muted-foreground">
@@ -174,10 +175,10 @@ export default function StudentDashboard() {
                             }
                           >
                             {row.attendance.eligible === null
-                              ? "Not recorded"
+                              ? "Not Recorded"
                               : row.attendance.eligible
                                 ? "Eligible"
-                                : "Below requirement"}
+                                : "Below Requirement"}
                           </Badge>
                         </div>
                         {row.attendance.percentage !== null && (
@@ -198,7 +199,7 @@ export default function StudentDashboard() {
                 <div className="grid gap-4 md:grid-cols-2">
                   <Card>
                     <CardHeader>
-                      <CardTitle>Upcoming assessments</CardTitle>
+                      <CardTitle>Upcoming Assessments</CardTitle>
                     </CardHeader>
                     <CardContent>
                       <ul className="space-y-3">
@@ -238,7 +239,7 @@ export default function StudentDashboard() {
                   </Card>
                   <Card>
                     <CardHeader>
-                      <CardTitle>Assignments to follow up</CardTitle>
+                      <CardTitle>Assignments to Follow Up</CardTitle>
                     </CardHeader>
                     <CardContent>
                       <p className="mb-3 text-xs text-muted-foreground">
@@ -260,12 +261,12 @@ export default function StudentDashboard() {
                                 </button>
                                 <p className="text-xs text-muted-foreground">
                                   {item.dueDate
-                                    ? `Due ${displayDate(item.dueDate)}${item.dueDate < data.asOfDate ? " · Past due date" : ""}`
-                                    : "No due date"}{" "}
+                                    ? `Due ${displayDate(item.dueDate)}${item.dueDate < data.asOfDate ? " · Past Due Date" : ""}`
+                                    : "No Due Date"}{" "}
                                   ·{" "}
                                   {item.status
-                                    ?.replaceAll("_", " ")
-                                    .toLowerCase() ?? "Not recorded"}
+                                    ? formatStatusLabel(item.status)
+                                    : "Not Recorded"}
                                 </p>
                               </li>
                             ))
@@ -292,12 +293,12 @@ export default function StudentDashboard() {
                 </p>
               </>
             )}
-            {section === "My subjects" && (
+            {section === "My Subjects" && (
               <>
                 <div className="flex flex-wrap gap-3">
                   <Input
                     aria-label="Search my subjects"
-                    placeholder="Search subject name or code"
+                    placeholder="Search Subject Name or Code"
                     className="sm:max-w-xs"
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
@@ -307,7 +308,7 @@ export default function StudentDashboard() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">All semesters</SelectItem>
+                      <SelectItem value="all">All Semesters</SelectItem>
                       {semesterOptions.map((row) => (
                         <SelectItem
                           key={row.batchSemester}
@@ -353,7 +354,7 @@ export default function StudentDashboard() {
                                   )}
                                   {!row.isActive && (
                                     <Badge variant="outline">
-                                      Inactive enrollment
+                                      Inactive Enrollment
                                     </Badge>
                                   )}
                                 </div>
@@ -371,7 +372,7 @@ export default function StudentDashboard() {
                                   Progress:{" "}
                                   {formatPercentage(
                                     row.performancePercentage,
-                                    "Not recorded"
+                                    "Not Recorded"
                                   )}
                                 </p>
                                 <p className="text-xs text-muted-foreground">
@@ -382,7 +383,7 @@ export default function StudentDashboard() {
                                   variant="outline"
                                   onClick={() => setSelected(row.enrollment)}
                                 >
-                                  View marks and details
+                                  View Marks and Details
                                 </Button>
                               </CardContent>
                             </Card>
@@ -394,7 +395,7 @@ export default function StudentDashboard() {
                 )}
               </>
             )}
-            {section === "Academic record" && <AcademicRecord data={data} />}
+            {section === "Academic Record" && <AcademicRecord data={data} />}
           </div>
         )}
       </QueryState>
@@ -416,30 +417,30 @@ function AcademicRecord({ data }: { data: StudentPortalOverview }) {
     <div className="space-y-4">
       <Card>
         <CardHeader>
-          <CardTitle>My student profile</CardTitle>
+          <CardTitle>My Student Profile</CardTitle>
         </CardHeader>
         <CardContent>
           <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {Object.entries({
               Name: student.fullName,
-              "Roll number": student.rollNumber,
-              "Registration number": student.registrationNumber,
+              "Roll Number": student.rollNumber,
+              "Registration Number": student.registrationNumber,
               Department: student.departmentName,
               Program: student.programName,
-              "Admission batch": String(student.batchYear),
-              Status: student.status.toLowerCase(),
+              "Admission Batch": String(student.batchYear),
+              Status: <StudentStatusBadge status={student.status} />,
               Email: student.email,
               Phone: student.phoneNo,
-              "Alternate phone": student.alternatePhoneNo,
+              "Alternate Phone": student.alternatePhoneNo,
               Gender: student.gender,
-              "Date of birth": student.dateOfBirth
+              "Date of Birth": student.dateOfBirth
                 ? displayDate(student.dateOfBirth)
                 : "",
             }).map(([label, value]) => (
               <div key={label}>
                 <dt className="text-xs text-muted-foreground">{label}</dt>
                 <dd className="text-sm font-medium break-words">
-                  {value || "Not provided"}
+                  {value || "Not Provided"}
                 </dd>
               </div>
             ))}
@@ -451,7 +452,7 @@ function AcademicRecord({ data }: { data: StudentPortalOverview }) {
       </Card>
       <Card>
         <CardHeader>
-          <CardTitle>Semester progression</CardTitle>
+          <CardTitle>Semester Progression</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           {data.semesters.length ? (
@@ -472,7 +473,9 @@ function AcademicRecord({ data }: { data: StudentPortalOverview }) {
                   <Badge variant="secondary">
                     {lifecycle[row.semesterStatus]}
                   </Badge>
-                  <Badge variant="outline">{row.status.toLowerCase()}</Badge>
+                  <Badge variant="outline">
+                    {formatStatusLabel(row.status)}
+                  </Badge>
                 </div>
               </div>
             ))
