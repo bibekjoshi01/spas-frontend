@@ -272,6 +272,19 @@ try {
     evaluate(
       `[...document.querySelectorAll('[role="dialog"] button')].some(button=>button.textContent.trim()==='Archive')`
     )
+  const closeBlockedDialog = async () => {
+    assert(
+      await evaluate(
+        `!document.querySelector('[role="dialog"] [data-slot="dialog-footer"]')&&document.querySelectorAll('[role="dialog"] [data-slot="dialog-close"]').length===1`
+      ),
+      "Blocked archive dialog should have only its top-right close icon"
+    )
+    await evaluate(
+      `document.querySelector('[role="dialog"] [data-slot="dialog-close"]').click()`
+    )
+    await pause(250)
+    assert(await evaluate(`!document.querySelector('[role="dialog"]')`))
+  }
   for (const [width, mode, phrase] of [
     [390, "populated", "12 programs still belong"],
     [1280, "department-single-program", "1 program still belongs"],
@@ -295,7 +308,7 @@ try {
       before,
       "Opening the blocked dialog attempted to archive the department"
     )
-    await click("Close")
+    await closeBlockedDialog()
   }
   await openDepartmentArchive("department-blocked-on-delete")
   assert(await hasArchiveAction(), "An empty department cannot be archived")
@@ -307,7 +320,7 @@ try {
     ),
     "A server dependency refusal did not replace the archive action with its explanation"
   )
-  await click("Close")
+  await closeBlockedDialog()
   await openDepartmentArchive("department-delete-error")
   await click("Archive")
   assert(
@@ -328,6 +341,182 @@ try {
   )
   console.log(
     "Passed: departments with programs explain the blocker without an Archive action, server dependency refusals hide Archive, temporary errors allow retry, and empty departments can be archived."
+  )
+
+  const openProgramArchive = async (mode) => {
+    await evaluate(
+      `window.fixtureMode=${JSON.stringify(mode)};window.programArchived=false;window.mountResponsive('/academics/programs')`
+    )
+    await pause(450)
+    await evaluate(
+      `document.querySelector('button[aria-label^="Archive "]').click()`
+    )
+    await pause(250)
+  }
+  for (const [width, mode, phrase] of [
+    [390, "program-subjects", "2 subjects still belong"],
+    [1280, "program-batches", "1 batch still belongs"],
+    [1280, "populated", "2 subjects and 1 batch still belong"],
+  ]) {
+    await viewport(width)
+    const before = await evaluate(
+      `window.requests.filter(request=>request.method==='delete').length`
+    )
+    await openProgramArchive(mode)
+    assert(
+      await evaluate(
+        `document.querySelector('[role="dialog"]').textContent.includes("You can't delete this program")&&document.querySelector('[role="dialog"]').textContent.includes(${JSON.stringify(phrase)})`
+      ),
+      "Program dependencies were not explained before archiving"
+    )
+    assert.equal(await hasArchiveAction(), false)
+    assert.equal(
+      await evaluate(
+        `window.requests.filter(request=>request.method==='delete').length`
+      ),
+      before,
+      "Opening the blocked dialog attempted to archive the program"
+    )
+    await closeBlockedDialog()
+  }
+  await openProgramArchive("program-blocked-on-delete")
+  assert(await hasArchiveAction(), "An empty program cannot be archived")
+  await click("Archive")
+  assert.equal(await hasArchiveAction(), false)
+  assert(
+    await evaluate(
+      `document.querySelector('[role="dialog"]').textContent.includes('2 subjects and 1 batch still depend on this program')&&!document.querySelector('[role="dialog"]').textContent.includes('Something went wrong')`
+    ),
+    "A server dependency refusal did not hide the program Archive action"
+  )
+  await closeBlockedDialog()
+  await openProgramArchive("program-delete-error")
+  await click("Archive")
+  assert(
+    await hasArchiveAction(),
+    "A temporary error removed the program retry action"
+  )
+  await click("Cancel")
+  await openProgramArchive("program-empty")
+  await click("Archive")
+  assert(
+    await evaluate(
+      `!document.querySelector('[role="dialog"]')&&window.programArchived`
+    ),
+    "An empty program was not archived successfully"
+  )
+  await evaluate(`window.fixtureMode='populated';window.programArchived=false`)
+  console.log(
+    "Passed: program subject and batch dependencies hide Archive before any delete, server refusals explain blockers, temporary errors allow retry, and empty programs can be archived."
+  )
+
+  for (const resource of ["batch", "subject"]) {
+    const path =
+      resource === "batch" ? "/academics/batches" : "/academics/subjects"
+    const openArchive = async (mode) => {
+      await evaluate(
+        `window.fixtureMode=${JSON.stringify(mode)};window[${JSON.stringify(`${resource}Archived`)}]=false;window.mountResponsive(${JSON.stringify(path)})`
+      )
+      await pause(450)
+      await evaluate(
+        `document.querySelector('button[aria-label^="Archive "]').click()`
+      )
+      await pause(250)
+    }
+    const cases =
+      resource === "batch"
+        ? [
+            [390, "batch-students", "2 students still belong"],
+            [1280, "batch-semesters", "1 semester still belongs"],
+            [1280, "populated", "60 students and 1 semester still belong"],
+          ]
+        : [
+            [390, "subject-classes", "2 classes still depend"],
+            [1280, "populated", "1 class still depends"],
+          ]
+    for (const [width, mode, phrase] of cases) {
+      await viewport(width)
+      const before = await evaluate(
+        `window.requests.filter(request=>request.method==='delete').length`
+      )
+      await openArchive(mode)
+      assert(
+        await evaluate(
+          `document.querySelector('[role="dialog"]').textContent.includes(${JSON.stringify(`You can't delete this ${resource}`)})&&document.querySelector('[role="dialog"]').textContent.includes(${JSON.stringify(phrase)})`
+        ),
+        `${resource}: dependencies were not explained before archiving`
+      )
+      assert.equal(await hasArchiveAction(), false)
+      assert.equal(
+        await evaluate(
+          `window.requests.filter(request=>request.method==='delete').length`
+        ),
+        before,
+        `${resource}: opening a blocked dialog sent a delete request`
+      )
+      await screenshot(`${resource}-archive-blocked-${width}`)
+      await closeBlockedDialog()
+    }
+    await openArchive(`${resource}-blocked-on-delete`)
+    assert(
+      await hasArchiveAction(),
+      `${resource}: an empty record has no archive action`
+    )
+    await click("Archive")
+    assert.equal(await hasArchiveAction(), false)
+    assert(
+      await evaluate(
+        `document.querySelector('[role="dialog"]').textContent.includes(${JSON.stringify(`You can't delete this ${resource}`)})&&document.querySelector('[role="dialog"]').textContent.includes('still depend')&&!document.querySelector('[role="dialog"]').textContent.includes('Something went wrong')`
+      ),
+      `${resource}: a server dependency refusal did not explain the blocker`
+    )
+    await closeBlockedDialog()
+    await openArchive(`${resource}-delete-error`)
+    await click("Archive")
+    assert(
+      await hasArchiveAction(),
+      `${resource}: a temporary error removed retry`
+    )
+    await click("Cancel")
+    await openArchive(`${resource}-empty`)
+    await click("Archive")
+    assert(
+      await evaluate(
+        `!document.querySelector('[role="dialog"]')&&window[${JSON.stringify(`${resource}Archived`)}]`
+      ),
+      `${resource}: an empty record was not archived successfully`
+    )
+    await evaluate(
+      `window.fixtureMode='populated';window[${JSON.stringify(`${resource}Archived`)}]=false`
+    )
+  }
+  console.log(
+    "Passed: batch students/semesters and subject classes block Archive before any delete; server dependency errors show explanations, temporary errors allow retry, and dependency-free records remain archivable."
+  )
+
+  for (const width of [390, 700, 805, 1280, 1920]) {
+    await viewport(width)
+    for (const [path, label] of [
+      ["/reports/batch-performance", "Export"],
+      ["/reports/attendance", "Export"],
+      ["/academics/subjects", "Import"],
+    ]) {
+      await evaluate(`window.mountResponsive(${JSON.stringify(path)})`)
+      await pause(450)
+      const alignment = await evaluate(
+        `(()=>{const action=[...document.querySelectorAll('header button')].find(button=>button.textContent.trim()===${JSON.stringify(label)});const content=document.querySelector('[data-slot="sidebar-inset"] > main > div');if(!action||!content)return null;const style=getComputedStyle(content);return {actionRight:action.getBoundingClientRect().right,contentRight:content.getBoundingClientRect().right-parseFloat(style.paddingRight)}})()`
+      )
+      assert(
+        alignment &&
+          Math.abs(alignment.actionRight - alignment.contentRight) < 1,
+        `${width}px ${path}: header action does not align with page content: ${JSON.stringify(alignment)}`
+      )
+      if (width === 1920)
+        await screenshot(`header-alignment-${path.split("/").at(-1)}`)
+    }
+  }
+  console.log(
+    "Passed: report Export and subject Import buttons align with the page content at 390/700/805/1280/1920px; blocked archive dialogs close using only the top-right icon."
   )
 
   await viewport(390)

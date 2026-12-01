@@ -32,6 +32,8 @@ export interface Program {
   department: { id: number; name: string; code: string }
   coordinator: UserBrief | null
   isActive: boolean
+  subjectCount: number
+  batchCount: number
 }
 
 export type BatchStatus = "UPCOMING" | "RUNNING" | "GRADUATED"
@@ -42,6 +44,7 @@ export interface Batch {
   year: number
   program: { id: number; name: string; code: string }
   studentCount: number
+  semesterCount: number
   status: BatchStatus
   graduatedOn: string | null
   isActive: boolean
@@ -83,6 +86,7 @@ export interface Subject {
   creditHours: number
   isElective: boolean
   isActive: boolean
+  allocationCount: number
 }
 
 export interface SubjectEnrollment {

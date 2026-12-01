@@ -31,6 +31,7 @@ import {
   type Batch,
   type BatchSemester,
   type SemesterStatus,
+  apiErrorMessage,
   fieldErrorsFrom,
   formErrorFrom,
   semesterLabel,
@@ -81,6 +82,24 @@ export function BatchesSection() {
   const canAdd = useHasPermission("add_batch")
   const canEdit = useHasPermission("edit_batch")
   const canDelete = useHasPermission("delete_batch")
+  const currentBatch =
+    batches.data?.results.find((row) => row.id === archiving?.id) ?? archiving
+  const studentCount = currentBatch?.studentCount ?? 0
+  const semesterCount = currentBatch?.semesterCount ?? 0
+  const relatedEntries = [
+    studentCount > 0 &&
+      `${studentCount} ${studentCount === 1 ? "student" : "students"}`,
+    semesterCount > 0 &&
+      `${semesterCount} ${semesterCount === 1 ? "semester" : "semesters"}`,
+  ].filter(Boolean)
+  const archiveBlockedReason =
+    relatedEntries.length > 0
+      ? `You can't delete this batch because ${relatedEntries.join(" and ")} ${studentCount + semesterCount === 1 ? "still belongs" : "still belong"} to it. Archive ${studentCount + semesterCount === 1 ? "the related entry" : "these related entries"} first.`
+      : archiveState.error &&
+          "status" in archiveState.error &&
+          archiveState.error.status === 400
+        ? `You can't delete this batch. ${apiErrorMessage(archiveState.error)}`
+        : null
 
   return (
     <div className="space-y-4">
@@ -175,12 +194,17 @@ export function BatchesSection() {
             archiveState.reset()
           }
         }}
-        title={`Archive ${archiving?.program.code} ${archiving?.year}?`}
+        title={
+          archiveBlockedReason
+            ? `Can't delete ${archiving?.program.code} ${archiving?.year}`
+            : `Archive ${archiving?.program.code} ${archiving?.year}?`
+        }
         description="The batch leaves every listing. Only a batch with no students or semesters left under it can be archived, so nothing disappears along with it."
+        blockedReason={archiveBlockedReason}
         isPending={archiveState.isLoading}
         error={archiveState.error}
         onConfirm={async () => {
-          if (!archiving) return
+          if (!archiving || archiveBlockedReason) return
           try {
             await archive(archiving.id).unwrap()
             notifier.success("Batch archived.")

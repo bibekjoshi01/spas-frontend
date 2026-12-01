@@ -23,6 +23,7 @@ import {
   ACTIVE_ONLY,
   ALL,
   type Subject,
+  apiErrorMessage,
   fieldErrorsFrom,
   formErrorFrom,
   semesterLabel,
@@ -68,6 +69,16 @@ export function SubjectsSection() {
   const canAdd = useHasPermission("add_subject")
   const canEdit = useHasPermission("edit_subject")
   const canDelete = useHasPermission("delete_subject")
+  const allocationCount =
+    data?.results.find((row) => row.id === archiving?.id)?.allocationCount ??
+    archiving?.allocationCount ??
+    0
+  const archiveBlockedReason =
+    allocationCount > 0
+      ? `You can't delete this subject because ${allocationCount} ${allocationCount === 1 ? "class still depends" : "classes still depend"} on it. Archive ${allocationCount === 1 ? "the related class" : "these related classes"} first, or deactivate the subject to keep its existing records.`
+      : archiveError && "status" in archiveError && archiveError.status === 400
+        ? `You can't delete this subject. ${apiErrorMessage(archiveError)}`
+        : null
 
   return (
     <>
@@ -320,12 +331,17 @@ export function SubjectsSection() {
             resetArchive()
           }
         }}
-        title={`Archive ${archiving?.code}?`}
+        title={
+          archiveBlockedReason
+            ? `Can't delete ${archiving?.code}`
+            : `Archive ${archiving?.code}?`
+        }
         description="It leaves the curriculum and frees its code for reuse. Only a subject no class is teaching can be archived — deactivate it instead to keep it off new allocations."
+        blockedReason={archiveBlockedReason}
         error={archiveError}
         isPending={isArchiving}
         onConfirm={async () => {
-          if (!archiving) return
+          if (!archiving || archiveBlockedReason) return
           try {
             await archive(archiving.id).unwrap()
             notifier.success("Subject archived.")

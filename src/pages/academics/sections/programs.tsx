@@ -20,6 +20,7 @@ import {
   ACTIVE_ONLY,
   ALL,
   type Program,
+  apiErrorMessage,
   fieldErrorsFrom,
   formErrorFrom,
   useCreateProgramMutation,
@@ -65,6 +66,21 @@ export function ProgramsSection() {
   const canAdd = useHasPermission("add_program")
   const canEdit = useHasPermission("edit_program")
   const canDelete = useHasPermission("delete_program")
+  const currentProgram =
+    data?.results.find((row) => row.id === archiving?.id) ?? archiving
+  const subjectCount = currentProgram?.subjectCount ?? 0
+  const batchCount = currentProgram?.batchCount ?? 0
+  const relatedEntries = [
+    subjectCount > 0 &&
+      `${subjectCount} ${subjectCount === 1 ? "subject" : "subjects"}`,
+    batchCount > 0 && `${batchCount} ${batchCount === 1 ? "batch" : "batches"}`,
+  ].filter(Boolean)
+  const archiveBlockedReason =
+    relatedEntries.length > 0
+      ? `You can't delete this program because ${relatedEntries.join(" and ")} ${subjectCount + batchCount === 1 ? "still belongs" : "still belong"} to it. Archive ${subjectCount + batchCount === 1 ? "the related entry" : "these related entries"} first, or deactivate the program to keep its existing records.`
+      : archiveError && "status" in archiveError && archiveError.status === 400
+        ? `You can't delete this program. ${apiErrorMessage(archiveError)}`
+        : null
 
   return (
     <>
@@ -223,12 +239,17 @@ export function ProgramsSection() {
             resetArchive()
           }
         }}
-        title={`Archive ${archiving?.name}?`}
+        title={
+          archiveBlockedReason
+            ? `Can't delete ${archiving?.name}`
+            : `Archive ${archiving?.name}?`
+        }
         description="It leaves every listing. Only a program with no batches or subjects left under it can be archived."
+        blockedReason={archiveBlockedReason}
         error={archiveError}
         isPending={isArchiving}
         onConfirm={async () => {
-          if (!archiving) return
+          if (!archiving || archiveBlockedReason) return
           try {
             await archive(archiving.id).unwrap()
             notifier.success("Program archived.")

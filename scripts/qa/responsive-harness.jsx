@@ -53,6 +53,8 @@ const program = {
   coordinator: user,
   totalSemesters: 8,
   isActive: true,
+  subjectCount: 2,
+  batchCount: 1,
 }
 const batch = {
   id: 1,
@@ -60,6 +62,7 @@ const batch = {
   year: 2083,
   program,
   studentCount: 60,
+  semesterCount: 1,
   status: "RUNNING",
   isActive: true,
   graduatedOn: null,
@@ -74,6 +77,7 @@ const subject = {
   creditHours: 3,
   isElective: false,
   isActive: true,
+  allocationCount: 1,
 }
 const semester = {
   id: 1,
@@ -189,6 +193,9 @@ const calendar = {
 window.requests = []
 window.fixtureMode = "populated"
 window.departmentArchived = false
+window.programArchived = false
+window.batchArchived = false
+window.subjectArchived = false
 axiosInstance.defaults.adapter = async (config) => {
   window.requests.push({
     url: config.url,
@@ -230,6 +237,62 @@ axiosInstance.defaults.adapter = async (config) => {
     }
     window.departmentArchived = true
     data = { message: "Department archived successfully." }
+  } else if (path.endsWith("programs/1") && config.method === "delete") {
+    if (
+      ["program-blocked-on-delete", "program-delete-error"].includes(
+        window.fixtureMode
+      )
+    ) {
+      const blocked = window.fixtureMode === "program-blocked-on-delete"
+      throw new axios.AxiosError(
+        "Archive refused",
+        "ERR_BAD_RESPONSE",
+        config,
+        null,
+        {
+          status: blocked ? 400 : 503,
+          data: blocked
+            ? [
+                "2 subjects and 1 batch still depend on this program. Archive them first, or deactivate the program to retire it without touching them.",
+              ]
+            : { message: "Service unavailable. Please try again." },
+          config,
+        }
+      )
+    }
+    window.programArchived = true
+    data = { message: "Program archived successfully." }
+  } else if (
+    config.method === "delete" &&
+    (path.endsWith("batches/1") || path.endsWith("subjects/1"))
+  ) {
+    const resource = path.endsWith("batches/1") ? "batch" : "subject"
+    if (
+      [`${resource}-blocked-on-delete`, `${resource}-delete-error`].includes(
+        window.fixtureMode
+      )
+    ) {
+      const blocked = window.fixtureMode === `${resource}-blocked-on-delete`
+      throw new axios.AxiosError(
+        "Archive refused",
+        "ERR_BAD_RESPONSE",
+        config,
+        null,
+        {
+          status: blocked ? 400 : 503,
+          data: blocked
+            ? [
+                resource === "batch"
+                  ? "2 students and 1 batch semester still depend on this batch. Archive them first."
+                  : "1 subject allocation still depends on this subject. Archive it first, or deactivate the subject.",
+              ]
+            : { message: "Service unavailable. Please try again." },
+          config,
+        }
+      )
+    }
+    window[`${resource}Archived`] = true
+    data = { message: `${resource} archived successfully.` }
   } else if (path.endsWith("analytics/classes")) data = [klass]
   else if (path.endsWith("analytics/classes/1/students")) data = [roster]
   else if (path.endsWith("settings/performance-weights"))
@@ -329,10 +392,51 @@ axiosInstance.defaults.adapter = async (config) => {
             ]),
             count: 25,
           }
-  else if (path.endsWith("programs")) data = list([program])
+  else if (path.endsWith("programs"))
+    data = window.programArchived
+      ? list([])
+      : list([
+          {
+            ...program,
+            ...(window.fixtureMode.startsWith("program-")
+              ? {
+                  subjectCount:
+                    window.fixtureMode === "program-subjects" ? 2 : 0,
+                  batchCount: window.fixtureMode === "program-batches" ? 1 : 0,
+                }
+              : {}),
+          },
+        ])
   else if (path.endsWith("batch-semesters")) data = list([semester])
-  else if (path.endsWith("batches")) data = list([batch])
-  else if (path.endsWith("subjects")) data = list([subject])
+  else if (path.endsWith("batches"))
+    data = window.batchArchived
+      ? list([])
+      : list([
+          {
+            ...batch,
+            ...(window.fixtureMode.startsWith("batch-")
+              ? {
+                  studentCount: window.fixtureMode === "batch-students" ? 2 : 0,
+                  semesterCount:
+                    window.fixtureMode === "batch-semesters" ? 1 : 0,
+                }
+              : {}),
+          },
+        ])
+  else if (path.endsWith("subjects"))
+    data = window.subjectArchived
+      ? list([])
+      : list([
+          {
+            ...subject,
+            ...(window.fixtureMode.startsWith("subject-")
+              ? {
+                  allocationCount:
+                    window.fixtureMode === "subject-classes" ? 2 : 0,
+                }
+              : {}),
+          },
+        ])
   else if (path.endsWith("subject-allocations")) data = list([allocation])
   else if (path.endsWith("users")) data = list([user])
   else if (path.endsWith("permissions")) data = []

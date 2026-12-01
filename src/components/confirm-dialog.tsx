@@ -18,7 +18,7 @@ interface ConfirmDialogProps {
   title: string
   description: string
   confirmLabel?: string
-  /** Explain why the action is unavailable and show only the close button. */
+  /** Explain why the action is unavailable and omit footer actions. */
   blockedReason?: string | null
   isPending?: boolean
   /**
@@ -65,11 +65,11 @@ export function ConfirmDialog({
           </p>
         )}
 
-        <DialogFooter>
-          <Button variant="ghost" onClick={() => onOpenChange(false)}>
-            {blockedReason ? "Close" : "Cancel"}
-          </Button>
-          {!blockedReason && (
+        {!blockedReason && (
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => onOpenChange(false)}>
+              Cancel
+            </Button>
             <Button
               variant="destructive"
               onClick={onConfirm}
@@ -78,8 +78,8 @@ export function ConfirmDialog({
               {isPending && <InlineSpinner />}
               {confirmLabel}
             </Button>
-          )}
-        </DialogFooter>
+          </DialogFooter>
+        )}
       </DialogContent>
     </Dialog>
   )
