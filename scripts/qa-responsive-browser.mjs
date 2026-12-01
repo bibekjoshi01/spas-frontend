@@ -168,6 +168,96 @@ try {
       deviceScaleFactor: 1,
       mobile: width < 768,
     })
+  // Desktop workspace navigation must not toggle the sidebar. Collapsed
+  // labels must be removed from painting, including during rapid toggles.
+  const sidebarState = () =>
+    evaluate(
+      `document.querySelector('[data-slot="sidebar"][data-state]')?.dataset.state`
+    )
+  for (const theme of ["light", "dark"]) {
+    await evaluate(`localStorage.setItem('theme', ${JSON.stringify(theme)})`)
+    for (const width of [768, 805, 1280]) {
+      await viewport(width)
+      await evaluate(`window.mountResponsive('/classes/1')`)
+      await pause(450)
+      assert.equal(
+        await evaluate(`document.documentElement.classList.contains('dark')`),
+        theme === "dark",
+        "Sidebar fixture used the wrong theme"
+      )
+      if ((await sidebarState()) !== "expanded") {
+        await evaluate(
+          `document.querySelector('[data-slot="sidebar-trigger"]').click()`
+        )
+        await pause(250)
+      }
+      for (const tab of ["Roster", "Overview"]) {
+        await evaluate(
+          `[...document.querySelectorAll('nav[aria-label="Class sections"] a')].find(a=>a.textContent.trim()===${JSON.stringify(tab)}).click()`
+        )
+        await pause(350)
+        assert.equal(
+          await sidebarState(),
+          "expanded",
+          `${theme} ${width}px: ${tab} collapsed the desktop sidebar`
+        )
+      }
+      for (let i = 0; i < 6; i++) {
+        await evaluate(
+          `document.querySelector('[data-slot="sidebar-trigger"]').click()`
+        )
+        await pause(40)
+        assert(
+          await evaluate(
+            `(()=>{const inner=document.querySelector('[data-slot="sidebar-inner"]');const side=document.querySelector('[data-slot="sidebar-container"]').getBoundingClientRect();const main=document.querySelector('[data-slot="sidebar-inset"]').getBoundingClientRect();return getComputedStyle(inner).overflowX==='hidden'&&Math.abs(side.right-main.left)<2})()`
+          ),
+          `${theme} ${width}px: sidebar painting or layout escaped its boundary`
+        )
+      }
+      await pause(250)
+      if ((await sidebarState()) !== "collapsed") {
+        await evaluate(
+          `document.querySelector('[data-slot="sidebar-trigger"]').click()`
+        )
+        await pause(250)
+      }
+      assert(
+        await evaluate(
+          `(()=>{const labels=[...document.querySelectorAll('[data-slot="sidebar-content"] [data-sidebar="menu-button"] > span:last-child')];return labels.length>0&&labels.every(e=>getComputedStyle(e).display==='none')&&[...document.querySelectorAll('[data-slot="sidebar-content"] a')].every(a=>a.getAttribute('aria-label'))})()`
+        ),
+        `${theme} ${width}px: collapsed navigation labels remained painted or unnamed`
+      )
+    }
+  }
+  await screenshot("sidebar-collapsed-dark")
+  await evaluate(`localStorage.setItem('theme', 'light')`)
+  await viewport(390)
+  await evaluate(`window.mountResponsive('/classes/1')`)
+  await pause(350)
+  await evaluate(
+    `document.querySelector('[data-slot="sidebar-trigger"]').click()`
+  )
+  await pause(250)
+  assert(
+    await evaluate(
+      `!!document.querySelector('[data-slot="sidebar"][data-mobile="true"]')`
+    ),
+    "Mobile sidebar did not open"
+  )
+  await evaluate(
+    `document.querySelector('[data-slot="sidebar"][data-mobile="true"] a[href="/classes"]').click()`
+  )
+  await pause(350)
+  assert(
+    await evaluate(
+      `!document.querySelector('[data-slot="sidebar"][data-mobile="true"]')`
+    ),
+    "Mobile sidebar did not close after navigation"
+  )
+  console.log(
+    "Passed: Overview/Roster preserve the desktop sidebar, rapid toggles clip navigation labels at 768/805/1280px in both themes, and mobile navigation closes the drawer."
+  )
+
   await viewport(390)
   await evaluate(`window.mountResponsive('/academics/departments')`)
   await pause(450)

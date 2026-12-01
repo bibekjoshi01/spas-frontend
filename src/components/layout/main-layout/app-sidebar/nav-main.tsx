@@ -42,6 +42,7 @@ export default function NavMain({ items }: Props) {
                   <NavLink
                     key={item.href}
                     to={item.href}
+                    aria-label={item.label}
                     onClick={() => {
                       if (isMobile) setOpenMobile(false)
                     }}
@@ -56,7 +57,9 @@ export default function NavMain({ items }: Props) {
                         >
                           <span>
                             <item.icon className="size-4" />
-                            <span>{item.label}</span>
+                            <span className="group-data-[collapsible=icon]:hidden">
+                              {item.label}
+                            </span>
                           </span>
                         </SidebarMenuButton>
                       </SidebarMenuItem>

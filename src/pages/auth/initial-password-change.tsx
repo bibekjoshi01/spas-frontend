@@ -2,7 +2,7 @@ import { useState } from "react"
 import { LockKeyhole, LogOut } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
+import { PasswordInput } from "@/components/ui/password-input"
 import { Label } from "@/components/ui/label"
 import { apiErrorMessage } from "@/lib/api"
 import { useAppDispatch } from "@/lib/redux/hooks"
@@ -61,9 +61,8 @@ export default function InitialPasswordChange() {
         </div>
         <div className="space-y-2">
           <Label htmlFor="initial-current">Current password</Label>
-          <Input
+          <PasswordInput
             id="initial-current"
-            type="password"
             autoComplete="current-password"
             value={currentPassword}
             onChange={(event) => setCurrentPassword(event.target.value)}
@@ -71,9 +70,8 @@ export default function InitialPasswordChange() {
         </div>
         <div className="space-y-2">
           <Label htmlFor="initial-new">New password</Label>
-          <Input
+          <PasswordInput
             id="initial-new"
-            type="password"
             autoComplete="new-password"
             value={newPassword}
             onChange={(event) => setNewPassword(event.target.value)}
@@ -84,9 +82,8 @@ export default function InitialPasswordChange() {
         </div>
         <div className="space-y-2">
           <Label htmlFor="initial-confirm">Confirm new password</Label>
-          <Input
+          <PasswordInput
             id="initial-confirm"
-            type="password"
             autoComplete="new-password"
             value={confirmPassword}
             onChange={(event) => setConfirmPassword(event.target.value)}

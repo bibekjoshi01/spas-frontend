@@ -9,7 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
+import { PasswordInput } from "@/components/ui/password-input"
 import { Label } from "@/components/ui/label"
 import { apiErrorMessage } from "@/lib/api"
 import { notifier } from "@/lib/utils/notifier"
@@ -86,9 +86,8 @@ function ChangePasswordForm({
       <div className="space-y-4">
         <div className="space-y-[5px]">
           <Label htmlFor="current-password">Current password</Label>
-          <Input
+          <PasswordInput
             id="current-password"
-            type="password"
             autoComplete="current-password"
             value={currentPassword}
             onChange={(event) => setCurrentPassword(event.target.value)}
@@ -96,9 +95,8 @@ function ChangePasswordForm({
         </div>
         <div className="space-y-[5px]">
           <Label htmlFor="new-password">New password</Label>
-          <Input
+          <PasswordInput
             id="new-password"
-            type="password"
             autoComplete="new-password"
             value={newPassword}
             onChange={(event) => setNewPassword(event.target.value)}
@@ -111,9 +109,8 @@ function ChangePasswordForm({
         </div>
         <div className="space-y-[5px]">
           <Label htmlFor="confirm-new-password">Confirm new password</Label>
-          <Input
+          <PasswordInput
             id="confirm-new-password"
-            type="password"
             autoComplete="new-password"
             value={confirmPassword}
             onChange={(event) => setConfirmPassword(event.target.value)}

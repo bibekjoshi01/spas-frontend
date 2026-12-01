@@ -11,6 +11,7 @@ import { Link, useNavigate } from "react-router-dom"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { PasswordInput } from "@/components/ui/password-input"
 import { Label } from "@/components/ui/label"
 import { BrandLogo } from "@/pages/auth/login/components/brand-logo"
 import {
@@ -307,9 +308,8 @@ export default function ForgotPasswordPage() {
               </p>
               <div className="mt-6 space-y-[5px]">
                 <Label htmlFor="new-password">New password</Label>
-                <Input
+                <PasswordInput
                   id="new-password"
-                  type="password"
                   value={newPassword}
                   onChange={(event) => setNewPassword(event.target.value)}
                   autoComplete="new-password"
@@ -318,9 +318,8 @@ export default function ForgotPasswordPage() {
               </div>
               <div className="mt-4 space-y-[5px]">
                 <Label htmlFor="confirm-password">Confirm new password</Label>
-                <Input
+                <PasswordInput
                   id="confirm-password"
-                  type="password"
                   value={confirmPassword}
                   onChange={(event) => setConfirmPassword(event.target.value)}
                   autoComplete="new-password"

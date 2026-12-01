@@ -31,12 +31,7 @@ export default function MainLayout() {
         <SidebarInset>
           <AppHeader onActionsSlotChange={handleActionsSlotChange} />
 
-          <main
-            className="min-w-0 flex-1 pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0"
-            onClick={() => {
-              if (sidebarOpen) dispatch(setSidebar(false))
-            }}
-          >
+          <main className="min-w-0 flex-1 pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
             <Outlet />
           </main>
 

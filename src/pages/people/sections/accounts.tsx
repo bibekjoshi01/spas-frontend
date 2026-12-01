@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
+import { PasswordInput } from "@/components/ui/password-input"
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -500,9 +501,9 @@ function UserForm({ user, onClose }: { user?: AppUser; onClose: () => void }) {
                 : "The user must replace this at first sign-in."
             }
           >
-            <Input
+            <PasswordInput
               id="u-password"
-              type="text"
+              autoComplete="new-password"
               value={form.password}
               onChange={(event) =>
                 setForm({ ...form, password: event.target.value })
