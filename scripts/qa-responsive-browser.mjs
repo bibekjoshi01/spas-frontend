@@ -519,6 +519,92 @@ try {
     "Passed: report Export and subject Import buttons align with the page content at 390/700/805/1280/1920px; blocked archive dialogs close using only the top-right icon."
   )
 
+  const openEnrollmentDialog = async (mode) => {
+    await evaluate(
+      `window.fixtureMode=${JSON.stringify(mode)};window.mountResponsive('/academics/allocations')`
+    )
+    await pause(450)
+    await evaluate(
+      `document.querySelector('button[aria-label="Actions for CSIT-401"]').click()`
+    )
+    await pause(200)
+    await evaluate(
+      `[...document.querySelectorAll('[role="dialog"] button')].find(button=>button.textContent.includes('Add Students')).click()`
+    )
+    await pause(350)
+  }
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+    [844, 390],
+    [1280, 800],
+  ]) {
+    await viewport(width, height)
+    await openEnrollmentDialog("enrol-many")
+    assert(
+      await evaluate(
+        `(()=>{const d=document.querySelector('[role="dialog"]');const body=d.querySelector('[data-slot="form-dialog-body"]');const footer=d.querySelector('[data-slot="dialog-footer"]').getBoundingClientRect();const r=d.getBoundingClientRect();const locked=[...d.querySelectorAll('[role="checkbox"][disabled]')];return body&&body.scrollHeight>body.clientHeight&&r.top>=0&&r.bottom<=innerHeight&&d.scrollHeight<=d.clientHeight+1&&footer.bottom<=r.bottom&&d.scrollWidth<=d.clientWidth+1&&locked.length===2&&locked.every(checkbox=>checkbox.getAttribute('aria-checked')==='true')})()`
+      ),
+      `${width}x${height}: enrollment content overflows the dialog or hides its actions`
+    )
+    await evaluate(
+      `document.querySelector('[data-slot="form-dialog-body"]').scrollTop=999999`
+    )
+    await pause(150)
+    const bottom = await evaluate(
+      `(()=>{const d=document.querySelector('[role="dialog"]');const body=d.querySelector('[data-slot="form-dialog-body"]');const last=body.querySelector('li:last-child').getBoundingClientRect();const r=body.getBoundingClientRect();const footer=d.querySelector('[data-slot="dialog-footer"]').getBoundingClientRect();return {gap:r.bottom-last.bottom,lastVisible:last.top<r.bottom&&last.bottom<=r.bottom+1,bodyBottom:r.bottom,footerTop:footer.top,scrollRemaining:body.scrollHeight-body.clientHeight-body.scrollTop}})()`
+    )
+    assert(
+      bottom.lastVisible &&
+        bottom.gap >= -1 &&
+        bottom.gap < 20 &&
+        bottom.scrollRemaining < 2 &&
+        bottom.footerTop >= bottom.bodyBottom,
+      `${width}x${height}: scrolling ended in blank space or hid the last student: ${JSON.stringify(bottom)}`
+    )
+    await screenshot(`enrollment-bottom-${width}`)
+    await click("Select 78 not enrolled")
+    assert(
+      await evaluate(
+        `document.querySelector('[role="dialog"] button[type="submit"]').textContent.trim()==='Register 78'`
+      )
+    )
+    await click("Clear new selections")
+    assert(
+      await evaluate(
+        `document.querySelectorAll('[role="dialog"] [role="checkbox"][aria-checked="true"]').length===2`
+      ),
+      "Clearing selections changed existing enrollments"
+    )
+    if (width === 1280) {
+      await click("Select 78 not enrolled")
+      await click("Register 78")
+      assert(
+        await evaluate(
+          `!document.querySelector('[role="dialog"]')&&window.enrollmentWrites.length===1&&window.enrollmentWrites[0].students.length===78&&!window.enrollmentWrites[0].students.some(id=>id===1||id===2)`
+        ),
+        "Registering students included existing class members or failed to close"
+      )
+    } else await click("Cancel")
+  }
+  for (const [mode, phrase] of [
+    ["enrol-empty", "No students in this batch"],
+    ["enrol-error", "Could not load the batch students."],
+  ]) {
+    await viewport(390)
+    await openEnrollmentDialog(mode)
+    assert(
+      await evaluate(
+        `document.querySelector('[role="dialog"]').textContent.includes(${JSON.stringify(phrase)})&&document.querySelector('[role="dialog"] button[type="submit"]').disabled`
+      )
+    )
+    await click("Cancel")
+  }
+  await evaluate(`window.fixtureMode='populated'`)
+  console.log(
+    "Passed: Add Students has one bounded scroll area with no blank tail at mobile, landscape, and desktop sizes; actions stay visible, locked enrollments stay checked, and registering excludes existing members."
+  )
+
   await viewport(390)
   await evaluate(`window.mountResponsive('/academics/departments')`)
   await pause(450)

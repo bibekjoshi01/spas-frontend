@@ -838,6 +838,7 @@ function EnrolStudentsDialog({
       open
       onOpenChange={(next) => !next && onClose()}
       title={`Add Students To ${allocation.subject.code}`}
+      scrollableBody
       description={`From ${allocation.batchSemester.batch.program.code} ${allocation.batchSemester.batch.year}.`}
       titleHelp="Existing class members are checked and locked."
       formError={formErrorFrom(state.error)}
@@ -886,10 +887,10 @@ function EnrolStudentsDialog({
                 : "Everyone is enrolled"}
           </Button>
 
-          <ul className="max-h-72 space-y-1 overflow-y-auto rounded-md border p-2">
+          <ul className="space-y-1 rounded-md border p-2">
             <li className="sticky top-0 z-10 flex items-center bg-table-header px-2 py-1.5 text-sm text-table-header-foreground">
               <span className="mr-2 w-4" />
-              <span className="w-24 shrink-0">Roll</span>
+              <span className="w-20 shrink-0 sm:w-24">Roll</span>
               <StudentNameSortButton
                 direction={nameSort}
                 onChange={setNameSort}
@@ -899,8 +900,9 @@ function EnrolStudentsDialog({
               const isEnrolled = enrolledIds.has(student.id)
               return (
                 <li key={student.id}>
-                  <label className="flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-sm hover:bg-muted has-disabled:cursor-default has-disabled:bg-muted/40">
+                  <label className="flex cursor-pointer items-start gap-2 rounded px-2 py-1.5 text-sm hover:bg-muted has-disabled:cursor-default has-disabled:bg-muted/40">
                     <Checkbox
+                      className="mt-0.5"
                       checked={isEnrolled || selected.includes(student.id)}
                       disabled={isEnrolled}
                       onCheckedChange={(checked) =>
@@ -911,11 +913,17 @@ function EnrolStudentsDialog({
                         )
                       }
                     />
-                    <span className="w-24 shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
+                    <span className="w-20 shrink-0 font-mono text-xs text-muted-foreground tabular-nums sm:w-24">
                       {student.rollNumber}
                     </span>
-                    <span className="min-w-0 flex-1">{student.fullName}</span>
-                    {isEnrolled && <Badge variant="outline">Enrolled</Badge>}
+                    <span className="min-w-0 flex-1">
+                      {student.fullName}
+                      {isEnrolled && (
+                        <Badge variant="outline" className="ml-1">
+                          Enrolled
+                        </Badge>
+                      )}
+                    </span>
                   </label>
                 </li>
               )

@@ -138,6 +138,13 @@ const student = {
   phoneNo: "9800000000",
   alternatePhoneNo: "",
 }
+const enrollmentStudents = Array.from({ length: 80 }, (_, index) => ({
+  ...student,
+  id: index + 1,
+  uuid: `enrollment-student-${index + 1}`,
+  rollNumber: `2083-CSIT-${String(index + 1).padStart(3, "0")}`,
+  fullName: `Student ${String(index + 1).padStart(3, "0")} Chandrasekhar Sharma`,
+}))
 const roster = {
   enrollment: 1,
   studentId: 1,
@@ -196,6 +203,7 @@ window.departmentArchived = false
 window.programArchived = false
 window.batchArchived = false
 window.subjectArchived = false
+window.enrollmentWrites = []
 axiosInstance.defaults.adapter = async (config) => {
   window.requests.push({
     url: config.url,
@@ -212,7 +220,16 @@ axiosInstance.defaults.adapter = async (config) => {
       { status: 503, data: { message: "Please retry." }, config }
     )
   let data
-  if (path.endsWith("departments/1") && config.method === "delete") {
+  if (path.endsWith("subject-enrollments/bulk") && config.method === "post") {
+    const body =
+      typeof config.data === "string" ? JSON.parse(config.data) : config.data
+    window.enrollmentWrites.push(body)
+    data = {
+      created: body.students.length,
+      skipped: 0,
+      message: "Students registered.",
+    }
+  } else if (path.endsWith("departments/1") && config.method === "delete") {
     if (
       ["department-blocked-on-delete", "department-delete-error"].includes(
         window.fixtureMode
@@ -437,12 +454,43 @@ axiosInstance.defaults.adapter = async (config) => {
               : {}),
           },
         ])
-  else if (path.endsWith("subject-allocations")) data = list([allocation])
+  else if (path.endsWith("allocations")) data = list([allocation])
   else if (path.endsWith("users")) data = list([user])
   else if (path.endsWith("permissions")) data = []
   else if (path.endsWith("roles")) data = list([])
-  else if (path.endsWith("students")) data = list([student])
-  else if (path.endsWith("roster")) data = [roster]
+  else if (path.endsWith("subject-enrollments"))
+    data = list(
+      window.fixtureMode === "enrol-many"
+        ? enrollmentStudents.slice(0, 2).map((student) => ({
+            id: student.id,
+            student,
+            allocation: allocation.id,
+            isRetake: false,
+            isActive: true,
+          }))
+        : []
+    )
+  else if (path.endsWith("students")) {
+    if (window.fixtureMode === "enrol-error")
+      throw new axios.AxiosError(
+        "Fixture roster error",
+        "ERR_BAD_RESPONSE",
+        config,
+        null,
+        {
+          status: 503,
+          data: { message: "Could not load the batch students." },
+          config,
+        }
+      )
+    data = list(
+      window.fixtureMode === "enrol-many"
+        ? enrollmentStudents
+        : window.fixtureMode === "enrol-empty"
+          ? []
+          : [student]
+    )
+  } else if (path.endsWith("roster")) data = [roster]
   else if (path.endsWith("class-performance"))
     data = [{ ...roster, score: 8, remarks: "Consistent participation" }]
   else if (path.endsWith("audit-mod/resources"))

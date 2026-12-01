@@ -22,6 +22,8 @@ interface FormDialogProps {
   onSubmit: () => void
   children: ReactNode
   contentClassName?: string
+  /** Keep the title and actions visible while only the form body scrolls. */
+  scrollableBody?: boolean
 }
 
 /** The shell every create and edit form shares, so they behave identically. */
@@ -38,35 +40,56 @@ export function FormDialog({
   onSubmit,
   children,
   contentClassName,
+  scrollableBody = false,
 }: FormDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className={cn("max-h-[85dvh] overflow-y-auto", contentClassName)}
+        className={cn(
+          "max-h-[85dvh] overflow-y-auto",
+          scrollableBody && "flex flex-col overflow-hidden",
+          contentClassName
+        )}
       >
         <DialogHeading
           title={title}
           help={titleHelp}
           description={description}
+          className={scrollableBody ? "shrink-0" : undefined}
         />
 
         <form
-          className="space-y-4"
+          className={cn(
+            "space-y-4",
+            scrollableBody && "flex min-h-0 flex-col gap-4 space-y-0"
+          )}
           onSubmit={(event) => {
             event.preventDefault()
             if (canSubmit && !isSubmitting) onSubmit()
           }}
         >
           {formError && (
-            <p className="flex items-start gap-2 rounded-md bg-destructive/10 p-3 text-sm text-destructive">
+            <p className="flex shrink-0 items-start gap-2 rounded-md bg-destructive/10 p-3 text-sm text-destructive">
               <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
               {formError}
             </p>
           )}
 
-          {children}
+          {scrollableBody ? (
+            <div
+              data-slot="form-dialog-body"
+              className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain"
+              role="region"
+              aria-label={`${title} content`}
+              tabIndex={0}
+            >
+              {children}
+            </div>
+          ) : (
+            children
+          )}
 
-          <DialogFooter className="pt-2">
+          <DialogFooter className="shrink-0 pt-2">
             <Button
               type="button"
               variant="ghost"
