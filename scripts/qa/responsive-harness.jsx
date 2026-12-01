@@ -188,8 +188,13 @@ const calendar = {
 }
 window.requests = []
 window.fixtureMode = "populated"
+window.departmentArchived = false
 axiosInstance.defaults.adapter = async (config) => {
-  window.requests.push({ url: config.url, params: config.params })
+  window.requests.push({
+    url: config.url,
+    params: config.params,
+    method: config.method,
+  })
   const path = config.url.replace(/^.*\/api\/v1\/internal\//, "")
   if (window.fixtureMode === "error")
     throw new axios.AxiosError(
@@ -200,7 +205,32 @@ axiosInstance.defaults.adapter = async (config) => {
       { status: 503, data: { message: "Please retry." }, config }
     )
   let data
-  if (path.endsWith("analytics/classes")) data = [klass]
+  if (path.endsWith("departments/1") && config.method === "delete") {
+    if (
+      ["department-blocked-on-delete", "department-delete-error"].includes(
+        window.fixtureMode
+      )
+    ) {
+      const blocked = window.fixtureMode === "department-blocked-on-delete"
+      throw new axios.AxiosError(
+        "Archive refused",
+        "ERR_BAD_RESPONSE",
+        config,
+        null,
+        {
+          status: blocked ? 400 : 503,
+          data: blocked
+            ? [
+                "1 program still depends on this department. Archive it first, or deactivate the department to retire it without touching it.",
+              ]
+            : { message: "Service unavailable. Please try again." },
+          config,
+        }
+      )
+    }
+    window.departmentArchived = true
+    data = { message: "Department archived successfully." }
+  } else if (path.endsWith("analytics/classes")) data = [klass]
   else if (path.endsWith("analytics/classes/1/students")) data = [roster]
   else if (path.endsWith("settings/performance-weights"))
     data = {
@@ -284,9 +314,21 @@ axiosInstance.defaults.adapter = async (config) => {
     }
   else if (path.endsWith("departments"))
     data =
-      window.fixtureMode === "empty"
+      window.fixtureMode === "empty" || window.departmentArchived
         ? list([])
-        : { ...list([department]), count: 25 }
+        : {
+            ...list([
+              {
+                ...department,
+                programCount: window.fixtureMode.startsWith("department-")
+                  ? window.fixtureMode === "department-single-program"
+                    ? 1
+                    : 0
+                  : department.programCount,
+              },
+            ]),
+            count: 25,
+          }
   else if (path.endsWith("programs")) data = list([program])
   else if (path.endsWith("batch-semesters")) data = list([semester])
   else if (path.endsWith("batches")) data = list([batch])

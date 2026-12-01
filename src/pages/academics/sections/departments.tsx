@@ -19,6 +19,7 @@ import { usePagedQuery } from "@/hooks/use-paged-query"
 import {
   type Department,
   ALL,
+  apiErrorMessage,
   fieldErrorsFrom,
   formErrorFrom,
   useCreateDepartmentMutation,
@@ -48,6 +49,16 @@ export function DepartmentsSection() {
   const canAdd = useHasPermission("add_department")
   const canEdit = useHasPermission("edit_department")
   const canDelete = useHasPermission("delete_department")
+  const programCount =
+    data?.results.find((row) => row.id === archiving?.id)?.programCount ??
+    archiving?.programCount ??
+    0
+  const archiveBlockedReason =
+    programCount > 0
+      ? `You can't delete this department because ${programCount} ${programCount === 1 ? "program still belongs" : "programs still belong"} to it. Archive or move ${programCount === 1 ? "the program" : "these programs"} first, or deactivate the department to keep its existing records.`
+      : archiveError && "status" in archiveError && archiveError.status === 400
+        ? `You can't delete this department. ${apiErrorMessage(archiveError)}`
+        : null
 
   return (
     <>
@@ -93,7 +104,7 @@ export function DepartmentsSection() {
           canAdd ? (
             <Button size="sm" onClick={() => setIsCreating(true)}>
               <Plus className="size-4" aria-hidden />
-              New department
+              New Department
             </Button>
           ) : null
         }
@@ -109,7 +120,7 @@ export function DepartmentsSection() {
           canAdd && !filters.search ? (
             <Button size="sm" onClick={() => setIsCreating(true)}>
               <Plus className="size-4" aria-hidden />
-              New department
+              New Department
             </Button>
           ) : null
         }
@@ -196,12 +207,17 @@ export function DepartmentsSection() {
             resetArchive()
           }
         }}
-        title={`Archive ${archiving?.name}?`}
+        title={
+          archiveBlockedReason
+            ? `Can't delete ${archiving?.name}`
+            : `Archive ${archiving?.name}?`
+        }
         description="It leaves every listing and frees its name for reuse. Only a department with no programs left under it can be archived."
+        blockedReason={archiveBlockedReason}
         error={archiveError}
         isPending={isArchiving}
         onConfirm={async () => {
-          if (!archiving) return
+          if (!archiving || archiveBlockedReason) return
           try {
             await archive(archiving.id).unwrap()
             notifier.success("Department archived.")

@@ -123,7 +123,7 @@ export function BatchesSection() {
           <div className="flex w-full items-center justify-end sm:w-auto">
             <Button size="sm" onClick={() => setIsCreating(true)}>
               <Plus className="size-4" aria-hidden />
-              New batch
+              New Batch
             </Button>
           </div>
         )}
@@ -389,7 +389,7 @@ function BatchRow({
               onClick={() => setAddingSemester(true)}
             >
               <Plus className="size-4" aria-hidden />
-              Open a semester
+              Open a Semester
             </Button>
           )}
         </div>
@@ -527,7 +527,7 @@ function SemesterForm({
       description="Set the semester tenure and lifecycle. Attendance changes are restricted to running semesters and these dates."
       formError={formErrorFrom(requestState.error)}
       isSubmitting={requestState.isLoading}
-      submitLabel={semester ? "Save semester" : "Open semester"}
+      submitLabel={semester ? "Save semester" : "Open Semester"}
       contentClassName="max-h-[90dvh] sm:max-w-2xl"
       onSubmit={async () => {
         try {

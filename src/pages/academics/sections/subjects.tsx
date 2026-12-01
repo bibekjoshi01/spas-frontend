@@ -173,7 +173,7 @@ export function SubjectsSection() {
           canAdd ? (
             <Button size="sm" onClick={() => setIsCreating(true)}>
               <Plus className="size-4" aria-hidden />
-              New subject
+              New Subject
             </Button>
           ) : null
         }

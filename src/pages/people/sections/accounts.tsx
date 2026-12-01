@@ -94,7 +94,7 @@ export function AccountsSection() {
           canAdd ? (
             <Button size="sm" onClick={() => setIsCreating(true)}>
               <Plus className="size-4" aria-hidden />
-              New account
+              New Account
             </Button>
           ) : null
         }
@@ -341,7 +341,7 @@ function UserForm({ user, onClose }: { user?: AppUser; onClose: () => void }) {
           ? !detailsEditable || (form.username.trim() && form.email.trim())
           : form.username.trim() && form.email.trim() && form.password
       )}
-      submitLabel={user ? "Save changes" : "Create account"}
+      submitLabel={user ? "Save changes" : "Create Account"}
       contentClassName="sm:max-w-2xl"
       onSubmit={async () => {
         try {

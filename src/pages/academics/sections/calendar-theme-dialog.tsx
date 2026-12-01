@@ -81,7 +81,7 @@ export function CalendarThemeDialog({ onClose }: { onClose: () => void }) {
       open
       onOpenChange={(next) => !next && onClose()}
       title="Calendar Theme"
-      description="How this college paints its calendar, on screen and in the downloaded copy. Everyone sees these colours."
+      titleHelp="How this college paints its calendar, on screen and in the downloaded copy. Everyone sees these colours."
       formError={formErrorFrom(state.error)}
       isSubmitting={state.isLoading}
       canSubmit={!invalid && !settings.isLoading}

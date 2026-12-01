@@ -200,7 +200,7 @@ export default function AttendancePage() {
             <Button asChild size="sm" className="sm:ml-auto">
               <Link to={todayHref}>
                 <Plus className="size-4" aria-hidden />
-                Take attendance today
+                Take Attendance Today
               </Link>
             </Button>
           ) : null)}
@@ -277,7 +277,7 @@ export default function AttendancePage() {
                   <Button asChild size="sm">
                     <Link to={`/attendance/${allocation}/${selectedKey}`}>
                       <Plus className="size-4" aria-hidden />
-                      Take attendance
+                      Take Attendance
                     </Link>
                   </Button>
                 )}
@@ -336,7 +336,7 @@ export default function AttendancePage() {
                     >
                       <Link to={`/attendance/${allocation}/${selectedKey}`}>
                         <Plus className="size-4" aria-hidden />
-                        Add attendance for this date
+                        Add Attendance for This Date
                       </Link>
                     </Button>
                   )}

@@ -153,7 +153,7 @@ export default function ExamsPage() {
           onClick={() => setIsCreating(true)}
         >
           <Plus className="size-4" aria-hidden />
-          {isReadOnly ? "Read only" : "Add assessment"}
+          {isReadOnly ? "Read only" : "Add Assessment"}
         </Button>
       </div>
 
@@ -184,7 +184,7 @@ export default function ExamsPage() {
               onClick={() => setIsCreating(true)}
             >
               <Plus className="size-4" aria-hidden />
-              New assessment
+              New Assessment
             </Button>
           )
         }
@@ -548,7 +548,7 @@ function CreateExamDialog({
             }
           >
             {isLoading && <InlineSpinner />}
-            Create exam
+            Create Exam
           </Button>
         </DialogFooter>
       </DialogContent>

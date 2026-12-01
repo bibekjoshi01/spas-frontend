@@ -32,7 +32,7 @@ export default function InstitutionSettings() {
             ) : (
               <Plus className="size-4" aria-hidden />
             )}
-            {institution ? "Edit details" : "Add institution"}
+            {institution ? "Edit details" : "Add Institution"}
           </Button>
         }
       />

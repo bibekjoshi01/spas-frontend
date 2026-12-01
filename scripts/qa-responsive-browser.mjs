@@ -258,6 +258,78 @@ try {
     "Passed: Overview/Roster preserve the desktop sidebar, rapid toggles clip navigation labels at 768/805/1280px in both themes, and mobile navigation closes the drawer."
   )
 
+  const openDepartmentArchive = async (mode) => {
+    await evaluate(
+      `window.fixtureMode=${JSON.stringify(mode)};window.departmentArchived=false;window.mountResponsive('/academics/departments')`
+    )
+    await pause(450)
+    await evaluate(
+      `document.querySelector('button[aria-label^="Archive "]').click()`
+    )
+    await pause(250)
+  }
+  const hasArchiveAction = () =>
+    evaluate(
+      `[...document.querySelectorAll('[role="dialog"] button')].some(button=>button.textContent.trim()==='Archive')`
+    )
+  for (const [width, mode, phrase] of [
+    [390, "populated", "12 programs still belong"],
+    [1280, "department-single-program", "1 program still belongs"],
+  ]) {
+    await viewport(width)
+    const before = await evaluate(
+      `window.requests.filter(request=>request.method==='delete').length`
+    )
+    await openDepartmentArchive(mode)
+    assert(
+      await evaluate(
+        `document.querySelector('[role="dialog"]').textContent.includes("You can't delete this department")&&document.querySelector('[role="dialog"]').textContent.includes(${JSON.stringify(phrase)})`
+      ),
+      "Department dependencies were not explained before archiving"
+    )
+    assert.equal(await hasArchiveAction(), false)
+    assert.equal(
+      await evaluate(
+        `window.requests.filter(request=>request.method==='delete').length`
+      ),
+      before,
+      "Opening the blocked dialog attempted to archive the department"
+    )
+    await click("Close")
+  }
+  await openDepartmentArchive("department-blocked-on-delete")
+  assert(await hasArchiveAction(), "An empty department cannot be archived")
+  await click("Archive")
+  assert.equal(await hasArchiveAction(), false)
+  assert(
+    await evaluate(
+      `document.querySelector('[role="dialog"]').textContent.includes('1 program still depends on this department')&&!document.querySelector('[role="dialog"]').textContent.includes('Something went wrong')`
+    ),
+    "A server dependency refusal did not replace the archive action with its explanation"
+  )
+  await click("Close")
+  await openDepartmentArchive("department-delete-error")
+  await click("Archive")
+  assert(
+    await hasArchiveAction(),
+    "A temporary server error removed the retry action"
+  )
+  await click("Cancel")
+  await openDepartmentArchive("department-unblocked")
+  await click("Archive")
+  assert(
+    await evaluate(
+      `!document.querySelector('[role="dialog"]')&&window.departmentArchived`
+    ),
+    "An empty department was not archived successfully"
+  )
+  await evaluate(
+    `window.fixtureMode='populated';window.departmentArchived=false`
+  )
+  console.log(
+    "Passed: departments with programs explain the blocker without an Archive action, server dependency refusals hide Archive, temporary errors allow retry, and empty departments can be archived."
+  )
+
   await viewport(390)
   await evaluate(`window.mountResponsive('/academics/departments')`)
   await pause(450)

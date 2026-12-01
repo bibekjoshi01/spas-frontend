@@ -18,6 +18,8 @@ interface ConfirmDialogProps {
   title: string
   description: string
   confirmLabel?: string
+  /** Explain why the action is unavailable and show only the close button. */
+  blockedReason?: string | null
   isPending?: boolean
   /**
    * A refusal from the server, shown in place rather than as a toast.
@@ -42,17 +44,18 @@ export function ConfirmDialog({
   title,
   description,
   confirmLabel = "Archive",
+  blockedReason,
   isPending,
   error,
   onConfirm,
 }: ConfirmDialogProps) {
-  const message = error ? apiErrorMessage(error) : null
+  const message = error && !blockedReason ? apiErrorMessage(error) : null
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-sm">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>{description}</DialogDescription>
+          <DialogDescription>{blockedReason || description}</DialogDescription>
         </DialogHeader>
 
         {message && (
@@ -64,16 +67,18 @@ export function ConfirmDialog({
 
         <DialogFooter>
           <Button variant="ghost" onClick={() => onOpenChange(false)}>
-            Cancel
+            {blockedReason ? "Close" : "Cancel"}
           </Button>
-          <Button
-            variant="destructive"
-            onClick={onConfirm}
-            disabled={isPending}
-          >
-            {isPending && <InlineSpinner />}
-            {confirmLabel}
-          </Button>
+          {!blockedReason && (
+            <Button
+              variant="destructive"
+              onClick={onConfirm}
+              disabled={isPending}
+            >
+              {isPending && <InlineSpinner />}
+              {confirmLabel}
+            </Button>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>

@@ -252,8 +252,8 @@ export default function RosterPage() {
                   <PencilLine className="size-4" aria-hidden />
                   <span className="hidden sm:inline">
                     {chosen?.semesterStatus === "RUNNING" && canEditPerformance
-                      ? "Add class performance"
-                      : "View class performance"}
+                      ? "Add Class Performance"
+                      : "View Class Performance"}
                   </span>
                   <span className="sm:hidden">Performance</span>
                 </Link>

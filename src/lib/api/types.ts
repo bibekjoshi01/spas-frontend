@@ -70,6 +70,11 @@ export function apiErrorMessage(
 
   if (typeof data === "string") return safeServerMessage(data, fallback)
 
+  // DRF returns non-field validation refusals as a top-level list.
+  if (Array.isArray(data) && typeof data[0] === "string") {
+    return safeServerMessage(data[0], fallback)
+  }
+
   if (data && typeof data === "object") {
     const record = data as Record<string, unknown>
 

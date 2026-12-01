@@ -134,7 +134,7 @@ export function ProgramsSection() {
           canAdd ? (
             <Button size="sm" onClick={() => setIsCreating(true)}>
               <Plus className="size-4" aria-hidden />
-              New program
+              New Program
             </Button>
           ) : null
         }

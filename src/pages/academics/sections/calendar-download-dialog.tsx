@@ -128,6 +128,7 @@ export function CalendarDownloadDialog({
             type="button"
             size="sm"
             variant="ghost"
+            className="ml-auto"
             disabled={!count}
             onClick={() => setSelected({})}
           >

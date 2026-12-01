@@ -326,7 +326,7 @@ export function AllocationsSection() {
           canAdd ? (
             <Button size="sm" onClick={() => setIsCreating(true)}>
               <Plus className="size-4" aria-hidden />
-              Allocate a subject
+              Allocate a Subject
             </Button>
           ) : null
         }
@@ -336,7 +336,7 @@ export function AllocationsSection() {
           canAdd ? (
             <Button size="sm" onClick={() => setIsCreating(true)}>
               <Plus className="size-4" aria-hidden />
-              Allocate a subject
+              Allocate a Subject
             </Button>
           ) : null
         }
@@ -421,7 +421,7 @@ export function AllocationsSection() {
                     ...(canEnrol
                       ? [
                           {
-                            label: "Add students",
+                            label: "Add Students",
                             description: `${row.enrolledCount} enrolled on this class.`,
                             icon: <UserPlus className="size-4" aria-hidden />,
                             onSelect: () => setEnrolling(row),

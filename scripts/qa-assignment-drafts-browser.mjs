@@ -228,13 +228,13 @@ try {
   await send("Network.enable")
   await send("Page.navigate", { url: `${origin}/draft-e2e` })
   await wait("window.ready===true")
-  await waitText("Add assignment")
+  await waitText("Add Assignment")
   assert.equal(await count(), 0)
   assert.equal(
     await evaluate(`window.checkOtherTeacher(${fixture.allocation})`),
     404
   )
-  await click("Add assignment")
+  await click("Add Assignment")
   await click("Draft with AI")
   assert(
     await evaluate(
@@ -356,7 +356,7 @@ try {
     "Draft controls exposed on editing"
   )
   await click("Cancel")
-  await click("Add assignment")
+  await click("Add Assignment")
   await click("Draft with AI")
   await input("assignment-draft-topic", "Cancelable draft")
   await input("assignment-draft-objective", "Explain a tree.")
@@ -372,7 +372,7 @@ try {
   assert(canceled > 0, "Closing the form did not abort its HTTP request")
   assert.equal(await count(), 1)
   scenario = "success"
-  await click("Add assignment")
+  await click("Add Assignment")
   await click("Draft with AI")
   await input("assignment-draft-topic", "Retry after limit")
   await input("assignment-draft-objective", "Explain a tree.")

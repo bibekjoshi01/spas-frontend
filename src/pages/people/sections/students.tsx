@@ -203,7 +203,7 @@ export function StudentsSection() {
           canAdd ? (
             <Button size="sm" onClick={() => setIsCreating(true)}>
               <Plus className="size-4" aria-hidden />
-              Admit a student
+              Admit a Student
             </Button>
           ) : null
         }
@@ -217,7 +217,7 @@ export function StudentsSection() {
           canAdd && !filters.search ? (
             <Button size="sm" onClick={() => setIsCreating(true)}>
               <Plus className="size-4" aria-hidden />
-              Admit a student
+              Admit a Student
             </Button>
           ) : null
         }

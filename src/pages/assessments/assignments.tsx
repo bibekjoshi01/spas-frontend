@@ -163,7 +163,7 @@ export default function AssignmentsPage() {
           onClick={() => setIsCreating(true)}
         >
           <Plus className="size-4" aria-hidden />
-          {isReadOnly ? "Read only" : "Add assignment"}
+          {isReadOnly ? "Read only" : "Add Assignment"}
         </Button>
       </div>
 
@@ -194,7 +194,7 @@ export default function AssignmentsPage() {
               onClick={() => setIsCreating(true)}
             >
               <Plus className="size-4" aria-hidden />
-              New assignment
+              New Assignment
             </Button>
           )
         }

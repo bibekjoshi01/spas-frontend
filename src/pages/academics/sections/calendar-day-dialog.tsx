@@ -141,7 +141,7 @@ export function CalendarDayDialog({
                 onClick={() => setIsAdding(true)}
               >
                 <Plus className="size-4" aria-hidden />
-                Mark this date
+                Mark This Date
               </Button>
             )}
           </div>
@@ -212,7 +212,7 @@ function EntryForm({
       formError={formErrorFrom(state.error)}
       isSubmitting={state.isLoading}
       canSubmit={Boolean(title.trim())}
-      submitLabel={entry ? "Save changes" : "Add entry"}
+      submitLabel={entry ? "Save changes" : "Add Entry"}
       onSubmit={async () => {
         try {
           if (entry) {

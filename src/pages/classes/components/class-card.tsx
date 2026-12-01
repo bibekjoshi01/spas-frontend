@@ -95,7 +95,7 @@ export function ClassCard({ item, today }: ClassCardProps) {
             <Button asChild size="sm" className="flex-1">
               <Link to={`/attendance/${item.allocation}/${today}`}>
                 <CalendarCheck className="size-4" aria-hidden />
-                Take attendance
+                Take Attendance
               </Link>
             </Button>
           ) : isCompleted ? (

@@ -233,7 +233,7 @@ try {
   await waitText(
     "Add institution details before downloading internal evaluation"
   )
-  await click("Add institution")
+  await click("Add Institution")
   await waitText("Institute (optional)")
   for (const [id, value] of [
     ["name", "New Campus"],

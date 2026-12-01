@@ -137,8 +137,8 @@ try {
       windowsVirtualKeyCode: 13,
     })
   }
-  await waitText("Add assignment")
-  await click("Add assignment")
+  await waitText("Add Assignment")
+  await click("Add Assignment")
   await waitText("Task description")
   await input("assignment-title", "Tree project")
   await tool("Heading")

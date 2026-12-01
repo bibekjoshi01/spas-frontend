@@ -1,5 +1,5 @@
 import type { ReactNode } from "react"
-import { AlertCircle } from "lucide-react"
+import { AlertCircle, Info } from "lucide-react"
 
 import { InlineSpinner } from "@/components/query-state"
 import { Button } from "@/components/ui/button"
@@ -12,12 +12,18 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
 
 interface FormDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   title: string
+  titleHelp?: string
   description?: string
   /** Anything the form has no field to attach to. */
   formError?: string | null
@@ -34,6 +40,7 @@ export function FormDialog({
   open,
   onOpenChange,
   title,
+  titleHelp,
   description,
   formError,
   isSubmitting,
@@ -49,8 +56,32 @@ export function FormDialog({
         className={cn("max-h-[85dvh] overflow-y-auto", contentClassName)}
       >
         <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          {description && <DialogDescription>{description}</DialogDescription>}
+          <div className="flex items-center gap-2">
+            <DialogTitle>{title}</DialogTitle>
+            {titleHelp && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="size-7 shrink-0 text-muted-foreground"
+                    aria-label={`About ${title.toLowerCase()}`}
+                  >
+                    <Info className="size-4" aria-hidden />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent className="max-w-72" sideOffset={6}>
+                  {titleHelp}
+                </TooltipContent>
+              </Tooltip>
+            )}
+          </div>
+          {(description || titleHelp) && (
+            <DialogDescription className={description ? undefined : "sr-only"}>
+              {description || titleHelp}
+            </DialogDescription>
+          )}
         </DialogHeader>
 
         <form
