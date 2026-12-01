@@ -57,9 +57,11 @@ export default function NavUser() {
 
   const fullName = profile?.fullName ?? "Profile"
   const isStudent = profile?.roles.some((item) => item.codename === "STUDENT")
-  const role = isSuperUser
-    ? "System Administrator"
-    : (profile?.roles.map((item) => item.name).join(", ") ?? "Member")
+  const role = isStudent
+    ? "Student"
+    : isSuperUser
+      ? "System Administrator"
+      : (profile?.roles.map((item) => item.name).join(", ") ?? "Member")
 
   async function handleLogout() {
     if (isLoggingOut) return

@@ -1,11 +1,22 @@
 import { useAppSelector } from "@/lib/redux/hooks"
 
+const NO_PERMISSIONS: string[] = []
+
 export function usePermissions() {
-  return useAppSelector((state) => state.auth.profile?.permissions ?? [])
+  return useAppSelector((state) =>
+    state.auth.profile?.roles.some((role) => role.codename === "STUDENT")
+      ? NO_PERMISSIONS
+      : (state.auth.profile?.permissions ?? NO_PERMISSIONS)
+  )
 }
 
 export function useIsSuperUser() {
-  return useAppSelector((state) => state.auth.isSuperUser ?? false)
+  return useAppSelector((state) =>
+    Boolean(
+      state.auth.isSuperUser &&
+      !state.auth.profile?.roles.some((role) => role.codename === "STUDENT")
+    )
+  )
 }
 
 export function useHasRole(codename?: string) {

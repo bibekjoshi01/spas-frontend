@@ -133,14 +133,14 @@ export function InternalEvaluationDialog({
         >
           {data && (
             <div className="space-y-4">
-              <div className="border border-slate-200 bg-white p-3 text-sm text-slate-950">
+              <div className="border bg-card p-3 text-sm text-card-foreground dark:bg-muted/30">
                 <p className="font-semibold">
                   {data.institution?.name ?? "Institution Details Required"}
                 </p>
                 <p>
                   {data.subject.code} — {data.subject.name}
                 </p>
-                <p className="mt-1 text-slate-600">
+                <p className="mt-1 text-muted-foreground">
                   {data.rows.length} students · Full marks:{" "}
                   {data.subject.fullMarks} · Pass marks:{" "}
                   {data.subject.passMarks} · Date (BS): {data.bsDate}
@@ -178,13 +178,13 @@ export function InternalEvaluationDialog({
                     {blocked.length === 1 ? "" : "s"} to download calculated
                     marks
                   </h3>
-                  <ul className="max-h-48 space-y-2 overflow-y-auto border border-slate-200 bg-white p-3 text-xs text-slate-950">
+                  <ul className="max-h-48 space-y-2 overflow-y-auto border bg-card p-3 text-xs text-card-foreground dark:bg-transparent">
                     {blocked.map((row) => (
                       <li key={row.enrollment}>
                         <p className="font-semibold">
                           {row.rollNumber} — {row.fullName}
                         </p>
-                        <p className="mt-0.5 text-slate-600">
+                        <p className="mt-0.5 text-muted-foreground">
                           {row.issues.join(" ")}
                         </p>
                       </li>

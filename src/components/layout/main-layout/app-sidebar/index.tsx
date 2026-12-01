@@ -18,9 +18,13 @@ export default function AppSidebar() {
   const permissions = usePermissions()
   const isSuperUser = useIsSuperUser()
   const roles = useAppSelector((state) => state.auth.profile?.roles ?? [])
+  const isStudent = roles.some((role) => role.codename === "STUDENT")
 
   const items = NAV_ITEMS.filter(
     (item) =>
+      (!isStudent ||
+        item.href === "/student" ||
+        item.href === "/academics/calendar") &&
       item.showInSidebar !== false &&
       (!item.permission ||
         permissions.includes(item.permission) ||
@@ -38,8 +42,8 @@ export default function AppSidebar() {
     <Sidebar collapsible="icon" className="border-r">
       <SidebarHeader className="h-14 border-b">
         <Link
-          to="/dashboard"
-          aria-label="Go to dashboard"
+          to={isStudent ? "/student" : "/dashboard"}
+          aria-label={isStudent ? "Go to Student Portal" : "Go to dashboard"}
           className="flex items-center gap-3 rounded-sm px-4 transition-all duration-200 group-data-[collapsible=icon]:px-0 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
           <img src={Logo} alt="SPAS" className="size-8 shrink-0" />

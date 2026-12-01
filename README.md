@@ -73,6 +73,27 @@ result and edit it before explicitly saving. The Gateway key stays on the backen
 See [assignment drafting](docs/assignment-drafts.md) for configuration and the
 real frontend/Django/PostgreSQL browser check, `yarn test:assignment-drafts`.
 
+## Student portal
+
+Students enter `/student`. Phones have five bottom-navigation shortcuts: Home,
+Subjects, Tasks, My Record, and Calendar. Section selection is stored in the URL
+(`section=subjects`, `assignments`, or `record`); subject and assignment details
+also support browser Back. Subject records separate attendance, marks, tasks,
+and class details. Phones use personal record cards, while larger screens retain
+tables. Primary controls and modal close buttons have 44px touch targets.
+
+Student identities take precedence over cached staff flags in navigation,
+permission hooks, and route guards. The portal reads student endpoints only;
+the backend independently checks current login policy, tenant, linked identity,
+enrollment ownership, and resource access. Academic data is not persisted to
+local storage, and account changes/logout clear the server-data cache.
+
+`yarn test:student-portal` exercises the real layout with local HTTP fixtures,
+including mobile/tablet/desktop and both themes, long names, direct task access,
+history pagination, account switches, revoked access, and staff-route rejection.
+Backend ownership, private feedback, guessed IDs, foreign-tenant tokens and
+resource downloads are covered separately by its PostgreSQL regression suite.
+
 ## Calendar PDF downloads
 
 Open **Academic Calendar → Download calendar** and choose the months to include.

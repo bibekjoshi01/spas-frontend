@@ -1,4 +1,4 @@
-import { Navigate } from "react-router-dom"
+import { Navigate, useLocation } from "react-router-dom"
 
 import {
   useHasPermission,
@@ -28,6 +28,14 @@ export default function PermissionGuard({
   const hasRole = useHasRole(role)
   const isSuperuser = useIsSuperUser()
   const roles = useAppSelector((state) => state.auth.profile?.roles ?? [])
+  const { pathname } = useLocation()
+  if (
+    roles.some((item) => item.codename === "STUDENT") &&
+    role !== "STUDENT" &&
+    pathname !== "/academics/calendar"
+  ) {
+    return <Navigate to="/student" replace />
+  }
   const hasAllowedRole =
     !allowedRoles ||
     isSuperuser ||

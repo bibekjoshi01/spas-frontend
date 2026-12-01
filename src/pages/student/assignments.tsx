@@ -1,6 +1,5 @@
 import { useState } from "react"
 
-import { AssignmentDetailsDialog } from "@/components/assignment-details-dialog"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -11,12 +10,13 @@ import { displayDate } from "./format"
 
 export function StudentAssignments({
   overview,
+  onOpenAssignment,
 }: {
   overview: StudentPortalOverview
+  onOpenAssignment: (assignment: number) => void
 }) {
   const [filter, setFilter] = useState<"ongoing" | "all">("ongoing")
   const [search, setSearch] = useState("")
-  const [selected, setSelected] = useState<number | null>(null)
   const tasks = overview.subjects
     .flatMap((subject) =>
       subject.assignments.map((assignment) => ({ subject, assignment }))
@@ -42,10 +42,11 @@ export function StudentAssignments({
     )
   return (
     <section className="space-y-4" aria-label="My Assignments">
-      <div className="flex flex-wrap gap-2">
+      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
         <Button
           variant={filter === "ongoing" ? "default" : "outline"}
           aria-pressed={filter === "ongoing"}
+          className="min-h-11 whitespace-normal"
           onClick={() => setFilter("ongoing")}
         >
           Ongoing Assignments
@@ -53,12 +54,13 @@ export function StudentAssignments({
         <Button
           variant={filter === "all" ? "default" : "outline"}
           aria-pressed={filter === "all"}
+          className="min-h-11 whitespace-normal"
           onClick={() => setFilter("all")}
         >
           All Assignments
         </Button>
         <Input
-          className="w-full sm:ml-auto sm:w-72"
+          className="col-span-2 min-h-11 w-full sm:ml-auto sm:w-72"
           aria-label="Search assignments"
           placeholder="Search Tasks or Subjects"
           value={search}
@@ -68,12 +70,17 @@ export function StudentAssignments({
       {tasks.length ? (
         <div className="grid gap-3 sm:grid-cols-2">
           {tasks.map(({ subject, assignment }) => (
-            <Card key={`${subject.enrollment}-${assignment.assignmentId}`}>
+            <Card
+              key={`${subject.enrollment}-${assignment.assignmentId}`}
+              className="border"
+            >
               <CardHeader className="space-y-2">
                 <p className="text-xs text-muted-foreground">
                   {subject.class.code} · {subject.class.name}
                 </p>
-                <CardTitle className="text-base">{assignment.title}</CardTitle>
+                <CardTitle className="text-base leading-snug">
+                  {assignment.title}
+                </CardTitle>
                 <div className="flex flex-wrap gap-2">
                   <Badge variant="outline">Semester {subject.semester}</Badge>
                   <Badge variant="secondary">
@@ -105,7 +112,8 @@ export function StudentAssignments({
                 </p>
                 <Button
                   variant="outline"
-                  onClick={() => setSelected(assignment.assignmentId)}
+                  className="min-h-11 w-full"
+                  onClick={() => onOpenAssignment(assignment.assignmentId)}
                 >
                   View Assignment Details
                 </Button>
@@ -127,13 +135,6 @@ export function StudentAssignments({
             assigns them.
           </p>
         </div>
-      )}
-      {selected && (
-        <AssignmentDetailsDialog
-          assignmentId={selected}
-          student
-          onClose={() => setSelected(null)}
-        />
       )}
     </section>
   )

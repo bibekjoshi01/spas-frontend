@@ -273,8 +273,6 @@ try {
   ])
   await click("Close")
   await evaluate("window.mount(true)")
-  await waitText("Current Subjects")
-  await click("Assignments")
   await waitText("Ongoing Assignments")
   await waitText("Revised tree project")
   assert(

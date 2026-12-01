@@ -2,7 +2,6 @@ import { useState } from "react"
 
 import { DialogHeading } from "@/components/dialog-heading"
 import { AttendanceMeter } from "@/components/attendance-meter"
-import { AssignmentDetailsDialog } from "@/components/assignment-details-dialog"
 import { QueryState } from "@/components/query-state"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -21,8 +20,13 @@ import {
   EXAM_TYPE_LABELS,
   useGetStudentPortalAttendanceQuery,
   useGetStudentPortalSubjectQuery,
+  type AttendanceStatus,
 } from "@/lib/api"
 import { formatPercentage, formatStatusLabel } from "@/lib/utils"
+import {
+  STUDENT_SUBJECT_SECTIONS,
+  type StudentSubjectSection,
+} from "@/lib/constants/student-portal"
 
 import { displayDate } from "./format"
 
@@ -36,237 +40,347 @@ const weekdays = [
   "Sunday",
 ]
 
+const attendanceStyles: Record<AttendanceStatus, string> = {
+  PRESENT:
+    "border-emerald-600/30 bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200",
+  ABSENT:
+    "border-rose-600/30 bg-rose-50 text-rose-800 dark:bg-rose-950 dark:text-rose-200",
+  LATE: "border-amber-600/30 bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-200",
+  EXCUSED:
+    "border-sky-600/30 bg-sky-50 text-sky-800 dark:bg-sky-950 dark:text-sky-200",
+}
+
 export function StudentSubjectDialog({
   enrollment,
   threshold,
+  section,
+  onSectionChange,
+  onOpenAssignment,
   onClose,
 }: {
   enrollment: number
   threshold: number
+  section: StudentSubjectSection
+  onSectionChange: (section: StudentSubjectSection) => void
+  onOpenAssignment: (assignment: number) => void
   onClose: () => void
 }) {
   const query = useGetStudentPortalSubjectQuery(enrollment)
-  const data = query.data
-  const [assignmentId, setAssignmentId] = useState<number | null>(null)
+  const data = query.currentData
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-5xl">
+      <DialogContent className="flex max-h-[calc(100dvh-1rem)] w-[calc(100%-2rem)] flex-col gap-3 overflow-hidden p-4 sm:max-w-4xl sm:p-5 [&>[data-slot=dialog-close]]:size-11">
         <DialogHeading
           title={
-            data
+            data && !query.error
               ? `${data.class.code} · ${data.class.name}`
               : "My Subject Record"
           }
           help="Your marks, assignments and attendance for this subject."
+          className="shrink-0 pr-10 [&_h2]:line-clamp-2"
         />
-        <QueryState
-          isLoading={query.isLoading}
-          error={query.error}
-          onRetry={query.refetch}
+        {data && !query.error && (
+          <nav
+            className="grid shrink-0 grid-cols-2 gap-2 sm:grid-cols-4"
+            aria-label="Subject record sections"
+          >
+            {STUDENT_SUBJECT_SECTIONS.map((item) => (
+              <Button
+                key={item}
+                className="min-h-11"
+                variant={item === section ? "default" : "outline"}
+                aria-pressed={item === section}
+                onClick={() => onSectionChange(item)}
+              >
+                {item}
+              </Button>
+            ))}
+          </nav>
+        )}
+        <div
+          className="min-h-0 overflow-y-auto overscroll-contain"
+          role="region"
+          aria-label="My Subject Details"
+          tabIndex={0}
         >
-          {data && (
-            <div className="space-y-5">
-              <div className="flex flex-wrap gap-2">
-                <Badge variant="secondary">
-                  Semester {data.semester} ·{" "}
-                  {formatStatusLabel(data.semesterStatus)}
-                </Badge>
-                <Badge variant="outline">
-                  {data.class.creditHours} credits
-                </Badge>
-                {data.isRetake && <Badge variant="outline">Retake</Badge>}
-              </div>
-              <p className="text-sm text-muted-foreground">
-                Teacher: {data.class.teacher.fullName || "Name Unavailable"} ·
-                Progress:{" "}
-                {formatPercentage(data.performancePercentage, "Not Recorded")}
-              </p>
-              <Card>
-                <CardHeader>
-                  <CardTitle>Class Schedule</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-2 text-sm">
-                  <p>
-                    Semester dates: {displayDate(data.class.semesterStartDate)}{" "}
-                    – {displayDate(data.class.semesterEndDate)}
-                  </p>
-                  {data.class.meetings.length ? (
-                    data.class.meetings.map((meeting, index) => (
-                      <p key={index}>
-                        {weekdays[meeting.weekday - 1]} ·{" "}
-                        {meeting.startTime?.slice(0, 5) ?? "Time Not Set"} –{" "}
-                        {meeting.endTime?.slice(0, 5) ?? "Time Not Set"}
+          <QueryState
+            isLoading={query.isLoading}
+            error={query.error}
+            onRetry={query.refetch}
+            loadingLabel="Loading Your Subject Record"
+          >
+            {data && (
+              <div className="space-y-5">
+                <div className="flex flex-wrap gap-2">
+                  <Badge variant="secondary">
+                    Semester {data.semester} ·{" "}
+                    {formatStatusLabel(data.semesterStatus)}
+                  </Badge>
+                  <Badge variant="outline">
+                    {data.class.creditHours} credits
+                  </Badge>
+                  {data.isRetake && <Badge variant="outline">Retake</Badge>}
+                </div>
+                <p className="text-sm text-muted-foreground">
+                  Teacher: {data.class.teacher.fullName || "Name Unavailable"} ·
+                  Progress:{" "}
+                  {formatPercentage(data.performancePercentage, "Not Recorded")}
+                </p>
+                {section === "Details" && (
+                  <Card className="border">
+                    <CardHeader>
+                      <CardTitle>Class Schedule</CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-2 text-sm">
+                      <p>
+                        Semester dates:{" "}
+                        {displayDate(data.class.semesterStartDate)} –{" "}
+                        {displayDate(data.class.semesterEndDate)}
                       </p>
-                    ))
-                  ) : (
-                    <p className="text-muted-foreground">
-                      {data.class.startTime
-                        ? `${data.class.startTime.slice(0, 5)} – ${data.class.endTime?.slice(0, 5) ?? "End Not Set"} · Days Not Set`
-                        : "Timetable not set yet."}
-                    </p>
-                  )}
-                </CardContent>
-              </Card>
-              <section className="space-y-3">
-                <h2 className="font-semibold">My Assessment Marks</h2>
-                {data.assessments.length ? (
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Assessment</TableHead>
-                        <TableHead>Date</TableHead>
-                        <TableHead>Marks</TableHead>
-                        <TableHead>Full Marks</TableHead>
-                        <TableHead>Pass Marks</TableHead>
-                        <TableHead>Result</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {data.assessments.map((exam) => (
-                        <TableRow key={exam.examId}>
-                          <TableCell className="min-w-40 whitespace-normal">
-                            <p className="font-medium">{exam.title}</p>
-                            <p className="text-xs text-muted-foreground">
-                              {EXAM_TYPE_LABELS[exam.examType]}
-                            </p>
-                          </TableCell>
-                          <TableCell>{displayDate(exam.examDate)}</TableCell>
-                          <TableCell>
-                            {exam.isAbsent
-                              ? "Absent"
-                              : exam.marksObtained === null
-                                ? "Not Recorded"
-                                : `${exam.marksObtained} / ${exam.fullMarks}`}
-                          </TableCell>
-                          <TableCell>{exam.fullMarks}</TableCell>
-                          <TableCell>{exam.passMarks ?? "Not Set"}</TableCell>
-                          <TableCell>
-                            <Badge
-                              variant={
-                                exam.result === "FAIL" ||
-                                exam.result === "ABSENT"
-                                  ? "destructive"
-                                  : "secondary"
-                              }
-                            >
-                              {exam.result === "NOT_RECORDED"
-                                ? "Not Recorded"
-                                : formatStatusLabel(exam.result)}
-                            </Badge>
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                ) : (
-                  <p className="text-sm text-muted-foreground">
-                    No assessments published.
-                  </p>
-                )}
-              </section>
-              <section className="space-y-3">
-                <h2 className="font-semibold">My Assignments</h2>
-                {data.assignments.length ? (
-                  data.assignments.map((item) => (
-                    <Card key={item.assignmentId}>
-                      <CardContent className="space-y-2 p-4">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <h3 className="font-medium">{item.title}</h3>
-                          <Badge variant="secondary">
-                            {item.status
-                              ? ASSIGNMENT_LABELS[item.status]
-                              : "Not Recorded"}
-                          </Badge>
-                        </div>
-                        <p className="text-xs text-muted-foreground">
-                          Assigned {displayDate(item.assignedDate)} · Due{" "}
-                          {displayDate(item.dueDate)}
-                        </p>
-                        {item.remarks && (
-                          <p className="text-sm whitespace-pre-wrap">
-                            Teacher Feedback: {item.remarks}
+                      {data.class.meetings.length ? (
+                        data.class.meetings.map((meeting, index) => (
+                          <p key={index}>
+                            {weekdays[meeting.weekday - 1]} ·{" "}
+                            {meeting.startTime?.slice(0, 5) ?? "Time Not Set"} –{" "}
+                            {meeting.endTime?.slice(0, 5) ?? "Time Not Set"}
                           </p>
-                        )}
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => setAssignmentId(item.assignmentId)}
-                        >
-                          View Assignment Details
-                        </Button>
-                      </CardContent>
-                    </Card>
-                  ))
-                ) : (
-                  <p className="text-sm text-muted-foreground">
-                    No assignments published.
-                  </p>
-                )}
-              </section>
-              <Card>
-                <CardHeader>
-                  <CardTitle>Class Performance</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-2">
-                  {data.classPerformance ? (
-                    <>
-                      <p className="font-medium">
-                        {data.classPerformance.score} / 10
-                      </p>
-                      {data.classPerformance.remarks && (
-                        <p className="text-sm whitespace-pre-wrap">
-                          {data.classPerformance.remarks}
+                        ))
+                      ) : (
+                        <p className="text-muted-foreground">
+                          {data.class.startTime
+                            ? `${data.class.startTime.slice(0, 5)} – ${data.class.endTime?.slice(0, 5) ?? "End Not Set"} · Days Not Set`
+                            : "Timetable not set yet."}
                         </p>
                       )}
-                      <p className="text-xs text-muted-foreground">
-                        Last Updated{" "}
-                        {displayDate(
-                          data.classPerformance.updatedAt.slice(0, 10)
-                        )}
-                      </p>
-                    </>
-                  ) : (
-                    <p className="text-sm text-muted-foreground">
-                      Not rated yet.
-                    </p>
-                  )}
-                </CardContent>
-              </Card>
-              <section className="space-y-3">
-                <h2 className="font-semibold">My Attendance</h2>
-                {data.attendance.percentage === null ? (
-                  <p className="text-sm text-muted-foreground">
-                    No classes recorded yet.
-                  </p>
-                ) : (
-                  <AttendanceMeter
-                    percentage={data.attendance.percentage}
-                    threshold={threshold}
-                  />
+                    </CardContent>
+                  </Card>
                 )}
-                <p className="text-xs text-muted-foreground">
-                  {data.attendance.held} held · {data.attendance.present}{" "}
-                  present · {data.attendance.late} late ·{" "}
-                  {data.attendance.absent} absent · {data.attendance.excused}{" "}
-                  excused · {data.attendance.unmarked} unmarked
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  Unmarked means your teacher has not recorded your attendance
-                  for a held class.
-                </p>
-                <AttendanceHistory enrollment={enrollment} />
-              </section>
-            </div>
-          )}
-        </QueryState>
+                {section === "Marks" && (
+                  <section className="space-y-3">
+                    <h2 className="font-semibold">My Assessment Marks</h2>
+                    {data.assessments.length ? (
+                      <>
+                        <div className="space-y-3 md:hidden">
+                          {data.assessments.map((exam) => (
+                            <article
+                              key={exam.examId}
+                              className="space-y-3 rounded-lg border bg-card p-3"
+                            >
+                              <div className="flex flex-wrap items-start justify-between gap-2">
+                                <h3 className="min-w-0 flex-1 font-medium">
+                                  {exam.title}
+                                </h3>
+                                <Badge
+                                  variant={
+                                    exam.result === "FAIL" ||
+                                    exam.result === "ABSENT"
+                                      ? "destructive"
+                                      : "secondary"
+                                  }
+                                >
+                                  {exam.result === "NOT_RECORDED"
+                                    ? "Not Recorded"
+                                    : formatStatusLabel(exam.result)}
+                                </Badge>
+                              </div>
+                              <p className="text-xs text-muted-foreground">
+                                {EXAM_TYPE_LABELS[exam.examType]} ·{" "}
+                                {displayDate(exam.examDate)}
+                              </p>
+                              <dl className="grid grid-cols-2 gap-3 text-sm">
+                                <div>
+                                  <dt className="text-xs text-muted-foreground">
+                                    My Marks
+                                  </dt>
+                                  <dd className="mt-1 font-semibold">
+                                    {exam.isAbsent
+                                      ? "Absent"
+                                      : exam.marksObtained === null
+                                        ? "Not Recorded"
+                                        : `${exam.marksObtained} / ${exam.fullMarks}`}
+                                  </dd>
+                                </div>
+                                <div>
+                                  <dt className="text-xs text-muted-foreground">
+                                    Pass Marks
+                                  </dt>
+                                  <dd className="mt-1 font-medium">
+                                    {exam.passMarks ?? "Not Set"}
+                                  </dd>
+                                </div>
+                              </dl>
+                            </article>
+                          ))}
+                        </div>
+                        <div className="hidden md:block">
+                          <Table>
+                            <TableHeader>
+                              <TableRow>
+                                <TableHead>Assessment</TableHead>
+                                <TableHead>Date</TableHead>
+                                <TableHead>Marks</TableHead>
+                                <TableHead>Full Marks</TableHead>
+                                <TableHead>Pass Marks</TableHead>
+                                <TableHead>Result</TableHead>
+                              </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                              {data.assessments.map((exam) => (
+                                <TableRow key={exam.examId}>
+                                  <TableCell className="min-w-40 whitespace-normal">
+                                    <p className="font-medium">{exam.title}</p>
+                                    <p className="text-xs text-muted-foreground">
+                                      {EXAM_TYPE_LABELS[exam.examType]}
+                                    </p>
+                                  </TableCell>
+                                  <TableCell>
+                                    {displayDate(exam.examDate)}
+                                  </TableCell>
+                                  <TableCell>
+                                    {exam.isAbsent
+                                      ? "Absent"
+                                      : exam.marksObtained === null
+                                        ? "Not Recorded"
+                                        : `${exam.marksObtained} / ${exam.fullMarks}`}
+                                  </TableCell>
+                                  <TableCell>{exam.fullMarks}</TableCell>
+                                  <TableCell>
+                                    {exam.passMarks ?? "Not Set"}
+                                  </TableCell>
+                                  <TableCell>
+                                    <Badge
+                                      variant={
+                                        exam.result === "FAIL" ||
+                                        exam.result === "ABSENT"
+                                          ? "destructive"
+                                          : "secondary"
+                                      }
+                                    >
+                                      {exam.result === "NOT_RECORDED"
+                                        ? "Not Recorded"
+                                        : formatStatusLabel(exam.result)}
+                                    </Badge>
+                                  </TableCell>
+                                </TableRow>
+                              ))}
+                            </TableBody>
+                          </Table>
+                        </div>
+                      </>
+                    ) : (
+                      <p className="text-sm text-muted-foreground">
+                        No assessments published.
+                      </p>
+                    )}
+                  </section>
+                )}
+                {section === "Assignments" && (
+                  <section className="space-y-3">
+                    <h2 className="font-semibold">My Assignments</h2>
+                    {data.assignments.length ? (
+                      data.assignments.map((item) => (
+                        <Card key={item.assignmentId} className="border">
+                          <CardContent className="space-y-2 p-4">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <h3 className="font-medium">{item.title}</h3>
+                              <Badge variant="secondary">
+                                {item.status
+                                  ? ASSIGNMENT_LABELS[item.status]
+                                  : "Not Recorded"}
+                              </Badge>
+                            </div>
+                            <p className="text-xs text-muted-foreground">
+                              Assigned {displayDate(item.assignedDate)} · Due{" "}
+                              {displayDate(item.dueDate)}
+                            </p>
+                            {item.remarks && (
+                              <p className="text-sm whitespace-pre-wrap">
+                                Teacher Feedback: {item.remarks}
+                              </p>
+                            )}
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="min-h-11 w-full sm:w-auto"
+                              onClick={() =>
+                                onOpenAssignment(item.assignmentId)
+                              }
+                            >
+                              View Assignment Details
+                            </Button>
+                          </CardContent>
+                        </Card>
+                      ))
+                    ) : (
+                      <p className="text-sm text-muted-foreground">
+                        No assignments published.
+                      </p>
+                    )}
+                  </section>
+                )}
+                {section === "Details" && (
+                  <Card className="border">
+                    <CardHeader>
+                      <CardTitle>Class Performance</CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-2">
+                      {data.classPerformance ? (
+                        <>
+                          <p className="font-medium">
+                            {data.classPerformance.score} / 10
+                          </p>
+                          {data.classPerformance.remarks && (
+                            <p className="text-sm whitespace-pre-wrap">
+                              {data.classPerformance.remarks}
+                            </p>
+                          )}
+                          <p className="text-xs text-muted-foreground">
+                            Last Updated{" "}
+                            {displayDate(
+                              data.classPerformance.updatedAt.slice(0, 10)
+                            )}
+                          </p>
+                        </>
+                      ) : (
+                        <p className="text-sm text-muted-foreground">
+                          Not rated yet.
+                        </p>
+                      )}
+                    </CardContent>
+                  </Card>
+                )}
+                {section === "Attendance" && (
+                  <section className="space-y-3">
+                    <h2 className="font-semibold">My Attendance</h2>
+                    {data.attendance.percentage === null ? (
+                      <p className="text-sm text-muted-foreground">
+                        No classes recorded yet.
+                      </p>
+                    ) : (
+                      <AttendanceMeter
+                        percentage={data.attendance.percentage}
+                        threshold={threshold}
+                      />
+                    )}
+                    <p className="text-xs text-muted-foreground">
+                      {data.attendance.held} held · {data.attendance.present}{" "}
+                      present · {data.attendance.late} late ·{" "}
+                      {data.attendance.absent} absent ·{" "}
+                      {data.attendance.excused} excused ·{" "}
+                      {data.attendance.unmarked} unmarked
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      Unmarked means your teacher has not recorded your
+                      attendance for a held class.
+                    </p>
+                    <AttendanceHistory enrollment={enrollment} />
+                  </section>
+                )}
+              </div>
+            )}
+          </QueryState>
+        </div>
       </DialogContent>
-      {assignmentId && (
-        <AssignmentDetailsDialog
-          assignmentId={assignmentId}
-          student
-          onClose={() => setAssignmentId(null)}
-        />
-      )}
     </Dialog>
   )
 }
@@ -285,33 +399,58 @@ function AttendanceHistory({ enrollment }: { enrollment: number }) {
       emptyTitle="No Attendance History"
       emptyMessage="Held classes will appear here after your teacher records attendance."
       skeleton="table"
+      loadingLabel="Loading Your Attendance"
     >
       {data && (
         <>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Date</TableHead>
-                <TableHead>Period</TableHead>
-                <TableHead>My Status</TableHead>
-                <TableHead>Excuse Reason</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {data.results.map((row) => (
-                <TableRow key={row.id}>
-                  <TableCell>{displayDate(row.date)}</TableCell>
-                  <TableCell>{row.period}</TableCell>
-                  <TableCell>
-                    {row.status ? formatStatusLabel(row.status) : "Unmarked"}
-                  </TableCell>
-                  <TableCell className="whitespace-normal">
-                    {row.excuseReason || "—"}
-                  </TableCell>
+          <div className="space-y-2 md:hidden">
+            {data.results.map((row) => (
+              <article key={row.id} className="rounded-lg border bg-card p-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="text-sm font-medium">
+                      {displayDate(row.date)}
+                    </p>
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      Period {row.period}
+                    </p>
+                  </div>
+                  <AttendanceStatusBadge status={row.status} />
+                </div>
+                {row.excuseReason && (
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    Excuse Reason: {row.excuseReason}
+                  </p>
+                )}
+              </article>
+            ))}
+          </div>
+          <div className="hidden md:block">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Date</TableHead>
+                  <TableHead>Period</TableHead>
+                  <TableHead>My Status</TableHead>
+                  <TableHead>Excuse Reason</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {data.results.map((row) => (
+                  <TableRow key={row.id}>
+                    <TableCell>{displayDate(row.date)}</TableCell>
+                    <TableCell>{row.period}</TableCell>
+                    <TableCell>
+                      <AttendanceStatusBadge status={row.status} />
+                    </TableCell>
+                    <TableCell className="whitespace-normal">
+                      {row.excuseReason || "—"}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-xs text-muted-foreground">
               {offset + 1}–{Math.min(offset + 10, data.count)} of {data.count}{" "}
@@ -321,6 +460,7 @@ function AttendanceHistory({ enrollment }: { enrollment: number }) {
               <Button
                 variant="outline"
                 size="sm"
+                className="min-h-11"
                 disabled={offset === 0 || query.isFetching}
                 onClick={() => setOffset((value) => Math.max(0, value - 10))}
               >
@@ -329,6 +469,7 @@ function AttendanceHistory({ enrollment }: { enrollment: number }) {
               <Button
                 variant="outline"
                 size="sm"
+                className="min-h-11"
                 disabled={!data.next || query.isFetching}
                 onClick={() => setOffset((value) => value + 10)}
               >
@@ -339,5 +480,20 @@ function AttendanceHistory({ enrollment }: { enrollment: number }) {
         </>
       )}
     </QueryState>
+  )
+}
+
+function AttendanceStatusBadge({
+  status,
+}: {
+  status: AttendanceStatus | null
+}) {
+  return (
+    <Badge
+      variant="outline"
+      className={status ? attendanceStyles[status] : undefined}
+    >
+      {status ? formatStatusLabel(status) : "Unmarked"}
+    </Badge>
   )
 }

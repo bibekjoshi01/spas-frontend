@@ -1,10 +1,16 @@
 import { createRoot } from "react-dom/client"
 import { Provider } from "react-redux"
-import { MemoryRouter } from "react-router-dom"
+import { createMemoryRouter, RouterProvider } from "react-router-dom"
 import axios, { AxiosError } from "axios"
 import Cookies from "js-cookie"
+import MainLayout from "@/components/layout/main-layout"
+import { ThemeProvider } from "@/components/theme-provider"
+import PermissionGuard from "@/routes/permission-guard"
+import AcademicCalendar from "@/pages/academics/calendar"
+import { DEFAULT_CALENDAR_THEME } from "@/lib/api/academics.api"
 
 window.requests = []
+window.studentAccount = 1
 const subject = {
   enrollment: 41,
   batchSemester: 3,
@@ -149,7 +155,12 @@ const overview = {
     updatedAt: null,
   },
 }
+const personalSubject = (row) =>
+  window.longNames
+    ? { ...row, class: { ...row.class, name: "AdvancedComputing".repeat(12) } }
+    : row
 axios.defaults.adapter = async (config) => {
+  const requestAccount = window.studentAccount
   window.requests.push(config.url)
   const response = (data, status = 200) => ({
     data,
@@ -166,11 +177,86 @@ axios.defaults.adapter = async (config) => {
       undefined,
       response({ detail: "Portal access revoked" }, 403)
     )
-  if (config.url.endsWith("/overview"))
+  if (config.url.endsWith("/overview")) {
+    if (window.holdOverview)
+      await new Promise((resolve) => {
+        window.releaseOverview = resolve
+      })
+    const personal =
+      requestAccount === 2
+        ? {
+            ...overview,
+            student: {
+              ...overview.student,
+              id: 10,
+              fullName: "Second Student",
+              rollNumber: "02",
+              registrationNumber: "REG-002",
+            },
+            subjects: [],
+          }
+        : overview
     return response(
-      window.empty ? { ...overview, subjects: [], semesters: [] } : overview
+      window.empty
+        ? { ...personal, subjects: [], semesters: [] }
+        : { ...personal, subjects: personal.subjects.map(personalSubject) }
     )
-  if (config.url.endsWith("/subjects/41")) return response(subject)
+  }
+  if (requestAccount === 2 && !config.url.endsWith("/calendar/year"))
+    throw new AxiosError(
+      "Not found",
+      "ERR_BAD_REQUEST",
+      config,
+      undefined,
+      response({ detail: "Not found." }, 404)
+    )
+  if (config.url.endsWith("/subjects/41"))
+    return response(personalSubject(subject))
+  if (config.url.endsWith("/subjects/42"))
+    return response(personalSubject(overview.subjects[1]))
+  if (config.url.endsWith("/assignments/1"))
+    return response({
+      ...subject.assignments[0],
+      subjectCode: subject.class.code,
+      subjectName: subject.class.name,
+      teacherName: subject.class.teacher.fullName,
+      description: {
+        type: "doc",
+        content: [
+          {
+            type: "paragraph",
+            content: [{ type: "text", text: "Complete your tree diagrams." }],
+          },
+        ],
+      },
+      attachments: [],
+    })
+  if (config.url.endsWith("/calendar/year"))
+    return response({
+      system: "BS",
+      year: 2083,
+      minYear: 2070,
+      maxYear: 2090,
+      weekendDays: [6],
+      theme: DEFAULT_CALENDAR_THEME,
+      months: [
+        {
+          index: 1,
+          name: "Baisakh",
+          nameNepali: "वैशाख",
+          days: [
+            {
+              date: "2026-04-14",
+              day: 1,
+              dayLabel: "१",
+              weekday: 2,
+              isWeekend: false,
+              entries: [],
+            },
+          ],
+        },
+      ],
+    })
   if (config.url.endsWith("/subjects/41/attendance")) {
     const offset = Number(config.params?.offset || 0)
     return response({
@@ -188,6 +274,8 @@ axios.defaults.adapter = async (config) => {
   }
   throw new Error(`Unexpected portal request: ${config.url}`)
 }
+const { axiosInstance } = await import("/src/lib/redux/axios.ts")
+axiosInstance.defaults.adapter = axios.defaults.adapter
 localStorage.clear()
 Cookies.set("access", "test-student-access")
 Cookies.set("refresh", "test-student-refresh")
@@ -206,18 +294,85 @@ await new Promise((resolve) => {
 const { default: StudentDashboard } =
   await import("/src/pages/student/index.tsx")
 const { rootAPI } = await import("/src/lib/redux/api-slice.ts")
-const { logoutSuccess } = await import("/src/pages/auth/redux/auth.slice.ts")
-let root
-window.mount = () => {
+const { logoutSuccess, setProfile } =
+  await import("/src/pages/auth/redux/auth.slice.ts")
+const profile = (id = window.studentAccount) => ({
+  id,
+  uuid: `student-${id}`,
+  username: `student.${id}`,
+  fullName: id === 2 ? "Second Student" : "Student Thapa",
+  firstName: "Student",
+  lastName: "Thapa",
+  middleName: "",
+  email: `student.${id}@example.invalid`,
+  isSuperuser: false,
+  roles: [{ id: 2, name: "Student", codename: "STUDENT" }],
+  permissions: [],
+  mustChangePassword: false,
+  assignmentAiEnabled: false,
+})
+window.switchStudent = (id) => {
+  window.studentAccount = id
+  Cookies.set("access", `test-student-access-${id}`)
+  Cookies.set("refresh", `test-student-refresh-${id}`)
+  store.dispatch(setProfile(profile(id)))
+}
+window.grantStaffFlags = () =>
+  store.dispatch(
+    setProfile({
+      ...profile(),
+      isSuperuser: true,
+      permissions: ["view_student"],
+      roles: [
+        ...profile().roles,
+        { id: 3, name: "Teacher", codename: "TEACHER" },
+      ],
+    })
+  )
+let root, router
+window.mount = (path = "/student") => {
   root?.unmount()
+  router?.dispose()
   store.dispatch(rootAPI.util.resetApiState())
+  store.dispatch(setProfile(profile()))
   document.body.innerHTML = '<div id="root"></div>'
   root = createRoot(document.getElementById("root"))
+  router = createMemoryRouter(
+    [
+      {
+        element: <MainLayout />,
+        children: [
+          {
+            path: "/student",
+            element: (
+              <PermissionGuard role="STUDENT">
+                <StudentDashboard />
+              </PermissionGuard>
+            ),
+          },
+          { path: "/academics/calendar", element: <AcademicCalendar /> },
+          {
+            path: "/people/students",
+            element: (
+              <PermissionGuard permission="view_student">
+                <p data-staff-content>Staff student directory</p>
+              </PermissionGuard>
+            ),
+          },
+        ],
+      },
+    ],
+    { initialEntries: [path] }
+  )
+  window.portalNavigate = (path) => router.navigate(path)
+  window.portalBack = () => router.navigate(-1)
+  window.portalLocation = () =>
+    router.state.location.pathname + router.state.location.search
   root.render(
     <Provider store={store}>
-      <MemoryRouter>
-        <StudentDashboard />
-      </MemoryRouter>
+      <ThemeProvider>
+        <RouterProvider router={router} />
+      </ThemeProvider>
     </Provider>
   )
 }
@@ -225,5 +380,7 @@ window.logoutCache = () => {
   store.dispatch(logoutSuccess())
   return Object.keys(store.getState()[rootAPI.reducerPath].queries).length
 }
+window.refetchPortal = () =>
+  store.dispatch(rootAPI.util.invalidateTags(["StudentPortal"]))
 window.mount()
 window.ready = true

@@ -50,10 +50,10 @@ export const NAV_ITEMS: NavItem[] = [
     deniedRoles: ["STUDENT"],
   },
   {
-    label: "My Performance",
+    label: "Student Portal",
     href: "/student",
     role: "STUDENT",
-    breadcrumb: "My Performance",
+    breadcrumb: "Student Portal",
     icon: GraduationCap,
     section: "Workspace",
   },

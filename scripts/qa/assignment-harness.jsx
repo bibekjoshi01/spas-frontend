@@ -259,7 +259,9 @@ window.mount = (student = false) => {
   root.render(
     <Provider store={store}>
       <MemoryRouter
-        initialEntries={[student ? "/student" : "/assignments?class=11"]}
+        initialEntries={[
+          student ? "/student?section=assignments" : "/assignments?class=11",
+        ]}
       >
         {student ? <StudentDashboard /> : <AssignmentsPage />}
       </MemoryRouter>

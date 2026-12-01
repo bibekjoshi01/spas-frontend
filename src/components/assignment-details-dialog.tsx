@@ -15,6 +15,7 @@ import {
 } from "@/lib/api"
 import { axiosInstance } from "@/lib/redux/axios"
 import { notifier } from "@/lib/utils/notifier"
+import { cn } from "@/lib/utils"
 
 export function AssignmentDetailsDialog({
   assignmentId,
@@ -65,10 +66,16 @@ export function AssignmentDetailsDialog({
   }
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-2xl">
+      <DialogContent
+        className={cn(
+          "sm:max-w-2xl",
+          student && "w-[calc(100%-2rem)] [&>[data-slot=dialog-close]]:size-11"
+        )}
+      >
         <DialogHeading
           title={data?.title ?? "Assignment Details"}
           help="Task instructions and resources from your teacher."
+          className={student ? "pr-10" : undefined}
         />
         <QueryState
           isLoading={query.isLoading}
@@ -105,7 +112,10 @@ export function AssignmentDetailsDialog({
                     <Button
                       key={file.id}
                       variant="outline"
-                      className="h-auto w-full justify-start py-2 text-left whitespace-normal"
+                      className={cn(
+                        "h-auto w-full justify-start py-2 text-left whitespace-normal",
+                        student && "min-h-11"
+                      )}
                       onClick={() => download(file.id, file.name)}
                       disabled={downloading !== null}
                     >

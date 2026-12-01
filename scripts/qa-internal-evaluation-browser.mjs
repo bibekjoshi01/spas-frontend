@@ -200,9 +200,10 @@ try {
         const dialog = document.querySelector('[role="dialog"]')
         const summary = [...dialog.querySelectorAll('p')].find(p => p.textContent === 'Thapathali Campus').parentElement
         const entries = dialog.querySelector('ul')
-        return [summary, entries].every(element => getComputedStyle(element).backgroundColor === 'rgb(255, 255, 255)')
+        const white = 'rgb(255, 255, 255)'
+        return [summary, entries].every(element => ${theme === "dark"} ? getComputedStyle(element).backgroundColor !== white : getComputedStyle(element).backgroundColor === 'oklch(1 0 0)' || getComputedStyle(element).backgroundColor === white)
       })()`),
-      `Summary and incomplete entries should have white backgrounds in ${theme} mode`
+      `Summary and incomplete entries should use ${theme === "dark" ? "dark theme surfaces" : "white backgrounds"} in ${theme} mode`
     )
   }
   await evaluate("document.documentElement.classList.remove('dark')")
@@ -271,7 +272,7 @@ try {
   await click("Save")
   await waitText("New Campus")
   console.log(
-    "Passed: incomplete/setup states, permission gating, authenticated blank download, stale-final rejection, institution create/edit, non-overlapping fields at mobile/tablet/desktop widths, and white summary/entries surfaces in both themes."
+    "Passed: incomplete/setup states, permission gating, authenticated blank download, stale-final rejection, institution create/edit, non-overlapping fields at mobile/tablet/desktop widths, white light-mode surfaces and restored dark-mode backgrounds."
   )
 } finally {
   socket?.close()

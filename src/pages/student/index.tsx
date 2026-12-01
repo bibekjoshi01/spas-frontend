@@ -1,7 +1,9 @@
 import { useState } from "react"
+import { Link, useSearchParams } from "react-router-dom"
 import { BookOpen, CalendarDays, GraduationCap, RefreshCw } from "lucide-react"
 
 import { AttendanceMeter } from "@/components/attendance-meter"
+import { AssignmentDetailsDialog } from "@/components/assignment-details-dialog"
 import { PageHeader } from "@/components/page-header"
 import { QueryState } from "@/components/query-state"
 import { Badge } from "@/components/ui/badge"
@@ -21,16 +23,17 @@ import {
   useGetStudentPortalOverviewQuery,
 } from "@/lib/api"
 import { formatPercentage, formatStatusLabel } from "@/lib/utils"
+import {
+  STUDENT_PORTAL_SECTIONS,
+  studentPortalHref,
+  studentPortalSection,
+  studentSubjectSection,
+  type StudentSubjectSection,
+} from "@/lib/constants/student-portal"
 
 import { StudentSubjectDialog } from "./subject-detail"
 import { StudentAssignments } from "./assignments"
 
-const sections = [
-  "Overview",
-  "My Subjects",
-  "Assignments",
-  "Academic Record",
-] as const
 const lifecycle = {
   RUNNING: "Current",
   UPCOMING: "Upcoming",
@@ -41,11 +44,46 @@ import { displayDate } from "./format"
 
 export default function StudentDashboard() {
   const query = useGetStudentPortalOverviewQuery()
-  const data = query.data
-  const [section, setSection] = useState<(typeof sections)[number]>("Overview")
+  const data = query.currentData
+  const [params, setParams] = useSearchParams()
+  const section = studentPortalSection(params.get("section"))
   const [semester, setSemester] = useState("all")
   const [search, setSearch] = useState("")
-  const [selected, setSelected] = useState<number | null>(null)
+  const selected = Number(params.get("subject")) || null
+  const selectedAssignment = Number(params.get("assignment")) || null
+  const openSubject = (
+    enrollment: number,
+    detail: StudentSubjectSection = "Marks"
+  ) => {
+    setParams((previous) => {
+      const next = new URLSearchParams(previous)
+      next.set("subject", String(enrollment))
+      next.set("detail", detail)
+      next.delete("assignment")
+      return next
+    })
+  }
+  const openAssignment = (assignment: number) => {
+    setParams((previous) => {
+      const next = new URLSearchParams(previous)
+      next.set("assignment", String(assignment))
+      next.delete("subject")
+      next.delete("detail")
+      return next
+    })
+  }
+  const closeDetails = () => {
+    setParams(
+      (previous) => {
+        const next = new URLSearchParams(previous)
+        next.delete("subject")
+        next.delete("detail")
+        next.delete("assignment")
+        return next
+      },
+      { replace: true }
+    )
+  }
   const subjects =
     data?.subjects.filter(
       (row) =>
@@ -68,7 +106,7 @@ export default function StudentDashboard() {
   const threshold = Number(data?.policy.attendanceEligibilityThreshold ?? 75)
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5 p-4 md:p-5">
+    <div className="mx-auto max-w-6xl space-y-4 p-3 [overflow-wrap:anywhere] md:p-5">
       <PageHeader
         title="My Student Portal"
         description={
@@ -80,6 +118,7 @@ export default function StudentDashboard() {
           <Button
             variant="outline"
             size="sm"
+            className="min-h-11"
             onClick={() => query.refetch()}
             disabled={query.isFetching}
           >
@@ -89,34 +128,66 @@ export default function StudentDashboard() {
         }
       />
       <nav
-        className="flex flex-wrap gap-2"
+        className="hidden grid-cols-4 gap-2 md:grid"
         aria-label="Student portal sections"
       >
-        {sections.map((item) => (
+        {STUDENT_PORTAL_SECTIONS.map((item) => (
           <Button
-            key={item}
-            variant={section === item ? "default" : "outline"}
-            aria-current={section === item ? "page" : undefined}
-            onClick={() => setSection(item)}
+            key={item.value}
+            asChild
+            className="min-h-11 whitespace-normal"
+            variant={section === item.value ? "default" : "outline"}
           >
-            {item}
+            <Link
+              to={studentPortalHref(item.value)}
+              aria-current={section === item.value ? "page" : undefined}
+            >
+              {item.label}
+            </Link>
           </Button>
         ))}
       </nav>
       <QueryState
         isLoading={query.isLoading}
+        isFetching={query.isFetching && !query.isLoading}
+        loadingLabel="Loading Your Student Record"
+        refreshLabel="Updating Your Student Record"
         error={query.error}
         onRetry={query.refetch}
         skeleton="stats"
       >
         {data && (
           <div className="space-y-5">
-            {section === "Assignments" && (
-              <StudentAssignments overview={data} />
+            <section
+              className="rounded-lg border bg-card p-4"
+              aria-label="My Student Identity"
+            >
+              <p className="text-xs font-medium text-muted-foreground">
+                My Student Portal
+              </p>
+              <h2 className="mt-1 text-lg font-semibold">
+                {data.student.fullName}
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {data.student.programName} · Batch {data.student.batchYear}
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Roll {data.student.rollNumber} · As of{" "}
+                {displayDate(data.asOfDate)}
+              </p>
+            </section>
+            {section === "assignments" && (
+              <StudentAssignments
+                overview={data}
+                onOpenAssignment={openAssignment}
+              />
             )}
-            {section === "Overview" && (
+            {section === "overview" && (
               <>
-                <section className="grid gap-3 sm:grid-cols-3">
+                <section
+                  className="grid grid-cols-3 gap-2 sm:gap-3"
+                  aria-label="My Current Progress"
+                >
                   <Metric
                     icon={BookOpen}
                     label="Current Subjects"
@@ -135,7 +206,7 @@ export default function StudentDashboard() {
                   />
                   <Metric
                     icon={CalendarDays}
-                    label="Subjects Below Attendance Requirement"
+                    label="Attendance Alerts"
                     value={String(below.length)}
                   />
                 </section>
@@ -162,8 +233,10 @@ export default function StudentDashboard() {
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <button
-                            className="text-left font-medium text-primary hover:underline"
-                            onClick={() => setSelected(row.enrollment)}
+                            className="min-h-11 min-w-0 flex-1 text-left text-sm font-medium text-primary hover:underline"
+                            onClick={() =>
+                              openSubject(row.enrollment, "Attendance")
+                            }
                           >
                             {row.class.code} · {row.class.name}
                           </button>
@@ -212,8 +285,8 @@ export default function StudentDashboard() {
                             .map((exam) => (
                               <li key={`${row.enrollment}-${exam.examId}`}>
                                 <button
-                                  className="text-left text-sm font-medium text-primary hover:underline"
-                                  onClick={() => setSelected(row.enrollment)}
+                                  className="min-h-11 py-2 text-left text-sm leading-snug font-medium text-primary hover:underline"
+                                  onClick={() => openSubject(row.enrollment)}
                                 >
                                   {exam.title} · {row.class.code}
                                 </button>
@@ -254,8 +327,10 @@ export default function StudentDashboard() {
                                 key={`${row.enrollment}-${item.assignmentId}`}
                               >
                                 <button
-                                  className="text-left text-sm font-medium text-primary hover:underline"
-                                  onClick={() => setSelected(row.enrollment)}
+                                  className="min-h-11 py-2 text-left text-sm leading-snug font-medium text-primary hover:underline"
+                                  onClick={() =>
+                                    openAssignment(item.assignmentId)
+                                  }
                                 >
                                   {item.title} · {row.class.code}
                                 </button>
@@ -283,28 +358,27 @@ export default function StudentDashboard() {
                   </Card>
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  Performance uses the college’s weights: attendance{" "}
-                  {data.policy.attendanceWeight}%, assessments{" "}
-                  {data.policy.assessmentWeight}%, assignments{" "}
-                  {data.policy.assignmentWeight}%, class performance{" "}
-                  {data.policy.classPerformanceWeight}%. Only recorded evidence
-                  contributes. This is a progress indicator, not a final
-                  university grade.
+                  Progress uses your recorded work and the college’s weights. It
+                  is not a final university grade. Contact your teacher about
+                  missing or incorrect marks.
                 </p>
               </>
             )}
-            {section === "My Subjects" && (
+            {section === "subjects" && (
               <>
                 <div className="flex flex-wrap gap-3">
                   <Input
                     aria-label="Search my subjects"
                     placeholder="Search Subject Name or Code"
-                    className="sm:max-w-xs"
+                    className="min-h-11 sm:max-w-xs"
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
                   />
                   <Select value={semester} onValueChange={setSemester}>
-                    <SelectTrigger aria-label="Filter by semester">
+                    <SelectTrigger
+                      className="min-h-11 w-full sm:w-64"
+                      aria-label="Filter by semester"
+                    >
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -339,11 +413,11 @@ export default function StudentDashboard() {
                     return (
                       <section key={status} className="space-y-3">
                         <h2 className="font-heading text-lg font-bold">
-                          {lifecycle[status]} subjects
+                          {lifecycle[status]} Subjects
                         </h2>
                         <div className="grid gap-3 md:grid-cols-2">
                           {rows.map((row) => (
-                            <Card key={row.enrollment}>
+                            <Card key={row.enrollment} className="border">
                               <CardHeader>
                                 <div className="flex flex-wrap gap-2">
                                   <Badge variant="secondary">
@@ -358,7 +432,7 @@ export default function StudentDashboard() {
                                     </Badge>
                                   )}
                                 </div>
-                                <CardTitle>
+                                <CardTitle className="leading-snug">
                                   {row.class.code} · {row.class.name}
                                 </CardTitle>
                                 <p className="text-sm text-muted-foreground">
@@ -381,7 +455,8 @@ export default function StudentDashboard() {
                                 </p>
                                 <Button
                                   variant="outline"
-                                  onClick={() => setSelected(row.enrollment)}
+                                  className="min-h-11 w-full"
+                                  onClick={() => openSubject(row.enrollment)}
                                 >
                                   View Marks and Details
                                 </Button>
@@ -395,7 +470,7 @@ export default function StudentDashboard() {
                 )}
               </>
             )}
-            {section === "Academic Record" && <AcademicRecord data={data} />}
+            {section === "record" && <AcademicRecord data={data} />}
           </div>
         )}
       </QueryState>
@@ -404,7 +479,27 @@ export default function StudentDashboard() {
           key={selected}
           enrollment={selected}
           threshold={threshold}
-          onClose={() => setSelected(null)}
+          section={studentSubjectSection(params.get("detail"))}
+          onSectionChange={(nextSection) =>
+            setParams(
+              (previous) => {
+                const next = new URLSearchParams(previous)
+                next.set("detail", nextSection)
+                return next
+              },
+              { replace: true }
+            )
+          }
+          onOpenAssignment={openAssignment}
+          onClose={closeDetails}
+        />
+      )}
+      {selectedAssignment !== null && data && !query.error && (
+        <AssignmentDetailsDialog
+          key={selectedAssignment}
+          assignmentId={selectedAssignment}
+          student
+          onClose={closeDetails}
         />
       )}
     </div>
@@ -501,12 +596,12 @@ function Metric({
   value: string
 }) {
   return (
-    <Card>
-      <CardContent className="flex items-center gap-3 p-4">
-        <Icon className="size-5 shrink-0 text-primary" aria-hidden />
-        <div>
+    <Card className="border py-0">
+      <CardContent className="flex min-w-0 flex-col items-start gap-2 p-3 sm:flex-row sm:items-center">
+        <Icon className="size-4 shrink-0 text-primary" aria-hidden />
+        <div className="min-w-0">
           <p className="text-xs text-muted-foreground">{label}</p>
-          <p className="font-semibold">{value}</p>
+          <p className="mt-1 text-lg font-semibold tabular-nums">{value}</p>
         </div>
       </CardContent>
     </Card>
