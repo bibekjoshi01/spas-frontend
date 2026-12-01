@@ -20,6 +20,7 @@
     "typecheck": "tsc -b --noEmit",
     "test:responsive": "node scripts/qa-responsive-browser.mjs",
     "test:accounts": "node scripts/qa-accounts-browser.mjs",
+    "test:loading": "node scripts/qa-loading-browser.mjs",
     "test:student-status": "node scripts/qa-student-status-browser.mjs",
     "test:internal-evaluation": "node scripts/qa-internal-evaluation-browser.mjs",
     "test:student-portal": "node scripts/qa-student-portal-browser.mjs",

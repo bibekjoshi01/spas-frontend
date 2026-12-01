@@ -49,8 +49,9 @@ export function AssignmentDraftAssistant({
     return () => {
       mounted.current = false
       pending.current?.abort()
+      onBusyChange(false)
     }
-  }, [])
+  }, [onBusyChange])
   const errors = fieldErrorsFrom(error)
   const valid = Boolean(
     input.topic.trim() &&

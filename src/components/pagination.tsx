@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import { LoadingSpinner } from "@/components/loading-state"
 
 export const PAGE_SIZE = 10
 
@@ -43,8 +44,9 @@ export function Pagination({
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 px-1">
-      <p className="text-xs text-muted-foreground tabular-nums">
-        {isFetching ? "Loading…" : `${first}–${last} of ${count}`}
+      <p className="flex items-center gap-2 text-xs text-muted-foreground tabular-nums">
+        {isFetching ? `${count} records` : `${first}–${last} of ${count}`}
+        {isFetching && <LoadingSpinner className="size-3" />}
       </p>
 
       <div className="flex items-center gap-1">
@@ -52,7 +54,7 @@ export function Pagination({
           variant="outline"
           size="sm"
           className="h-8"
-          disabled={offset === 0}
+          disabled={isFetching || offset === 0}
           onClick={() => onOffsetChange(Math.max(0, offset - pageSize))}
           aria-label="Previous page"
         >
@@ -68,7 +70,7 @@ export function Pagination({
           variant="outline"
           size="sm"
           className="h-8"
-          disabled={last >= count}
+          disabled={isFetching || last >= count}
           onClick={() => onOffsetChange(offset + pageSize)}
           aria-label="Next page"
         >

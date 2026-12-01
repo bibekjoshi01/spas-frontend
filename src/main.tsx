@@ -6,6 +6,7 @@ import { RouterProvider } from "react-router-dom"
 import { createRoot } from "react-dom/client"
 
 import { TenantMissing } from "@/components/tenant-missing"
+import { WorkspaceLoader } from "@/components/loading-state"
 import { ThemeProvider } from "@/components/theme-provider"
 import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
@@ -24,13 +25,13 @@ import "./index.css"
 
 // Without a college in the hostname there is no schema to talk to, so the app
 // says so rather than booting into a screen where every request fails.
+const root = createRoot(document.getElementById("root")!)
+
 async function bootstrap() {
   if ((await tenantExists()) === false) {
     window.location.replace(getPlatformAppUrl())
     return
   }
-
-  const root = createRoot(document.getElementById("root")!)
 
   if (isMissingTenant()) {
     root.render(
@@ -45,7 +46,7 @@ async function bootstrap() {
       <StrictMode>
         <ErrorBoundary>
           <Provider store={store}>
-            <PersistGate loading={null} persistor={persistor}>
+            <PersistGate loading={<WorkspaceLoader />} persistor={persistor}>
               <TooltipProvider>
                 <ThemeProvider>
                   <RouterProvider router={router} />
@@ -60,4 +61,13 @@ async function bootstrap() {
   }
 }
 
-void bootstrap()
+void bootstrap().catch((error) => {
+  console.error("Unable to initialize SPAS", error)
+  root.render(
+    <WorkspaceLoader
+      title="Could Not Open Your Workspace"
+      description="The workspace could not be started. Please reload and try again."
+      onRetry={() => window.location.reload()}
+    />
+  )
+})

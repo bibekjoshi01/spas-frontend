@@ -10,6 +10,7 @@ import {
   setProfile,
 } from "@/pages/auth/redux/auth.slice"
 import InitialPasswordChange from "@/pages/auth/initial-password-change"
+import { WorkspaceLoader } from "@/components/loading-state"
 
 let validationRequest: {
   sessionKey: string
@@ -94,36 +95,20 @@ export default function AuthGuard() {
 
   if (validation?.key === sessionKey && validation.failed) {
     return (
-      <div className="grid min-h-screen place-items-center bg-background">
-        <div className="space-y-3 text-center">
-          <p className="text-sm">
-            Could not check your session. Please try again.
-          </p>
-          <button
-            className="rounded border px-4 py-2 text-sm"
-            onClick={() => {
-              setValidation(null)
-              setAttempt((value) => value + 1)
-            }}
-          >
-            Retry
-          </button>
-        </div>
-      </div>
+      <WorkspaceLoader
+        title="Could Not Open Your Workspace"
+        description="Could not check your session. Please try again."
+        onRetry={() => {
+          setValidation(null)
+          setAttempt((value) => value + 1)
+        }}
+      />
     )
   }
 
   if (sessionStatus !== "ready" || validation?.key !== sessionKey) {
     return (
-      <div className="grid min-h-screen place-items-center bg-background">
-        <div className="text-center">
-          <div className="mx-auto mb-3 size-5 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-          <p className="text-sm font-medium">Opening your workspace…</p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Checking access and permissions
-          </p>
-        </div>
-      </div>
+      <WorkspaceLoader description="Checking your session and workspace access." />
     )
   }
 

@@ -29,7 +29,8 @@ const loginResponse = await fetch(`${baseURL}user-mod/account/login`, {
 if (!loginResponse.ok)
   throw new Error(`E2E login failed: ${loginResponse.status}`)
 const profile = await loginResponse.json()
-const { loginSuccess } = await import("/src/pages/auth/redux/auth.slice.ts")
+const { loginSuccess, setProfile } =
+  await import("/src/pages/auth/redux/auth.slice.ts")
 store.dispatch(
   loginSuccess({
     tokens: profile.tokens,
@@ -38,6 +39,12 @@ store.dispatch(
     profile,
   })
 )
+window.setDraftAvailability = (value) => {
+  const updated = { ...profile }
+  if (value === undefined) delete updated.assignmentAiEnabled
+  else updated.assignmentAiEnabled = value
+  store.dispatch(setProfile(updated))
+}
 window.api = async (path, body, method = body ? "POST" : "GET") => {
   const response = await fetch(`${baseURL}${path}`, {
     method,

@@ -9,6 +9,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { cn } from "@/lib/utils"
+import { LoadingRegion } from "@/components/loading-state"
 
 /**
  * The dialog shell a report wears while its own code is still downloading.
@@ -45,7 +46,9 @@ export function ReportDialogFallback({
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription className="mt-1">{description}</DialogDescription>
         </DialogHeader>
-        {children ?? <ClassReportSkeleton />}
+        <LoadingRegion label="Loading Report">
+          {children ?? <ClassReportSkeleton />}
+        </LoadingRegion>
       </DialogContent>
     </Dialog>
   )

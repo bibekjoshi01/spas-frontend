@@ -73,59 +73,106 @@
           sans-serif;
       }
       .boot-inner {
+        box-sizing: border-box;
+        width: calc(100vw - 3rem);
+        max-width: 24rem;
+        padding: 2rem 1.75rem;
+        border: 1px solid
+          color-mix(in oklab, var(--boot-muted) 20%, transparent);
+        border-radius: 0.75rem;
+        background: color-mix(in oklab, var(--boot-bg) 80%, white);
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
         text-align: center;
       }
-      .boot-spinner {
-        width: 1.25rem;
-        height: 1.25rem;
-        margin: 0 auto 0.75rem;
-        border: 2px solid var(--boot-accent);
-        border-top-color: transparent;
-        border-radius: 9999px;
-        animation: boot-spin 0.7s linear infinite;
+      html.dark .boot-inner {
+        background: color-mix(in oklab, var(--boot-bg) 92%, white);
+      }
+      .boot-mark {
+        display: block;
+        margin: 0 auto 1rem;
+      }
+      .boot-brand {
+        margin: 0;
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        color: var(--boot-muted);
       }
       .boot-title {
-        margin: 0;
-        font-size: 0.875rem;
-        font-weight: 500;
+        margin: 0.75rem 0 0;
+        font-size: 1.125rem;
+        font-weight: 600;
+        letter-spacing: -0.025em;
       }
       .boot-note {
-        margin: 0.25rem 0 0;
+        margin: 0.5rem auto 0;
+        max-width: 20rem;
+        font-size: 0.875rem;
+        line-height: 1.625;
+        color: var(--boot-muted);
+      }
+      .boot-track {
+        height: 0.25rem;
+        margin-top: 1.5rem;
+        overflow: hidden;
+        border-radius: 999px;
+        background: color-mix(in oklab, var(--boot-accent) 12%, transparent);
+      }
+      .boot-track span {
+        display: block;
+        width: 40%;
+        height: 100%;
+        border-radius: inherit;
+        background: var(--boot-accent);
+        animation: boot-travel 1.8s ease-in-out infinite;
+      }
+      .boot-caption {
+        margin: 0.75rem 0 0;
         font-size: 0.75rem;
         color: var(--boot-muted);
       }
-      @keyframes boot-spin {
+      @keyframes boot-travel {
+        from {
+          transform: translateX(-110%);
+        }
         to {
-          transform: rotate(360deg);
+          transform: translateX(350%);
         }
       }
       @media (prefers-reduced-motion: reduce) {
-        .boot-spinner {
-          animation-duration: 2s;
+        .boot-track span {
+          animation: none;
+          width: 100%;
+          opacity: 0.45;
         }
       }
     </style>
   </head>
   <body>
-    <!--
-      What the browser shows before React exists.
-
-      #root was empty, so a deep link painted white for the whole main-bundle
-      download — the longest wait in the app had nothing in it. This is the same
-      spinner AuthGuard renders immediately afterwards, so the handover from
-      HTML to React is one continuous state rather than blank, then spinner.
-
-      Everything is inline: an external stylesheet would be another round trip
-      before the thing that exists to cover a round trip.
-    -->
+    <!-- Visible before the application bundle, tenant lookup and session load. -->
     <div id="root">
-      <div class="boot">
+      <main class="boot" aria-busy="true">
         <div class="boot-inner">
-          <div class="boot-spinner"></div>
-          <p class="boot-title">Opening your workspace…</p>
-          <p class="boot-note">Checking access and permissions</p>
+          <img
+            class="boot-mark"
+            src="/spas-mark.svg"
+            width="48"
+            height="48"
+            alt=""
+            aria-hidden="true"
+          />
+          <p class="boot-brand">SPAS Workspace</p>
+          <h1 class="boot-title">Opening Your Workspace</h1>
+          <p class="boot-note">Preparing your college workspace.</p>
+          <div class="boot-track" aria-hidden="true"><span></span></div>
+          <p class="boot-caption" role="status">Connecting securely…</p>
+          <noscript
+            ><p class="boot-note">
+              Enable JavaScript in your browser to open SPAS.
+            </p></noscript
+          >
         </div>
-      </div>
+      </main>
     </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -25,6 +25,7 @@ export interface IUserProfile {
   photo: string | null
   isSuperuser: boolean
   mustChangePassword: boolean
+  assignmentAiEnabled: boolean
   roles: IRole[]
   permissions: string[]
 }

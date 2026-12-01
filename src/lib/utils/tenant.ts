@@ -113,7 +113,7 @@ export async function tenantExists(): Promise<boolean | null> {
   url.searchParams.set("subdomain", tenant)
 
   try {
-    const response = await fetch(url)
+    const response = await fetch(url, { signal: AbortSignal.timeout(8000) })
     if (!response.ok) return null
 
     const data: unknown = await response.json()

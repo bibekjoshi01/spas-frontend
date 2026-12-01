@@ -79,6 +79,9 @@ export default function OverviewPage() {
       <QueryState
         isLoading={isLoading}
         isFetching={isFetching && !isLoading}
+        hasData={Boolean(data)}
+        loadingLabel="Loading Dashboard"
+        refreshLabel="Updating Dashboard"
         error={error}
         onRetry={refetch}
         skeleton={<DashboardSkeleton />}

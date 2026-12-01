@@ -27,6 +27,13 @@ and configure `AI_GATEWAY_API_KEY` plus a structured-output model; see the backe
 assignment documentation. Leave personal student information out of the topic
 and objective. Review generated questions and criteria before saving.
 
+The login/session profile carries `assignmentAiEnabled`, computed by the backend
+from its enable flag and required provider configuration for every tenant. The
+entire AI assistant is hidden unless that value is exactly `true` and the user
+has assignment-creation permission. Missing values default to hidden. Manual
+assignment creation remains available. An updated profile removes the panel and
+cancels an in-flight draft if availability is revoked.
+
 ## Verification
 
 Run `yarn verify`, `yarn build`, `yarn test:assignments`, `yarn test:session`, and

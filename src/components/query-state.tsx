@@ -6,17 +6,21 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { TableSkeleton } from "@/components/skeletons"
 import { apiErrorMessage } from "@/lib/api"
 import { cn } from "@/lib/utils"
+import { LoadingRegion, LoadingSpinner } from "@/components/loading-state"
 
 interface QueryStateProps {
   isLoading: boolean
   /**
    * A refetch running over data that is already on screen.
    *
-   * Left undefined the screen renders exactly as before; passed, the stale
-   * content stays put behind a busy veil instead of sitting there looking
-   * settled while a slow report is still on its way.
+   * Content remains readable while native actions pause and a small progress
+   * indicator identifies the refresh. Filters outside the region stay usable.
    */
   isFetching?: boolean
+  /** Keep the last loaded data available for reading after a temporary outage. */
+  hasData?: boolean
+  loadingLabel?: string
+  refreshLabel?: string
   error?: unknown
   isEmpty?: boolean
   onRetry?: () => void
@@ -41,6 +45,9 @@ interface QueryStateProps {
 export function QueryState({
   isLoading,
   isFetching,
+  hasData = false,
+  loadingLabel = "Loading Data",
+  refreshLabel = "Updating Data",
   error,
   isEmpty,
   onRetry,
@@ -51,25 +58,44 @@ export function QueryState({
   children,
 }: QueryStateProps) {
   if (isLoading) {
-    return typeof skeleton === "string" ? (
-      <LoadingSkeleton variant={skeleton} />
-    ) : (
-      skeleton
+    return (
+      <LoadingRegion label={loadingLabel}>
+        {typeof skeleton === "string" ? (
+          <LoadingSkeleton variant={skeleton} />
+        ) : (
+          skeleton
+        )}
+      </LoadingRegion>
     )
   }
 
-  if (error) {
+  const status =
+    error && typeof error === "object" && "status" in error
+      ? error.status
+      : undefined
+  const keepData = Boolean(
+    error &&
+    hasData &&
+    (status === undefined ||
+      (typeof status === "number" &&
+        (status >= 500 || status === 408 || status === 429)))
+  )
+
+  if (error && !keepData) {
     return (
-      <div className="flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed bg-card px-4 py-12 text-center">
+      <div
+        className="flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed bg-card px-4 py-12 text-center"
+        role="alert"
+      >
         <AlertCircle className="size-8 text-destructive" aria-hidden />
         <div className="space-y-1">
-          <p className="font-medium">That didn’t load</p>
+          <p className="font-medium">Could Not Load Data</p>
           <p className="max-w-sm text-sm text-muted-foreground">
             {apiErrorMessage(error)}
           </p>
         </div>
         {onRetry && (
-          <Button variant="outline" size="sm" onClick={onRetry}>
+          <Button type="button" variant="outline" size="sm" onClick={onRetry}>
             <RefreshCw className="size-4" aria-hidden />
             Try Again
           </Button>
@@ -78,41 +104,77 @@ export function QueryState({
     )
   }
 
-  if (isEmpty) {
-    return (
-      <div className="flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed bg-card px-4 py-12 text-center">
-        <Inbox className="size-8 text-muted-foreground" aria-hidden />
-        <div className="space-y-1">
-          <p className="font-medium">{emptyTitle}</p>
-          <p className="max-w-sm text-sm text-muted-foreground">
-            {emptyMessage}
-          </p>
-        </div>
-        {emptyAction}
+  const content = isEmpty ? (
+    <div className="flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed bg-card px-4 py-12 text-center">
+      <Inbox className="size-8 text-muted-foreground" aria-hidden />
+      <div className="space-y-1">
+        <p className="font-medium">{emptyTitle}</p>
+        <p className="max-w-sm text-sm text-muted-foreground">{emptyMessage}</p>
       </div>
-    )
-  }
+      {emptyAction}
+    </div>
+  ) : (
+    children
+  )
 
-  if (isFetching === undefined) return <>{children}</>
+  if (isFetching === undefined && !keepData) return <>{content}</>
 
   return (
     <div className="relative" aria-busy={isFetching || undefined}>
-      {children}
-      {isFetching && <BusyOverlay />}
+      {keepData && (
+        <div
+          className="mb-3 flex flex-wrap items-center gap-3 rounded-md border border-amber-300/60 bg-amber-50 px-3 py-2.5 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-100"
+          role="alert"
+        >
+          <AlertCircle className="size-4 shrink-0" aria-hidden />
+          <div className="min-w-0 flex-1">
+            <p className="font-medium">Could Not Refresh Data</p>
+            <p className="mt-0.5 text-xs">
+              The last loaded data is shown. It may not reflect your latest
+              filters.
+            </p>
+          </div>
+          {onRetry && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={isFetching}
+              onClick={onRetry}
+            >
+              Try Again
+            </Button>
+          )}
+        </div>
+      )}
+      <div className="relative min-w-0">
+        <fieldset
+          className="m-0 min-w-0 border-0 p-0"
+          disabled={Boolean(isFetching || keepData)}
+        >
+          {content}
+        </fieldset>
+        {isFetching && <BusyOverlay label={refreshLabel} />}
+      </div>
     </div>
   )
 }
 
 /**
- * The veil laid over content that is being refreshed.
- *
- * It keeps the old figures readable underneath — a report reads better dimmed
- * than blanked — while making it unmistakable that they are on their way out.
+ * An indeterminate refresh indicator. Short requests avoid a visual flash;
+ * content is never blurred, and keyboard scrolling stays available.
  */
-export function BusyOverlay({ label = "Loading" }: { label?: string }) {
+export function BusyOverlay({ label = "Updating Data" }: { label?: string }) {
   return (
-    <div className="absolute inset-0 z-10 flex items-start justify-center rounded-lg bg-background/60 pt-10 backdrop-blur-[1px]">
-      <span className="flex items-center gap-2 rounded-full border bg-card px-3 py-1.5 text-xs font-medium shadow-sm">
+    <div
+      className="loading-refresh-status pointer-events-none absolute inset-x-0 top-0 z-10"
+      role="status"
+      aria-live="polite"
+    >
+      <div className="loading-track h-0.5" aria-hidden>
+        <span />
+      </div>
+      <span className="absolute top-2 right-2 flex items-center gap-2 rounded-full border bg-card px-2.5 py-1 text-xs font-medium shadow-sm">
         <InlineSpinner />
         {label}
       </span>
@@ -127,7 +189,11 @@ function LoadingSkeleton({ variant }: { variant: SkeletonVariant }) {
     return (
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {Array.from({ length: 4 }).map((_, index) => (
-          <Skeleton key={index} className="h-28 rounded-lg" />
+          <div key={index} className="space-y-3 rounded-lg border bg-card p-4">
+            <Skeleton className="h-3 w-24" />
+            <Skeleton className="h-7 w-16" />
+            <Skeleton className="h-3 w-28" />
+          </div>
         ))}
       </div>
     )
@@ -138,7 +204,15 @@ function LoadingSkeleton({ variant }: { variant: SkeletonVariant }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {Array.from({ length: 6 }).map((_, index) => (
-        <Skeleton key={index} className="h-40 rounded-lg" />
+        <div key={index} className="space-y-3 rounded-lg border bg-card p-4">
+          <Skeleton className="size-8" />
+          <Skeleton className="h-4 w-2/3" />
+          <Skeleton className="h-3 w-4/5" />
+          <Skeleton className="h-3 w-1/2" />
+          <div className="border-t pt-3">
+            <Skeleton className="h-8 w-24" />
+          </div>
+        </div>
       ))}
     </div>
   )
@@ -146,7 +220,5 @@ function LoadingSkeleton({ variant }: { variant: SkeletonVariant }) {
 
 /** A dense inline spinner for buttons and toolbars. */
 export function InlineSpinner({ className }: { className?: string }) {
-  return (
-    <RefreshCw className={cn("size-4 animate-spin", className)} aria-hidden />
-  )
+  return <LoadingSpinner className={cn(className)} />
 }

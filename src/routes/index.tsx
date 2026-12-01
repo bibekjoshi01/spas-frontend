@@ -72,7 +72,12 @@ export const router = createBrowserRouter([
                       superuserOnly={route.superuserOnly}
                     >
                       <Suspense
-                        fallback={<PageSkeleton variant={route.skeleton} />}
+                        fallback={
+                          <PageSkeleton
+                            variant={route.skeleton}
+                            label={`Loading ${route.title}`}
+                          />
+                        }
                       >
                         <Component />
                       </Suspense>

@@ -216,6 +216,7 @@ try {
   )
   await click("View Assignment")
   await waitText("Task instructions and resources")
+  await waitText("Build a tree")
   assert(
     await evaluate(
       `document.querySelector('[aria-label="Task instructions"] h2').textContent==='Build a tree'`

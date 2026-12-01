@@ -3,6 +3,7 @@ import { Search, X } from "lucide-react"
 
 import { Pagination } from "@/components/pagination"
 import { QueryState } from "@/components/query-state"
+import { TableSkeleton } from "@/components/skeletons"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import {
@@ -127,20 +128,18 @@ export function ResourceList<T>({
       <QueryState
         isLoading={isLoading}
         isFetching={isFetching && !isLoading}
+        hasData={rows !== undefined}
+        loadingLabel="Loading Records"
+        refreshLabel="Updating Records"
         error={error}
         isEmpty={rows?.length === 0}
         onRetry={refetch}
-        skeleton="table"
+        skeleton={<TableSkeleton columns={columns.length} />}
         emptyTitle={emptyTitle}
         emptyMessage={emptyMessage}
         emptyAction={emptyAction}
       >
-        <div
-          className={cn(
-            "min-w-0 rounded-lg border bg-table-surface transition-opacity",
-            isFetching && !isLoading && "opacity-60"
-          )}
-        >
+        <div className="min-w-0 rounded-lg border bg-table-surface">
           <Table>
             <TableHeader>
               <TableRow className="border-b-2 border-table-header-border bg-table-header hover:bg-table-header">

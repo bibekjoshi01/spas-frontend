@@ -235,6 +235,19 @@ try {
     404
   )
   await click("Add Assignment")
+  for (const flag of ["false", "undefined", "'true'"]) {
+    await evaluate(`window.setDraftAvailability(${flag})`)
+    await pause(100)
+    assert(
+      await evaluate(
+        `!document.querySelector('[aria-label="AI assignment draft"]')&&!document.body.textContent.includes('Draft with AI')&&!!document.getElementById('assignment-title')`
+      ),
+      "Disabled, missing or invalid availability exposed AI controls or hid the manual form"
+    )
+  }
+  assert.equal(gatewayCalls.length, 0)
+  await evaluate("window.setDraftAvailability(true)")
+  await pause(100)
   await click("Draft with AI")
   assert(
     await evaluate(
@@ -358,6 +371,7 @@ try {
   await click("Cancel")
   await click("Add Assignment")
   await click("Draft with AI")
+  await input("assignment-title", "Manual assignment remains available")
   await input("assignment-draft-topic", "Cancelable draft")
   await input("assignment-draft-objective", "Explain a tree.")
   scenario = "slow"
@@ -367,11 +381,23 @@ try {
       "[...document.querySelectorAll('button')].find(button=>button.textContent.trim()==='Create').disabled"
     )
   )
+  await evaluate("window.setDraftAvailability(false)")
+  await wait(
+    `!document.querySelector('[aria-label="AI assignment draft"]')&&![...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Create').disabled`
+  )
+  assert.equal(
+    await evaluate("document.getElementById('assignment-title').value"),
+    "Manual assignment remains available"
+  )
   await click("Cancel")
   await pause(300)
-  assert(canceled > 0, "Closing the form did not abort its HTTP request")
+  assert(
+    canceled > 0,
+    "Revoking AI availability did not abort its HTTP request"
+  )
   assert.equal(await count(), 1)
   scenario = "success"
+  await evaluate("window.setDraftAvailability(true)")
   await click("Add Assignment")
   await click("Draft with AI")
   await input("assignment-draft-topic", "Retry after limit")
@@ -382,7 +408,7 @@ try {
   assert.equal(await count(), 1)
   assert.equal(errors.length, 0, JSON.stringify(errors))
   console.log(
-    "Passed E2E: real Django/PostgreSQL login and ownership, input validation, Gateway refusal/503/timeout, unsaved preview, 320/1280px layouts, explicit use, editable rich text, attachment retention, persisted save, edit restrictions, cancellation, and request throttling. Gateway responses used a local HTTP stand-in; no live model calls."
+    "Passed E2E: disabled/missing AI stays hidden, enabled AI is shown, revocation cancels drafts without blocking manual work; real Django/PostgreSQL login and ownership, validation, Gateway failures, preview/save, mobile/desktop layout, edit restrictions and throttling. Gateway responses used a local HTTP stand-in; no live model calls."
   )
 } finally {
   socket?.close()

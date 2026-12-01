@@ -1,5 +1,5 @@
 /* Browser-only fixture: all requests are handled locally; no college data is used. */
-import { Suspense, useState } from "react"
+import { Suspense, useEffect, useState } from "react"
 import { createRoot } from "react-dom/client"
 import { Provider } from "react-redux"
 import { createMemoryRouter, RouterProvider } from "react-router-dom"
@@ -12,6 +12,8 @@ import MainLayout from "@/components/layout/main-layout"
 import { privateRoutes } from "@/routes/route-config"
 import { Combobox } from "@/components/ui/combobox"
 import { FormDialog, Field } from "@/components/form-dialog"
+import { ResourceList } from "@/components/resource-list"
+import { WorkspaceLoader } from "@/components/loading-state"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Toaster } from "@/components/ui/sonner"
@@ -766,6 +768,100 @@ function Controls() {
     </div>
   )
 }
+function LoadingControls() {
+  const [phase, setPhase] = useState("initial")
+  const [search, setSearch] = useState("")
+  const [writes, setWrites] = useState(0)
+  useEffect(() => {
+    window.setLoadingPhase = setPhase
+  }, [])
+  const initial = phase === "initial" || phase === "first-error"
+  const error =
+    phase === "temporary-error" || phase === "first-error"
+      ? {
+          status: 503,
+          data: { message: "The service is temporarily unavailable." },
+        }
+      : phase === "denied"
+        ? { status: 403, data: { detail: "Access denied." } }
+        : undefined
+  return (
+    <div className="mx-auto max-w-5xl space-y-4 p-4">
+      <h1 className="text-lg font-semibold">Student Records</h1>
+      <ResourceList
+        isLoading={phase === "initial"}
+        isFetching={phase === "refresh"}
+        error={error}
+        rows={
+          initial
+            ? undefined
+            : phase === "empty"
+              ? []
+              : [
+                  {
+                    id: 1,
+                    name:
+                      phase === "updated"
+                        ? "Updated Student Record"
+                        : "Last Loaded Student Record",
+                  },
+                ]
+        }
+        rowKey={(row) => row.id}
+        search={{
+          value: search,
+          onChange: setSearch,
+          placeholder: "Search Records",
+        }}
+        count={12}
+        offset={0}
+        onOffsetChange={() => {}}
+        refetch={() => setPhase("refresh")}
+        emptyTitle="No Records"
+        emptyMessage="Try another search."
+        columns={[
+          { header: "Student", cell: (row) => row.name },
+          {
+            header: "Note",
+            cell: () => (
+              <Input
+                aria-label="Record Note"
+                className="w-36"
+                defaultValue=""
+              />
+            ),
+          },
+          {
+            header: "Action",
+            cell: () => (
+              <Button onClick={() => setWrites((value) => value + 1)}>
+                Save Note
+              </Button>
+            ),
+          },
+        ]}
+      />
+      <p data-qa-writes>{writes} writes</p>
+    </div>
+  )
+}
+function WorkspaceLoadingControls() {
+  const [error, setError] = useState(false)
+  useEffect(() => {
+    window.setWorkspaceError = setError
+  }, [])
+  return (
+    <WorkspaceLoader
+      title={error ? "Could Not Open Your Workspace" : "Opening Your Workspace"}
+      description={
+        error
+          ? "Could not check your session. Please try again."
+          : "Checking your session and workspace access."
+      }
+      onRetry={error ? () => setError(false) : undefined}
+    />
+  )
+}
 let root, host, router
 window.mountResponsive = (path) => {
   root?.unmount()
@@ -790,6 +886,7 @@ window.mountResponsive = (path) => {
     [
       { path: "/login", element: <LoginPage /> },
       { path: "/404", element: <NotFoundPage /> },
+      { path: "/qa-workspace-loading", element: <WorkspaceLoadingControls /> },
       {
         element: <MainLayout />,
         errorElement: <p data-qa-error>QA render failed</p>,
@@ -799,6 +896,7 @@ window.mountResponsive = (path) => {
             element: <Page />,
           })),
           { path: "/qa-controls", element: <Controls /> },
+          { path: "/qa-loading", element: <LoadingControls /> },
         ],
       },
     ],

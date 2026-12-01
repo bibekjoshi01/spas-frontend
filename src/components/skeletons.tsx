@@ -2,6 +2,7 @@ import type { ReactNode } from "react"
 
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
+import { LoadingRegion } from "@/components/loading-state"
 
 /**
  * The shapes a screen wears while it is still on its way.
@@ -215,24 +216,27 @@ export function DashboardSkeleton() {
  */
 export function PageSkeleton({
   variant = "list",
+  label = "Loading Page",
 }: {
   variant?: "list" | "dashboard"
+  label?: string
 }) {
   return (
-    <div
-      className="mx-auto max-w-[1600px] space-y-3 p-3 md:p-4"
-      role="status"
-      aria-busy="true"
-    >
-      <span className="sr-only">Loading page…</span>
-      {variant === "dashboard" ? (
-        <DashboardSkeleton />
-      ) : (
-        <>
-          <ToolbarSkeleton />
-          <TableSkeleton />
-        </>
-      )}
+    <div className="mx-auto max-w-[1600px] space-y-3 p-3 md:p-4">
+      <LoadingRegion label={label}>
+        <div className="mb-4 space-y-2">
+          <Skeleton className="h-6 w-48" />
+          <Skeleton className="h-3 w-72 max-w-full" />
+        </div>
+        {variant === "dashboard" ? (
+          <DashboardSkeleton />
+        ) : (
+          <>
+            <ToolbarSkeleton />
+            <TableSkeleton />
+          </>
+        )}
+      </LoadingRegion>
     </div>
   )
 }

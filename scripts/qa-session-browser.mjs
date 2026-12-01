@@ -100,7 +100,9 @@ try {
     "Stale persisted profile mounted protected UI"
   )
   assert(
-    await evaluate(`document.body.textContent.includes('Checking access')`)
+    await evaluate(
+      `document.body.textContent.includes('Checking your session and workspace access.')`
+    )
   )
   await evaluate("window.release()")
   await pause(700)
@@ -219,7 +221,7 @@ try {
   )
   assert(await evaluate(`document.cookie.includes('refresh=test-refresh')`))
   await evaluate(
-    `window.networkFailure=false;Array.from(document.querySelectorAll('button')).find(b=>b.textContent==='Retry').click()`
+    `window.networkFailure=false;Array.from(document.querySelectorAll('button')).find(b=>b.textContent==='Try Again').click()`
   )
   await pause(700)
   assert(

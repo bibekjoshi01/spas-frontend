@@ -58,9 +58,16 @@ from the file picker preserves the pending preview, errors remain in the dialog,
 and only an explicit import writes rows. Run with Node 22+ and Chrome; set
 `CHROME_BIN` to override the browser executable.
 
+`yarn test:loading` checks the first-paint and workspace loaders, responsive
+light/dark skeletons, slow-request feedback, retained table data and unsaved input
+through refresh/retry, access-denied clearing, reduced motion, and the eight-second
+tenant-discovery timeout. Shared lists keep their last loaded rows readable after
+temporary failures and pause row actions until a successful refresh.
+
 ## AI assignment drafting
 
-Teachers can open **Assignments → Add assignment → Draft with AI** to generate
+When AI drafting is enabled and configured, teachers can open
+**Assignments → Add assignment → Draft with AI** to generate
 instructions, practice questions and suggested evaluation criteria, preview the
 result and edit it before explicitly saving. The Gateway key stays on the backend.
 See [assignment drafting](docs/assignment-drafts.md) for configuration and the

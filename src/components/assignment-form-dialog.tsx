@@ -5,6 +5,7 @@ import { DialogHeading } from "@/components/dialog-heading"
 import { AssignmentDescriptionEditor } from "@/components/assignment-description-editor"
 import { AssignmentDraftAssistant } from "@/components/assignment-draft-assistant"
 import { useHasPermission } from "@/hooks/use-has-permissions"
+import { useAppSelector } from "@/lib/redux/hooks"
 import { EMPTY_ASSIGNMENT_DESCRIPTION } from "@/lib/utils/assignment"
 import { InlineSpinner, QueryState } from "@/components/query-state"
 import { Button } from "@/components/ui/button"
@@ -83,6 +84,9 @@ function AssignmentForm({
 }) {
   const [create, createState] = useCreateAssignmentMutation()
   const canDraft = useHasPermission("add_assignment")
+  const aiEnabled = useAppSelector(
+    (state) => state.auth.profile?.assignmentAiEnabled === true
+  )
   const [drafting, setDrafting] = useState(false)
   const [descriptionRevision, setDescriptionRevision] = useState(0)
   const [update, updateState] = useUpdateAssignmentMutation()
@@ -154,7 +158,7 @@ function AssignmentForm({
   return (
     <form onSubmit={submit} className="space-y-4">
       <fieldset disabled={saving} className="space-y-4">
-        {!assignment && canDraft && (
+        {!assignment && canDraft && aiEnabled && (
           <AssignmentDraftAssistant
             allocation={allocation}
             hasContent={Boolean(
