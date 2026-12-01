@@ -1,16 +1,10 @@
 import { type ReactNode, useRef, useState } from "react"
 import { Download, FileSpreadsheet, Upload } from "lucide-react"
 
+import { DialogHeading } from "@/components/dialog-heading"
 import { InlineSpinner } from "@/components/query-state"
 import { Button } from "@/components/ui/button"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog"
 import type { ImportResult, ImportRow } from "@/lib/api"
 import { apiErrorMessage } from "@/lib/api"
 import { axiosInstance } from "@/lib/redux/axios"
@@ -142,10 +136,7 @@ export function ImportDialog({
   return (
     <Dialog open={open} onOpenChange={close}>
       <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-3xl">
-        <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>{description}</DialogDescription>
-        </DialogHeader>
+        <DialogHeading title={title} help={description} />
 
         <div className="space-y-4">
           {preface}

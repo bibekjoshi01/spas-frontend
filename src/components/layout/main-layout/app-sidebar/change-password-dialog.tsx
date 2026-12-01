@@ -1,14 +1,8 @@
 import { useState } from "react"
 
+import { DialogHeading } from "@/components/dialog-heading"
 import { Button } from "@/components/ui/button"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog"
 import { PasswordInput } from "@/components/ui/password-input"
 import { Label } from "@/components/ui/label"
 import { apiErrorMessage } from "@/lib/api"
@@ -28,12 +22,10 @@ export function ChangePasswordDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>Change Password</DialogTitle>
-          <DialogDescription>
-            Confirm your current password, then choose a strong new password.
-          </DialogDescription>
-        </DialogHeader>
+        <DialogHeading
+          title="Change Password"
+          help="Confirm your current password, then choose a strong new password."
+        />
         <ChangePasswordForm
           key={open ? "open" : "closed"}
           onCancel={() => onOpenChange(false)}

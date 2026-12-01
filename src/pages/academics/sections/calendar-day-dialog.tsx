@@ -204,7 +204,7 @@ function EntryForm({
       open
       onOpenChange={(next) => !next && onClose()}
       title={entry ? "Edit Entry" : "Mark This Date"}
-      description={
+      titleHelp={
         entry
           ? undefined
           : "A holiday closes the campus; an event happens on a working day."

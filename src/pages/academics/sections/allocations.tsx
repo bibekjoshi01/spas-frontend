@@ -543,7 +543,7 @@ function AllocationForm({ onClose }: { onClose: () => void }) {
       open
       onOpenChange={(next) => !next && onClose()}
       title="Allocate A Subject"
-      description="One subject, taught to one batch in one semester, by one teacher."
+      titleHelp="One subject, taught to one batch in one semester, by one teacher."
       formError={formErrorFrom(state.error)}
       isSubmitting={state.isLoading}
       canSubmit={Boolean(
@@ -838,7 +838,8 @@ function EnrolStudentsDialog({
       open
       onOpenChange={(next) => !next && onClose()}
       title={`Add Students To ${allocation.subject.code}`}
-      description={`From ${allocation.batchSemester.batch.program.code} ${allocation.batchSemester.batch.year}. Existing class members are checked and locked.`}
+      description={`From ${allocation.batchSemester.batch.program.code} ${allocation.batchSemester.batch.year}.`}
+      titleHelp="Existing class members are checked and locked."
       formError={formErrorFrom(state.error)}
       isSubmitting={state.isLoading}
       canSubmit={selected.length > 0}

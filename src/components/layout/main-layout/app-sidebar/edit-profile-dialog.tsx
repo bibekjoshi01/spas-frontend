@@ -1,14 +1,8 @@
 import { useState } from "react"
 
+import { DialogHeading } from "@/components/dialog-heading"
 import { Button } from "@/components/ui/button"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { useAppDispatch, useAppSelector } from "@/lib/redux/hooks"
@@ -31,13 +25,10 @@ export function EditProfileDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>Edit Profile</DialogTitle>
-          <DialogDescription>
-            Update your contact details. Your username, email, and roles are
-            managed by an administrator.
-          </DialogDescription>
-        </DialogHeader>
+        <DialogHeading
+          title="Edit Profile"
+          help="Update your contact details. Your username, email, and roles are managed by an administrator."
+        />
 
         {profile ? (
           // Remounted each time the dialog opens (via `key`) so its form

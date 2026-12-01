@@ -1,18 +1,13 @@
 import { useState } from "react"
 
+import { DialogHeading } from "@/components/dialog-heading"
 import { AttendanceMeter } from "@/components/attendance-meter"
 import { AssignmentDetailsDialog } from "@/components/assignment-details-dialog"
 import { QueryState } from "@/components/query-state"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
+import { Dialog, DialogContent } from "@/components/ui/dialog"
 import {
   Table,
   TableBody,
@@ -56,16 +51,14 @@ export function StudentSubjectDialog({
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-5xl">
-        <DialogHeader>
-          <DialogTitle>
-            {data
+        <DialogHeading
+          title={
+            data
               ? `${data.class.code} · ${data.class.name}`
-              : "My subject record"}
-          </DialogTitle>
-          <DialogDescription>
-            Your marks, assignments and attendance for this subject.
-          </DialogDescription>
-        </DialogHeader>
+              : "My subject record"
+          }
+          help="Your marks, assignments and attendance for this subject."
+        />
         <QueryState
           isLoading={query.isLoading}
           error={query.error}

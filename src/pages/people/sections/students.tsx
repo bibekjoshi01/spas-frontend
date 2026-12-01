@@ -490,7 +490,7 @@ function StudentForm({
       open
       onOpenChange={(next) => !next && onClose()}
       title={student ? "Edit Student" : "Admit A Student"}
-      description={
+      titleHelp={
         student
           ? "Update the student's admission record."
           : "Creates the student record and a linked student identity. Login remains disabled until it is activated later."

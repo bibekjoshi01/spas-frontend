@@ -524,7 +524,7 @@ function SemesterForm({
       open
       onOpenChange={(next) => !next && onClose()}
       title={`${semester ? "Edit" : "Open"} semester · ${batch.program.code} ${batch.year}`}
-      description="Set the semester tenure and lifecycle. Attendance changes are restricted to running semesters and these dates."
+      titleHelp="Set the semester tenure and lifecycle. Attendance changes are restricted to running semesters and these dates."
       formError={formErrorFrom(requestState.error)}
       isSubmitting={requestState.isLoading}
       submitLabel={semester ? "Save semester" : "Open Semester"}

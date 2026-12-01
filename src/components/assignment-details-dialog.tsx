@@ -2,17 +2,12 @@ import { useState } from "react"
 import { Download, Paperclip } from "lucide-react"
 import axios from "axios"
 
+import { DialogHeading } from "@/components/dialog-heading"
 import { AssignmentDescription } from "@/components/assignment-description"
 import { QueryState } from "@/components/query-state"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
+import { Dialog, DialogContent } from "@/components/ui/dialog"
 import {
   ASSIGNMENT_LABELS,
   useGetAssignmentQuery,
@@ -71,12 +66,10 @@ export function AssignmentDetailsDialog({
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-2xl">
-        <DialogHeader>
-          <DialogTitle>{data?.title ?? "Assignment details"}</DialogTitle>
-          <DialogDescription>
-            Task instructions and resources from your teacher.
-          </DialogDescription>
-        </DialogHeader>
+        <DialogHeading
+          title={data?.title ?? "Assignment details"}
+          help="Task instructions and resources from your teacher."
+        />
         <QueryState
           isLoading={query.isLoading}
           error={query.error}

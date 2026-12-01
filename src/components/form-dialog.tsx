@@ -1,22 +1,11 @@
 import type { ReactNode } from "react"
-import { AlertCircle, Info } from "lucide-react"
+import { AlertCircle } from "lucide-react"
 
+import { DialogHeading } from "@/components/dialog-heading"
 import { InlineSpinner } from "@/components/query-state"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip"
+import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog"
 import { cn } from "@/lib/utils"
 
 interface FormDialogProps {
@@ -55,34 +44,11 @@ export function FormDialog({
       <DialogContent
         className={cn("max-h-[85dvh] overflow-y-auto", contentClassName)}
       >
-        <DialogHeader>
-          <div className="flex items-center gap-2">
-            <DialogTitle>{title}</DialogTitle>
-            {titleHelp && (
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="size-7 shrink-0 text-muted-foreground"
-                    aria-label={`About ${title.toLowerCase()}`}
-                  >
-                    <Info className="size-4" aria-hidden />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent className="max-w-72" sideOffset={6}>
-                  {titleHelp}
-                </TooltipContent>
-              </Tooltip>
-            )}
-          </div>
-          {(description || titleHelp) && (
-            <DialogDescription className={description ? undefined : "sr-only"}>
-              {description || titleHelp}
-            </DialogDescription>
-          )}
-        </DialogHeader>
+        <DialogHeading
+          title={title}
+          help={titleHelp}
+          description={description}
+        />
 
         <form
           className="space-y-4"

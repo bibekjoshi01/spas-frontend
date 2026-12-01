@@ -327,7 +327,7 @@ function UserForm({ user, onClose }: { user?: AppUser; onClose: () => void }) {
       open
       onOpenChange={(next) => !next && onClose()}
       title={user ? `Edit ${user.username}` : "New Account"}
-      description={
+      titleHelp={
         !user
           ? "Create a sign-in and assign the user's initial role."
           : detailsEditable

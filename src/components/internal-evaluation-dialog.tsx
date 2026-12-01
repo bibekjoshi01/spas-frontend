@@ -1,16 +1,11 @@
 import { useState } from "react"
 import { Link } from "react-router-dom"
 import { Download, FileText } from "lucide-react"
+import { DialogHeading } from "@/components/dialog-heading"
 import { Field } from "@/components/form-dialog"
 import { QueryState } from "@/components/query-state"
 import { Button } from "@/components/ui/button"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
+import { Dialog, DialogContent } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { useHasPermission, useIsSuperUser } from "@/hooks/use-has-permissions"
 import {
@@ -101,13 +96,10 @@ export function InternalEvaluationDialog({
         overlayClassName="z-[100]"
         className="z-[110] max-h-[90dvh] overflow-y-auto sm:max-w-2xl"
       >
-        <DialogHeader>
-          <DialogTitle>Download internal evaluation sheet</DialogTitle>
-          <DialogDescription>
-            Print a blank register or download the completed internal marks
-            sheet for the entire subject roster.
-          </DialogDescription>
-        </DialogHeader>
+        <DialogHeading
+          title="Download internal evaluation sheet"
+          help="Print a blank register or download the completed internal marks sheet for the entire subject roster."
+        />
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Sheet date (AD)" htmlFor="evaluation-date">
             <Input

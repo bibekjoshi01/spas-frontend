@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { Paperclip, X } from "lucide-react"
 
+import { DialogHeading } from "@/components/dialog-heading"
 import { AssignmentDescriptionEditor } from "@/components/assignment-description-editor"
 import { AssignmentDraftAssistant } from "@/components/assignment-draft-assistant"
 import { useHasPermission } from "@/hooks/use-has-permissions"
@@ -8,14 +9,7 @@ import { EMPTY_ASSIGNMENT_DESCRIPTION } from "@/lib/utils/assignment"
 import { InlineSpinner, QueryState } from "@/components/query-state"
 import { Button } from "@/components/ui/button"
 import { DatePickerInput } from "@/components/ui/date-time-picker"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import {
@@ -52,14 +46,10 @@ export function AssignmentFormDialog({
   return (
     <Dialog open onOpenChange={(open) => !open && close()}>
       <DialogContent className="sm:max-w-2xl">
-        <DialogHeader>
-          <DialogTitle>
-            {assignmentId ? "Edit Assignment" : "New Assignment"}
-          </DialogTitle>
-          <DialogDescription>
-            Describe the task and attach resources your students need.
-          </DialogDescription>
-        </DialogHeader>
+        <DialogHeading
+          title={assignmentId ? "Edit Assignment" : "New Assignment"}
+          help="Describe the task and attach resources your students need."
+        />
         <QueryState
           isLoading={Boolean(assignmentId && query.isLoading)}
           error={query.error}
