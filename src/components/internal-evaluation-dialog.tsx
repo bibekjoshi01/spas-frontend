@@ -100,11 +100,12 @@ export function InternalEvaluationDialog({
           title="Download Internal Evaluation Sheet"
           help="Print a blank register or download the completed internal marks sheet for the entire subject roster."
         />
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid min-w-0 grid-cols-1 items-start gap-4 lg:grid-cols-2">
           <Field label="Sheet Date (AD)" htmlFor="evaluation-date">
             <Input
               id="evaluation-date"
               type="date"
+              className="block max-w-full"
               value={sheetDate}
               onChange={(event) => setSheetDate(event.target.value)}
               disabled={Boolean(downloading)}
@@ -132,14 +133,14 @@ export function InternalEvaluationDialog({
         >
           {data && (
             <div className="space-y-4">
-              <div className="border bg-muted/30 p-3 text-sm">
+              <div className="border border-slate-200 bg-white p-3 text-sm text-slate-950">
                 <p className="font-semibold">
                   {data.institution?.name ?? "Institution Details Required"}
                 </p>
                 <p>
                   {data.subject.code} — {data.subject.name}
                 </p>
-                <p className="mt-1 text-muted-foreground">
+                <p className="mt-1 text-slate-600">
                   {data.rows.length} students · Full marks:{" "}
                   {data.subject.fullMarks} · Pass marks:{" "}
                   {data.subject.passMarks} · Date (BS): {data.bsDate}
@@ -177,13 +178,13 @@ export function InternalEvaluationDialog({
                     {blocked.length === 1 ? "" : "s"} to download calculated
                     marks
                   </h3>
-                  <ul className="max-h-48 space-y-2 overflow-y-auto border p-3 text-xs">
+                  <ul className="max-h-48 space-y-2 overflow-y-auto border border-slate-200 bg-white p-3 text-xs text-slate-950">
                     {blocked.map((row) => (
                       <li key={row.enrollment}>
                         <p className="font-semibold">
                           {row.rollNumber} — {row.fullName}
                         </p>
-                        <p className="mt-0.5 text-muted-foreground">
+                        <p className="mt-0.5 text-slate-600">
                           {row.issues.join(" ")}
                         </p>
                       </li>

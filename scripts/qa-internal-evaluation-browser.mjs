@@ -161,7 +161,7 @@ try {
       "window.requests.some(r=>r.url.endsWith('/pdf') && r.params.mode==='blank' && r.authorization==='Bearer qa-evaluation-access')"
     )
   )
-  for (const width of [390, 1280]) {
+  for (const width of [320, 390, 640, 768, 820, 1024, 1280]) {
     await send("Emulation.setDeviceMetricsOverride", {
       width,
       height: 900,
@@ -175,12 +175,37 @@ try {
       ),
       `Page overflow at ${width}px`
     )
+    assert(
+      await evaluate(`(() => {
+        const date = document.querySelector('#evaluation-date').getBoundingClientRect()
+        const section = document.querySelector('#evaluation-section').getBoundingClientRect()
+        const dialog = document.querySelector('[role="dialog"]').getBoundingClientRect()
+        return (date.bottom <= section.top || date.right < section.left) &&
+          [date, section].every(rect => rect.left >= dialog.left && rect.right <= dialog.right)
+      })()`),
+      `Sheet date and programme section overlap or escape the modal at ${width}px`
+    )
     const shot = await send("Page.captureScreenshot", { format: "png" })
     await writeFile(
       join(tmpdir(), `spas-internal-evaluation-${width}.png`),
       Buffer.from(shot.data, "base64")
     )
   }
+  for (const theme of ["light", "dark"]) {
+    await evaluate(
+      `document.documentElement.classList.toggle('dark', ${theme === "dark"})`
+    )
+    assert(
+      await evaluate(`(() => {
+        const dialog = document.querySelector('[role="dialog"]')
+        const summary = [...dialog.querySelectorAll('p')].find(p => p.textContent === 'Thapathali Campus').parentElement
+        const entries = dialog.querySelector('ul')
+        return [summary, entries].every(element => getComputedStyle(element).backgroundColor === 'rgb(255, 255, 255)')
+      })()`),
+      `Summary and incomplete entries should have white backgrounds in ${theme} mode`
+    )
+  }
+  await evaluate("document.documentElement.classList.remove('dark')")
   await evaluate("window.scenario='complete';window.mount()")
   await click("Internal Evaluation Sheet")
   await waitText("Full marks: 40")
@@ -246,7 +271,7 @@ try {
   await click("Save")
   await waitText("New Campus")
   console.log(
-    "Passed: incomplete/setup states, permission gating, authenticated blank download, stale-final rejection, institution create/edit without archive action, mobile and desktop overflow."
+    "Passed: incomplete/setup states, permission gating, authenticated blank download, stale-final rejection, institution create/edit, non-overlapping fields at mobile/tablet/desktop widths, and white summary/entries surfaces in both themes."
   )
 } finally {
   socket?.close()

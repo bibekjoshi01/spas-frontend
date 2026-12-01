@@ -18,7 +18,7 @@ export default function AppHeader({ onActionsSlotChange }: AppHeaderProps) {
 
   return (
     <header className="sticky top-0 z-20 flex min-h-14 min-w-0 items-center border-b bg-background/95 py-2 backdrop-blur">
-      <div className="mx-auto flex w-full max-w-[1600px] min-w-0 flex-wrap items-center gap-2 px-3 sm:gap-3 md:px-4 lg:flex-nowrap">
+      <div className="mx-auto flex w-full max-w-[1600px] min-w-0 flex-wrap items-center gap-2 px-3 sm:gap-3 md:flex-nowrap md:px-4">
         <SidebarTrigger />
         <div className="h-5 w-px bg-border" aria-hidden="true" />
         <h1 className="min-w-0 flex-1 truncate text-xl font-semibold tracking-tight">
@@ -26,7 +26,7 @@ export default function AppHeader({ onActionsSlotChange }: AppHeaderProps) {
         </h1>
         <div
           ref={onActionsSlotChange}
-          className="order-3 flex w-full min-w-0 items-center justify-end gap-2 empty:hidden lg:order-none lg:ml-auto lg:w-auto"
+          className="order-3 flex w-full min-w-0 items-center justify-end gap-2 empty:hidden md:order-none md:ml-auto md:w-auto"
         />
       </div>
     </header>

@@ -186,7 +186,7 @@ export default function AttendancePage() {
           value={allocation}
           onChange={chooseClass}
           label="Select Class"
-          className="sm:w-[28rem]"
+          className="w-52 sm:w-56 lg:w-[28rem]"
         />
         {allocation &&
           isWritable &&
