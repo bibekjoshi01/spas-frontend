@@ -124,7 +124,7 @@ export function LoginForm() {
           htmlFor="keepSignedIn"
           className="font-normal text-muted-foreground"
         >
-          Keep Me Signed in on This Device
+          Keep me signed in on this device
         </Label>
       </div>
 
