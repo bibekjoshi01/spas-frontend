@@ -421,7 +421,7 @@ export default function AttendanceSessionPage() {
 
           <ul className="divide-y rounded-lg border bg-card">
             <li className="sticky top-0 z-10 flex items-center gap-3 border-b bg-table-header px-3 py-2 text-table-header-foreground">
-              <span className="w-16 shrink-0 sm:w-24">Roll No.</span>
+              <span className="w-20 shrink-0 sm:w-30">Roll No.</span>
               <StudentNameSortButton
                 direction={nameSort}
                 onChange={setNameSort}
@@ -433,7 +433,7 @@ export default function AttendanceSessionPage() {
                 className="flex flex-wrap items-center justify-between gap-3 p-3"
               >
                 <div className="flex min-w-0 flex-1 items-center gap-3">
-                  <span className="w-16 shrink-0 font-mono text-xs text-muted-foreground tabular-nums sm:w-24">
+                  <span className="w-20 shrink-0 font-mono text-xs text-muted-foreground tabular-nums sm:w-30">
                     {entry.rollNumber}
                   </span>
                   <span className="min-w-0">
