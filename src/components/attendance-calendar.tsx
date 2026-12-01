@@ -68,7 +68,7 @@ export function AttendanceCalendar({
     )
     .join(" – ")
   return (
-    <div className="w-full space-y-3 p-3 sm:w-[25rem]">
+    <div className="mx-auto w-full max-w-[25rem] space-y-3 p-3 lg:mx-0 lg:w-[25rem]">
       <div className="flex items-center justify-between gap-2">
         <Button
           size="icon"

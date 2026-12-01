@@ -291,7 +291,7 @@ function Metric({
   tone?: "risk"
 }) {
   return (
-    <div className="border-r border-b p-3 last:border-r-0 sm:border-b-0">
+    <div className="border-r border-b p-3 last:border-r-0 lg:border-b-0">
       <div className="flex items-center gap-2 text-xs text-muted-foreground">
         <Icon className="size-4" aria-hidden />
         {label}

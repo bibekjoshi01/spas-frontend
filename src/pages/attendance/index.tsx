@@ -191,19 +191,16 @@ export default function AttendancePage() {
         {allocation &&
           isWritable &&
           todayIsInSemester &&
-          (todaySessions.length ? (
-            <Button size="sm" className="sm:ml-auto" onClick={viewTodayInline}>
-              <Eye className="size-4" aria-hidden />
-              View Today's Attendance
-            </Button>
-          ) : canAddAttendance && todayOpen ? (
+          !todaySessions.length &&
+          canAddAttendance &&
+          todayOpen && (
             <Button asChild size="sm" className="sm:ml-auto">
               <Link to={todayHref}>
                 <Plus className="size-4" aria-hidden />
                 Take Attendance Today
               </Link>
             </Button>
-          ) : null)}
+          )}
       </div>
 
       <QueryState
@@ -245,7 +242,7 @@ export default function AttendancePage() {
 
           <section className="min-w-0 border bg-card">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b bg-band px-3 py-2">
-              <div>
+              <div className="min-w-0 flex-1 basis-56">
                 <h2 className="font-semibold">
                   {selectedDate.toLocaleDateString(undefined, {
                     weekday: "long",
@@ -267,6 +264,19 @@ export default function AttendancePage() {
                     : "Upcoming · Read Only"}
                 </Badge>
               )}
+              {allocation &&
+                isWritable &&
+                todayIsInSemester &&
+                todaySessions.length > 0 && (
+                  <Button
+                    size="sm"
+                    className="ml-auto"
+                    onClick={viewTodayInline}
+                  >
+                    <Eye className="size-4" aria-hidden />
+                    View Today's Attendance
+                  </Button>
+                )}
               {selectedKey === todayKey &&
                 allocation &&
                 isWritable &&
