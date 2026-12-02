@@ -158,24 +158,6 @@ export default function StudentDashboard() {
       >
         {data && (
           <div className="space-y-5">
-            <section
-              className="rounded-lg border bg-card p-4"
-              aria-label="My Student Identity"
-            >
-              <p className="text-xs font-medium text-muted-foreground">
-                My Student Portal
-              </p>
-              <h2 className="mt-1 text-lg font-semibold">
-                {data.student.fullName}
-              </h2>
-              <p className="mt-1 text-sm text-muted-foreground">
-                {data.student.programName} · Batch {data.student.batchYear}
-              </p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                Roll {data.student.rollNumber} · As of{" "}
-                {displayDate(data.asOfDate)}
-              </p>
-            </section>
             {section === "assignments" && (
               <StudentAssignments
                 overview={data}
@@ -419,27 +401,31 @@ export default function StudentDashboard() {
                           {rows.map((row) => (
                             <Card key={row.enrollment} className="border">
                               <CardHeader>
-                                <div className="flex flex-wrap gap-2">
-                                  <Badge variant="secondary">
-                                    Semester {row.semester}
-                                  </Badge>
-                                  {row.isRetake && (
-                                    <Badge variant="outline">Retake</Badge>
-                                  )}
-                                  {!row.isActive && (
-                                    <Badge variant="outline">
-                                      Inactive Enrollment
-                                    </Badge>
-                                  )}
-                                </div>
                                 <CardTitle className="leading-snug">
                                   {row.class.code} · {row.class.name}
                                 </CardTitle>
-                                <p className="text-sm text-muted-foreground">
-                                  {row.class.teacher.fullName ||
-                                    "Teacher name unavailable"}{" "}
-                                  · {row.class.creditHours} credits
-                                </p>
+                                <div className="flex min-w-0 items-start justify-between gap-2">
+                                  <p className="min-w-0 flex-1 text-sm text-muted-foreground">
+                                    {row.class.teacher.fullName ||
+                                      "Teacher name unavailable"}{" "}
+                                    · {row.class.creditHours} credits
+                                  </p>
+                                  <Badge variant="secondary">
+                                    Semester {row.semester}
+                                  </Badge>
+                                </div>
+                                {(row.isRetake || !row.isActive) && (
+                                  <div className="flex flex-wrap gap-2">
+                                    {row.isRetake && (
+                                      <Badge variant="outline">Retake</Badge>
+                                    )}
+                                    {!row.isActive && (
+                                      <Badge variant="outline">
+                                        Inactive Enrollment
+                                      </Badge>
+                                    )}
+                                  </div>
+                                )}
                               </CardHeader>
                               <CardContent className="space-y-3">
                                 <p className="text-sm">
@@ -511,9 +497,6 @@ function AcademicRecord({ data }: { data: StudentPortalOverview }) {
   return (
     <div className="space-y-4">
       <Card>
-        <CardHeader>
-          <CardTitle>My Student Profile</CardTitle>
-        </CardHeader>
         <CardContent>
           <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {Object.entries({
@@ -598,7 +581,7 @@ function Metric({
   return (
     <Card className="border py-0">
       <CardContent className="flex min-w-0 flex-col items-start gap-2 p-3 sm:flex-row sm:items-center">
-        <Icon className="size-4 shrink-0 text-primary" aria-hidden />
+        <Icon className="size-6 shrink-0 text-primary" aria-hidden />
         <div className="min-w-0">
           <p className="text-xs text-muted-foreground">{label}</p>
           <p className="mt-1 text-lg font-semibold tabular-nums">{value}</p>

@@ -223,7 +223,20 @@ try {
       await viewport(width)
       for (const section of ["overview", "subjects", "assignments", "record"]) {
         await evaluate(`window.mount('/student?section=${section}')`)
-        await waitText("My Student Portal")
+        await waitText(
+          {
+            overview: "Current Performance",
+            subjects: "Current Subjects",
+            assignments: "Ongoing Assignments",
+            record: "REG-001",
+          }[section]
+        )
+        assert(
+          await evaluate(
+            `!document.querySelector('[aria-label="My Student Identity"]')`
+          ),
+          "Repeated student identity card is still present"
+        )
         assert(
           await evaluate(`document.documentElement.scrollWidth<=innerWidth+1`),
           `${theme} ${width}px ${section}: portal overflow`

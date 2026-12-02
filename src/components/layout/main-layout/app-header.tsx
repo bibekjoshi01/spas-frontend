@@ -24,7 +24,8 @@ export default function AppHeader({ onActionsSlotChange }: AppHeaderProps) {
       <div
         className={cn(
           "mx-auto flex w-full max-w-[1600px] min-w-0 flex-wrap items-center gap-2 px-3 sm:gap-3 md:flex-nowrap md:px-4",
-          isStudent && "flex-nowrap"
+          isStudent && "flex-nowrap",
+          pathname === "/student" && "max-w-6xl md:px-5"
         )}
       >
         <SidebarTrigger />
