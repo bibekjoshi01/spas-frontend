@@ -9,14 +9,24 @@ function Table({ className, ...props }: React.ComponentProps<"table">) {
   React.useEffect(() => {
     const container = containerRef.current
     if (!container) return
-    const measure = () =>
-      setIsScrollable(container.scrollWidth > container.clientWidth + 1)
+    let frame = 0
+    const measure = () => {
+      cancelAnimationFrame(frame)
+      // The scroll hint can change layout. Defer its update beyond the
+      // observer delivery cycle to avoid ResizeObserver feedback warnings.
+      frame = requestAnimationFrame(() =>
+        setIsScrollable(container.scrollWidth > container.clientWidth + 1)
+      )
+    }
     const observer = new ResizeObserver(measure)
     observer.observe(container)
     if (container.firstElementChild)
       observer.observe(container.firstElementChild)
     measure()
-    return () => observer.disconnect()
+    return () => {
+      observer.disconnect()
+      cancelAnimationFrame(frame)
+    }
   }, [])
 
   return (

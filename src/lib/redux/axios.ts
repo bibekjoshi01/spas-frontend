@@ -12,36 +12,17 @@ import { noAuthRoutes } from "../constants/routes"
 // Axios Instances
 export const axiosInstance = axios.create({
   baseURL,
+  timeout: 60_000,
 })
 
 const refreshInstance = axios.create({
   baseURL,
+  timeout: 15_000,
 })
 
-// Token Refresh Queue
-let isTokenRefreshInProgress = false
-
-let tokenRefreshSubscribers: Array<{
-  resolve: (token: string) => void
-  reject: (error: unknown) => void
-}> = []
-
-const subscribeToTokenRefresh = (
-  resolve: (token: string) => void,
-  reject: (error: unknown) => void
-) => {
-  tokenRefreshSubscribers.push({ resolve, reject })
-}
-
-const notifyTokenRefreshed = (token: string) => {
-  tokenRefreshSubscribers.forEach((subscriber) => subscriber.resolve(token))
-  tokenRefreshSubscribers = []
-}
-
-const notifyTokenRefreshFailed = (error: unknown) => {
-  tokenRefreshSubscribers.forEach((subscriber) => subscriber.reject(error))
-  tokenRefreshSubscribers = []
-}
+// Share renewal only within the same account. Each waiting caller can cancel
+// immediately without cancelling renewal needed by another mounted screen.
+let tokenRefresh: { sessionKey: string; promise: Promise<string> } | undefined
 
 const logout = () => {
   auth.clear()
@@ -56,6 +37,71 @@ type SessionRequestConfig = InternalAxiosRequestConfig & {
 const currentSessionKey = () => auth.getRefresh() || auth.getAccess()
 const sessionChanged = (config?: SessionRequestConfig) =>
   config?._sessionBound && config._sessionKey !== currentSessionKey()
+
+function renewAccessToken(refreshToken: string): Promise<string> {
+  if (tokenRefresh?.sessionKey === refreshToken) return tokenRefresh.promise
+
+  const pending = refreshInstance
+    .post("user-mod/account/token/refresh", { refresh: refreshToken })
+    .then((response) => {
+      if (auth.getRefresh() !== refreshToken) {
+        throw new axios.CanceledError("Account changed during session renewal.")
+      }
+      const newToken = response.data.access as string
+      auth.setAccess(newToken)
+      return newToken
+    })
+    .catch((error: unknown) => {
+      if (auth.getRefresh() !== refreshToken) {
+        throw new axios.CanceledError("Account changed during session renewal.")
+      }
+      if (axios.isAxiosError(error)) {
+        const status = error.response?.status
+        if (status === 400 || status === 401 || status === 403) {
+          notifier.error("Session expired. Please login again.")
+          logout()
+        } else if (
+          error.code === "ECONNABORTED" ||
+          error.code === "ETIMEDOUT"
+        ) {
+          error.message = "Session renewal timed out. Please try again."
+          notifier.error(error.message)
+        }
+      }
+      throw error
+    })
+
+  const tracked: Promise<string> = pending.finally(() => {
+    if (tokenRefresh?.promise === tracked) tokenRefresh = undefined
+  })
+  tokenRefresh = { sessionKey: refreshToken, promise: tracked }
+  return tracked
+}
+
+function waitForRefresh(
+  pending: Promise<string>,
+  signal: InternalAxiosRequestConfig["signal"]
+): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const cleanup = () => signal?.removeEventListener?.("abort", onAbort)
+    const onAbort = () => {
+      cleanup()
+      reject(new axios.CanceledError("Request cancelled."))
+    }
+    signal?.addEventListener?.("abort", onAbort, { once: true })
+    if (signal?.aborted) onAbort()
+    pending.then(
+      (token) => {
+        cleanup()
+        resolve(token)
+      },
+      (error: unknown) => {
+        cleanup()
+        reject(error)
+      }
+    )
+  })
+}
 
 // Request Interceptor
 axiosInstance.interceptors.request.use(
@@ -106,7 +152,17 @@ axiosInstance.interceptors.response.use(
 
     // Network Errors
     if (axios.isCancel(error)) {
-      notifier.error(`Request cancelled: ${error.message}`)
+      throw error
+    }
+
+    if (error.code === "ECONNABORTED" || error.code === "ETIMEDOUT") {
+      const isRead = ["get", "head", "options"].includes(
+        (errorConfig?.method ?? "get").toLowerCase()
+      )
+      error.message = isRead
+        ? "Request timed out. Please try again."
+        : "Request timed out. This change may have been saved. Refresh to check before trying again."
+      notifier.error(error.message)
       throw error
     }
 
@@ -135,55 +191,14 @@ axiosInstance.interceptors.response.use(
           return Promise.reject(error)
         }
 
-        if (!isTokenRefreshInProgress) {
-          isTokenRefreshInProgress = true
-
-          try {
-            const response = await refreshInstance.post(
-              "user-mod/account/token/refresh",
-              { refresh: refreshToken }
-            )
-
-            if (auth.getRefresh() !== refreshToken) {
-              throw new axios.CanceledError(
-                "Account changed during session renewal."
-              )
-            }
-            const newToken = response.data.access
-
-            auth.setAccess(newToken)
-
-            notifyTokenRefreshed(newToken)
-
-            isTokenRefreshInProgress = false
-
-            errorConfig.headers.set("Authorization", `Bearer ${newToken}`)
-
-            return axiosInstance(errorConfig)
-          } catch (refreshError) {
-            isTokenRefreshInProgress = false
-            notifyTokenRefreshFailed(refreshError)
-
-            const status = axios.isAxiosError(refreshError)
-              ? refreshError.response?.status
-              : undefined
-            if (status === 400 || status === 401 || status === 403) {
-              notifier.error("Session expired. Please login again.")
-              logout()
-            }
-            throw refreshError
-          }
-        }
-
-        return new Promise<string>((resolve, reject) => {
-          subscribeToTokenRefresh(resolve, reject)
-        }).then((newToken) => {
-          if (sessionChanged(errorConfig))
-            throw new axios.CanceledError("Account changed.")
-          errorConfig.headers.set("Authorization", `Bearer ${newToken}`)
-
-          return axiosInstance(errorConfig)
-        })
+        const newToken = await waitForRefresh(
+          renewAccessToken(refreshToken),
+          errorConfig.signal
+        )
+        if (sessionChanged(errorConfig))
+          throw new axios.CanceledError("Account changed.")
+        errorConfig.headers.set("Authorization", `Bearer ${newToken}`)
+        return axiosInstance(errorConfig)
       }
 
       notifier.error("Session expired. Logging you out.")

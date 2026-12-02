@@ -50,7 +50,24 @@ knows about.
 | `yarn format`    | Prettier write (`format:check` to verify) |
 | `yarn verify`    | Typecheck + lint + format check           |
 
-Husky runs typecheck and lint-staged on commit, and a full build on push.
+Husky runs typecheck and lint-staged on commit. Before push it requires
+`yarn verify`, `yarn build`, and `yarn test:smoke` (session, student-status, and
+real-HTTP deadline/refresh regressions). Browser QA requires Node 22+ and Chrome;
+set `CHROME_BIN` to override the executable.
+
+`yarn test:browser` runs the fixture browser suites, transport checks and
+automated accessibility scans sequentially. `yarn test:workflow` runs the actual
+app against a disposable local Django/PostgreSQL database, including a temporary
+file-based email mailbox. Set `SPAS_BACKEND_DIR` if the backend is not the sibling
+`spas-backend` directory. It refuses remote PostgreSQL and never migrates the
+configured application database. `yarn verify:release` runs verification, build,
+all browser suites, the academic workflow, and AI draft E2E checks.
+
+`yarn audit` checks all dependencies; `yarn audit:runtime` checks the runtime
+group. Build/CLI tools are development dependencies. The ExcelJS UUID override
+retains its CommonJS v4 API; spreadsheet generation is covered by browser checks.
+Automated accessibility scans supplement manual screen-reader, keyboard/zoom,
+and real Safari/Android testing. They do not certify WCAG conformance.
 
 `yarn test:session` runs synthetic Chrome checks for session validation, account
 isolation, revoked access, and student CSV import. It verifies that returning

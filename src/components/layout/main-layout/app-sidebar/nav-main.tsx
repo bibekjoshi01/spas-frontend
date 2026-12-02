@@ -39,16 +39,15 @@ export default function NavMain({ items }: Props) {
             <SidebarGroupContent>
               <SidebarMenu>
                 {sectionItems.map((item) => (
-                  <NavLink
-                    key={item.href}
-                    to={item.href}
-                    aria-label={item.label}
-                    onClick={() => {
-                      if (isMobile) setOpenMobile(false)
-                    }}
-                  >
-                    {({ isActive }) => (
-                      <SidebarMenuItem>
+                  <SidebarMenuItem key={item.href}>
+                    <NavLink
+                      to={item.href}
+                      aria-label={item.label}
+                      onClick={() => {
+                        if (isMobile) setOpenMobile(false)
+                      }}
+                    >
+                      {({ isActive }) => (
                         <SidebarMenuButton
                           asChild
                           isActive={isActive}
@@ -62,9 +61,9 @@ export default function NavMain({ items }: Props) {
                             </span>
                           </span>
                         </SidebarMenuButton>
-                      </SidebarMenuItem>
-                    )}
-                  </NavLink>
+                      )}
+                    </NavLink>
+                  </SidebarMenuItem>
                 ))}
               </SidebarMenu>
             </SidebarGroupContent>

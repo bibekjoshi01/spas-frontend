@@ -92,12 +92,12 @@ try {
   const click = async (text) => {
     assert(
       await evaluate(
-        `Boolean([...document.querySelectorAll('button')].find(b=>b.textContent.trim()===${JSON.stringify(text)}))`
+        `Boolean([...document.querySelectorAll('button,a')].find(b=>b.textContent.trim()===${JSON.stringify(text)}))`
       ),
       `Missing button: ${text}`
     )
     await evaluate(
-      `[...document.querySelectorAll('button')].find(b=>b.textContent.trim()===${JSON.stringify(text)}).click()`
+      `[...document.querySelectorAll('button,a')].find(b=>b.textContent.trim()===${JSON.stringify(text)}).click()`
     )
     await pause(250)
   }

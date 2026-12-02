@@ -66,6 +66,14 @@ export function AppFooter() {
                 ? item.active
                 : location.pathname === item.href ||
                   location.pathname.startsWith(`${item.href}/`)
+            const visibleLabel =
+              "shortLabel" in item
+                ? item.shortLabel
+                : item.href === "/attention"
+                  ? "Attention"
+                  : item.href === "/student"
+                    ? "My Progress"
+                    : item.label
 
             return (
               <Button
@@ -78,7 +86,11 @@ export function AppFooter() {
                     window.scrollTo({ top: 0, behavior: "instant" })
                 }}
                 aria-current={isActive ? "page" : undefined}
-                aria-label={item.label}
+                aria-label={
+                  visibleLabel === item.label
+                    ? item.label
+                    : `${visibleLabel} — ${item.label}`
+                }
                 className={cn(
                   "h-11 min-w-12 flex-col gap-0.5 rounded-md px-2 text-[10px] transition-colors",
                   isActive
@@ -87,15 +99,7 @@ export function AppFooter() {
                 )}
               >
                 <Icon className="size-4" aria-hidden />
-                <span className="max-w-16 truncate">
-                  {"shortLabel" in item
-                    ? item.shortLabel
-                    : item.href === "/attention"
-                      ? "Attention"
-                      : item.href === "/student"
-                        ? "My Progress"
-                        : item.label}
-                </span>
+                <span className="max-w-16 truncate">{visibleLabel}</span>
               </Button>
             )
           })}

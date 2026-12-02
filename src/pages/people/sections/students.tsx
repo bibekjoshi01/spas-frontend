@@ -481,7 +481,7 @@ function StudentForm({
       titleHelp={
         student
           ? "Update the student's admission record."
-          : "Creates the student record and a linked student identity. Login remains disabled until it is activated later."
+          : "Creates the student record and a linked student identity with no usable password. For portal access, record an email the student can receive. They use Set Up or Reset Password to verify that email and choose a private password once student login is enabled."
       }
       formError={formErrorFrom(state.error)}
       isSubmitting={state.isLoading}

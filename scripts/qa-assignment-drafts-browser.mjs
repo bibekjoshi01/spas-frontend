@@ -10,7 +10,7 @@ import assert from "node:assert/strict"
 
 const root = fileURLToPath(new URL("../", import.meta.url))
 const backendRoot =
-  process.env.SPAS_BACKEND_DIR || resolve(root, "../ims-backend")
+  process.env.SPAS_BACKEND_DIR || resolve(root, "../spas-backend")
 const pause = (ms) => new Promise((r) => setTimeout(r, ms))
 let scenario = "success"
 const gatewayCalls = []

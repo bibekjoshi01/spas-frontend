@@ -378,7 +378,7 @@ function ManagementTodayPanel({
         <div className="flex items-center justify-between gap-3 border-b bg-band-warn px-3 py-2.5">
           <div>
             <h3 className="text-sm font-semibold">Classes to Review</h3>
-            <p className="text-xs text-band-warn-foreground/70">
+            <p className="text-xs text-band-warn-foreground">
               Expected classes without a record. These are not student absences.
             </p>
           </div>

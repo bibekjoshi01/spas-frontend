@@ -92,9 +92,9 @@ export function LoginForm() {
           <Label htmlFor="password">Password</Label>
           <Link
             to="/forgot-password"
-            className="text-xs font-medium text-primary hover:underline"
+            className="text-xs font-medium text-primary hover:underline dark:text-blue-300"
           >
-            Forgot Password?
+            Set Up or Reset Password
           </Link>
         </div>
         <PasswordInput

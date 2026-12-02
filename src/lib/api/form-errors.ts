@@ -39,6 +39,7 @@ export function formErrorFrom(error: unknown): string | null {
   if (!error || typeof error !== "object") return null
 
   const data = (error as { data?: unknown }).data
+  if (typeof data === "string") return data
   if (!data || typeof data !== "object") return null
 
   const record = data as Record<string, unknown>

@@ -3,6 +3,7 @@ import axios from "axios"
 import {
   ArrowLeft,
   CheckCircle2,
+  Info,
   KeyRound,
   Mail,
   ShieldCheck,
@@ -13,6 +14,11 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { PasswordInput } from "@/components/ui/password-input"
 import { Label } from "@/components/ui/label"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 import { BrandLogo } from "@/pages/auth/login/components/brand-logo"
 import {
   confirmPasswordReset,
@@ -190,13 +196,12 @@ export default function ForgotPasswordPage() {
               }}
             >
               <Mail className="mb-4 size-5 text-primary" />
-              <h1 className="font-heading text-2xl font-bold tracking-tight">
-                Reset Your Password
-              </h1>
-              <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                Enter the username or email connected to your SPAS account.
-                We’ll email a six-digit code if the account is active.
-              </p>
+              <div className="flex items-center gap-2">
+                <h1 className="font-heading text-2xl font-bold tracking-tight">
+                  Set Up or Reset Your Password
+                </h1>
+                <PasswordSetupHelp />
+              </div>
               <div className="mt-6 space-y-[5px]">
                 <Label htmlFor="reset-persona">Username or Email</Label>
                 <Input
@@ -279,7 +284,7 @@ export default function ForgotPasswordPage() {
                 </button>
                 <button
                   type="button"
-                  className="font-medium text-primary disabled:text-muted-foreground"
+                  className="font-medium text-primary disabled:text-muted-foreground dark:text-blue-300"
                   disabled={isSubmitting || resendSeconds > 0}
                   onClick={() => void sendCode()}
                 >
@@ -384,5 +389,34 @@ export default function ForgotPasswordPage() {
         </div>
       </div>
     </div>
+  )
+}
+
+function PasswordSetupHelp() {
+  const [open, setOpen] = useState(false)
+  return (
+    <Tooltip open={open} onOpenChange={setOpen}>
+      <TooltipTrigger asChild>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="size-8 shrink-0 text-muted-foreground"
+          aria-label="About password setup"
+          onClick={(event) => {
+            event.preventDefault()
+            setOpen(true)
+          }}
+        >
+          <Info className="size-4" aria-hidden />
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent className="max-w-72" side="bottom">
+        Enter your username or email. We’ll email a six-digit code if the
+        account is active. First-time students set their private password here.
+        If your college has not recorded an email you can access, contact your
+        administrator first.
+      </TooltipContent>
+    </Tooltip>
   )
 }

@@ -42,10 +42,10 @@ import { localDateKey } from "@/lib/utils/date"
 import { cn } from "@/lib/utils"
 
 const STATUS_STYLES: Record<AttendanceStatus, string> = {
-  PRESENT: "data-[active=true]:bg-emerald-600 data-[active=true]:text-white",
+  PRESENT: "data-[active=true]:bg-emerald-700 data-[active=true]:text-white",
   ABSENT: "data-[active=true]:bg-rose-600 data-[active=true]:text-white",
-  LATE: "data-[active=true]:bg-amber-500 data-[active=true]:text-white",
-  EXCUSED: "data-[active=true]:bg-sky-600 data-[active=true]:text-white",
+  LATE: "data-[active=true]:bg-amber-500 data-[active=true]:text-amber-950",
+  EXCUSED: "data-[active=true]:bg-sky-700 data-[active=true]:text-white",
 }
 
 export default function AttendanceSessionPage() {

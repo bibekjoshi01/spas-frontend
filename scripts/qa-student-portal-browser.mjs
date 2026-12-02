@@ -92,7 +92,7 @@ try {
   const click = async (label) => {
     assert(
       await evaluate(
-        `(()=>{const scope=[...document.querySelectorAll('[role=dialog]')].at(-1)??document;const element=[...scope.querySelectorAll('button,a')].find(e=>e.getClientRects().length&&(e.textContent.trim()===${JSON.stringify(label)}||e.getAttribute('aria-label')===${JSON.stringify(label)}));element?.click();return !!element})()`
+        `(()=>{const scope=[...document.querySelectorAll('[role=dialog]')].at(-1)??document;const element=[...scope.querySelectorAll('button,a')].find(e=>e.getClientRects().length&&(e.textContent.trim()===${JSON.stringify(label)}||e.getAttribute('aria-label')?.split(' — ').includes(${JSON.stringify(label)})));element?.click();return !!element})()`
       ),
       `Missing visible action: ${label}`
     )
@@ -290,7 +290,7 @@ try {
   await waitText("वैशाख")
   assert(
     await evaluate(
-      `document.querySelector('nav[aria-label="Primary mobile navigation"] [aria-label="Academic Calendar"]').getAttribute('aria-current')==='page'`
+      `document.querySelector('nav[aria-label="Primary mobile navigation"] [aria-label$="Academic Calendar"]').getAttribute('aria-current')==='page'`
     )
   )
   // A STUDENT role always wins over accidental cached staff flags.
