@@ -207,7 +207,7 @@ export default function StudentDashboard() {
                 <Card>
                   <CardHeader>
                     <div className="flex items-center gap-2">
-                      <CardTitle className="text-lg leading-snug font-bold">
+                      <CardTitle className="text-base leading-snug font-bold">
                         Current Attendance
                       </CardTitle>
                       <AttendanceHelp threshold={threshold} />
@@ -266,7 +266,7 @@ export default function StudentDashboard() {
                 <div className="grid gap-4 md:grid-cols-2">
                   <Card>
                     <CardHeader>
-                      <CardTitle className="text-lg leading-snug font-bold">
+                      <CardTitle className="text-base leading-snug font-bold">
                         Upcoming Assessments
                       </CardTitle>
                     </CardHeader>
@@ -308,7 +308,7 @@ export default function StudentDashboard() {
                   </Card>
                   <Card>
                     <CardHeader>
-                      <CardTitle className="text-lg leading-snug font-bold">
+                      <CardTitle className="text-base leading-snug font-bold">
                         Assignments to Follow Up
                       </CardTitle>
                     </CardHeader>
@@ -597,8 +597,8 @@ function Metric({
   return (
     <Card className="border py-0">
       <CardContent className="flex min-w-0 items-stretch gap-3 p-3 sm:gap-2 lg:gap-3">
-        <div className="flex w-12 shrink-0 items-center justify-center rounded-md bg-primary/5 text-primary sm:w-10 lg:w-12">
-          <Icon className="size-10 sm:size-9 lg:size-10" aria-hidden />
+        <div className="flex w-10 shrink-0 items-center justify-center rounded-md bg-primary/5 text-primary sm:w-9 lg:w-10">
+          <Icon className="size-8 sm:size-7 lg:size-8" aria-hidden />
         </div>
         <div className="min-w-0 self-center">
           <p className="text-xs text-muted-foreground">{label}</p>
