@@ -70,15 +70,27 @@ export function StudentSubjectDialog({
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="flex max-h-[calc(100dvh-1rem)] w-[calc(100%-2rem)] flex-col gap-3 overflow-hidden p-4 sm:max-w-4xl sm:p-5 [&>[data-slot=dialog-close]]:size-11">
-        <DialogHeading
-          title={
-            data && !query.error
-              ? `${data.class.code} · ${data.class.name}`
-              : "My Subject Record"
-          }
-          help="Your marks, assignments and attendance for this subject."
-          className="shrink-0 pr-10 [&_h2]:line-clamp-2"
-        />
+        <div className="flex shrink-0 flex-wrap items-start gap-2 pr-10">
+          <DialogHeading
+            title={
+              data && !query.error
+                ? `${data.class.code} · ${data.class.name}`
+                : "My Subject Record"
+            }
+            help="Your marks, assignments and attendance for this subject."
+            className="min-w-0 flex-1 basis-52 pr-0 [&_h2]:line-clamp-2"
+          />
+          {data && !query.error && (
+            <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
+              <Badge variant="secondary">
+                Semester {data.semester} ·{" "}
+                {formatStatusLabel(data.semesterStatus)}
+              </Badge>
+              <Badge variant="outline">{data.class.creditHours} credits</Badge>
+              {data.isRetake && <Badge variant="outline">Retake</Badge>}
+            </div>
+          )}
+        </div>
         {data && !query.error && (
           <nav
             className="grid shrink-0 grid-cols-2 gap-2 sm:grid-cols-4"
@@ -111,16 +123,6 @@ export function StudentSubjectDialog({
           >
             {data && (
               <div className="space-y-5">
-                <div className="flex flex-wrap gap-2">
-                  <Badge variant="secondary">
-                    Semester {data.semester} ·{" "}
-                    {formatStatusLabel(data.semesterStatus)}
-                  </Badge>
-                  <Badge variant="outline">
-                    {data.class.creditHours} credits
-                  </Badge>
-                  {data.isRetake && <Badge variant="outline">Retake</Badge>}
-                </div>
                 <p className="text-sm text-muted-foreground">
                   Teacher: {data.class.teacher.fullName || "Name Unavailable"} ·
                   Progress:{" "}

@@ -146,6 +146,30 @@ try {
   )
   assert(await evaluate("document.body.textContent.includes('Past Due Date')"))
   assert(
+    !(await evaluate(
+      "document.body.textContent.includes('Each subject requires')"
+    )),
+    "Attendance explanation still clutters the overview"
+  )
+  await click("About current attendance")
+  await waitText("Each subject requires 75% attendance.")
+  await send("Input.dispatchKeyEvent", {
+    type: "keyDown",
+    key: "Escape",
+    code: "Escape",
+    windowsVirtualKeyCode: 27,
+  })
+  await send("Input.dispatchKeyEvent", {
+    type: "keyUp",
+    key: "Escape",
+    code: "Escape",
+    windowsVirtualKeyCode: 27,
+  })
+  await waitFor(
+    `!document.querySelector('[data-slot="tooltip-content"]')`,
+    "Attendance help did not close"
+  )
+  assert(
     await evaluate(
       `(()=>{const links=[...document.querySelectorAll('nav[aria-label="Primary mobile navigation"] button')];return links.length===5&&links.every(e=>e.getBoundingClientRect().height>=44)})()`
     ),

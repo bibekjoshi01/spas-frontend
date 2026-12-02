@@ -1,6 +1,12 @@
 import { useState } from "react"
 import { Link, useSearchParams } from "react-router-dom"
-import { BookOpen, CalendarDays, GraduationCap, RefreshCw } from "lucide-react"
+import {
+  BookOpen,
+  CalendarDays,
+  GraduationCap,
+  Info,
+  RefreshCw,
+} from "lucide-react"
 
 import { AttendanceMeter } from "@/components/attendance-meter"
 import { AssignmentDetailsDialog } from "@/components/assignment-details-dialog"
@@ -11,6 +17,12 @@ import { StudentStatusBadge } from "@/components/student-status-badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 import {
   Select,
   SelectContent,
@@ -167,7 +179,7 @@ export default function StudentDashboard() {
             {section === "overview" && (
               <>
                 <section
-                  className="grid grid-cols-3 gap-2 sm:gap-3"
+                  className="grid gap-2 sm:grid-cols-3 sm:gap-3"
                   aria-label="My Current Progress"
                 >
                   <Metric
@@ -194,14 +206,14 @@ export default function StudentDashboard() {
                 </section>
                 <Card>
                   <CardHeader>
-                    <CardTitle>Current Attendance</CardTitle>
+                    <div className="flex items-center gap-2">
+                      <CardTitle className="text-lg leading-snug font-bold">
+                        Current Attendance
+                      </CardTitle>
+                      <AttendanceHelp threshold={threshold} />
+                    </div>
                   </CardHeader>
                   <CardContent className="space-y-4">
-                    <p className="text-sm text-muted-foreground">
-                      Each subject requires {formatPercentage(threshold)}{" "}
-                      attendance. Present and late classes count as attended;
-                      excused absences do not.
-                    </p>
                     {!current.length && (
                       <p className="text-sm text-muted-foreground">
                         No current subjects. You can still view previous and
@@ -254,7 +266,9 @@ export default function StudentDashboard() {
                 <div className="grid gap-4 md:grid-cols-2">
                   <Card>
                     <CardHeader>
-                      <CardTitle>Upcoming Assessments</CardTitle>
+                      <CardTitle className="text-lg leading-snug font-bold">
+                        Upcoming Assessments
+                      </CardTitle>
                     </CardHeader>
                     <CardContent>
                       <ul className="space-y-3">
@@ -294,7 +308,9 @@ export default function StudentDashboard() {
                   </Card>
                   <Card>
                     <CardHeader>
-                      <CardTitle>Assignments to Follow Up</CardTitle>
+                      <CardTitle className="text-lg leading-snug font-bold">
+                        Assignments to Follow Up
+                      </CardTitle>
                     </CardHeader>
                     <CardContent>
                       <p className="mb-3 text-xs text-muted-foreground">
@@ -580,13 +596,50 @@ function Metric({
 }) {
   return (
     <Card className="border py-0">
-      <CardContent className="flex min-w-0 flex-col items-start gap-2 p-3 sm:flex-row sm:items-center">
-        <Icon className="size-6 shrink-0 text-primary" aria-hidden />
-        <div className="min-w-0">
+      <CardContent className="flex min-w-0 items-stretch gap-3 p-3 sm:gap-2 lg:gap-3">
+        <div className="flex w-12 shrink-0 items-center justify-center rounded-md bg-primary/5 text-primary sm:w-10 lg:w-12">
+          <Icon className="size-10 sm:size-9 lg:size-10" aria-hidden />
+        </div>
+        <div className="min-w-0 self-center">
           <p className="text-xs text-muted-foreground">{label}</p>
           <p className="mt-1 text-lg font-semibold tabular-nums">{value}</p>
         </div>
       </CardContent>
     </Card>
+  )
+}
+
+function AttendanceHelp({ threshold }: { threshold: number }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <TooltipProvider>
+      <Tooltip open={open} onOpenChange={setOpen}>
+        <TooltipTrigger asChild>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="size-11 shrink-0 text-muted-foreground"
+            aria-label="About current attendance"
+            onClick={(event) => {
+              // Radix normally closes on click; allow students to tap for help.
+              event.preventDefault()
+              setOpen(true)
+            }}
+          >
+            <Info className="size-4" aria-hidden />
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent
+          side="bottom"
+          align="start"
+          sideOffset={6}
+          className="max-w-72"
+        >
+          Each subject requires {formatPercentage(threshold)} attendance.
+          Present and late classes count as attended; excused absences do not.
+        </TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
   )
 }
