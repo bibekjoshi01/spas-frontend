@@ -267,7 +267,7 @@ function EntryForm({
           value={note}
           onChange={(event) => setNote(event.target.value)}
           rows={3}
-          className="w-full rounded-sm border border-input bg-card px-2.5 py-1.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:bg-input/30"
+          className="w-full rounded-sm border border-input bg-card px-2.5 py-1.5 text-sm outline-none placeholder:text-muted-foreground/75 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:bg-input/30"
           placeholder="Campus closed for the festival."
         />
       </Field>

@@ -138,7 +138,7 @@ export function Combobox({
           )}
         >
           <span
-            className={cn("truncate", !selected && "text-muted-foreground")}
+            className={cn("truncate", !selected && "text-muted-foreground/75")}
           >
             {selected?.label ?? placeholder}
           </span>
@@ -182,7 +182,7 @@ export function Combobox({
               onKeyDown={onKeyDown}
               placeholder={searchPlaceholder}
               aria-label={searchPlaceholder}
-              className="h-9 w-full min-w-0 bg-transparent text-base outline-none placeholder:text-muted-foreground md:text-sm"
+              className="h-9 w-full min-w-0 bg-transparent text-base outline-none placeholder:text-muted-foreground/75 md:text-sm"
             />
           </div>
 
