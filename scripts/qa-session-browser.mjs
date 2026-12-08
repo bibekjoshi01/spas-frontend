@@ -123,11 +123,20 @@ try {
   )
   await pause(200)
   await evaluate(
+    `window.importDialog=document.querySelector('[role="dialog"]');window.importOverlay=document.querySelector('[data-slot="dialog-overlay"]');void 0`
+  )
+  await evaluate(
     `document.querySelector('[aria-label="Batch to import into"]').click()`
   )
   await pause(200)
   await evaluate(`document.querySelector('[role="option"]').click()`)
   await pause(200)
+  assert(
+    await evaluate(
+      `window.importDialog===document.querySelector('[role="dialog"]') && window.importOverlay===document.querySelector('[data-slot="dialog-overlay"]')`
+    ),
+    "Choosing a batch recreated the import modal"
+  )
   await evaluate(
     `window.release=null;window.hold=true;window.holdPreview=true;window.dispatchEvent(new Event('focus'));window.chooseCsv()`
   )
@@ -344,6 +353,94 @@ try {
   )
   console.log(
     "Passed: no protected render before validation; expired access restored with refresh; invalid login preserves session; transient refresh failure supports retry; teacher denied admin route; logout clears cached records."
+  )
+
+  await evaluate(
+    `window.profileOverrides={isSuperuser:true};window.holdRefresh=false;window.mount('/subjects')`
+  )
+  await pause(700)
+  await evaluate(
+    `[...document.querySelectorAll('button')].find(b=>b.textContent==='Import').click()`
+  )
+  await pause(250)
+  await evaluate(
+    `window.importDialog=document.querySelector('[role="dialog"]');window.importOverlay=document.querySelector('[data-slot="dialog-overlay"]');window.programTrigger=document.querySelector('[aria-label="Program to import into"]');void 0`
+  )
+  const selectProgram = async (index) => {
+    await evaluate(`window.programTrigger.click()`)
+    await pause(200)
+    await evaluate(
+      `document.querySelectorAll('[role="option"]')[${index}].click()`
+    )
+    await pause(250)
+    assert(
+      await evaluate(
+        `window.importDialog===document.querySelector('[role="dialog"]') && window.importOverlay===document.querySelector('[data-slot="dialog-overlay"]') && window.programTrigger===document.querySelector('[aria-label="Program to import into"]')`
+      ),
+      "Choosing a program recreated the import modal or its selector"
+    )
+    assert(
+      await evaluate(`document.activeElement===window.programTrigger`),
+      "Choosing a program lost focus"
+    )
+  }
+  await selectProgram(0)
+  await evaluate(
+    `window.holdPreview=true;window.releasePreview=null;window.chooseCsv('old-program.csv')`
+  )
+  for (let i = 0; i < 100; i++) {
+    if (await evaluate("Boolean(window.releasePreview)")) break
+    await pause(50)
+  }
+  assert(await evaluate("Boolean(window.releasePreview)"))
+  await selectProgram(1)
+  await evaluate(`window.holdPreview=false;window.releasePreview()`)
+  await pause(350)
+  assert(
+    await evaluate(
+      `document.querySelector('input[type="file"]').files.length===0 && !window.importDialog.textContent.includes('old-program.csv') && !window.importDialog.textContent.includes('To Create') && [...window.importDialog.querySelectorAll('button')].find(b=>b.textContent==='Import').disabled`
+    ),
+    "A previous program's preview survived the destination change"
+  )
+  await evaluate(`window.chooseCsv('new-program.csv')`)
+  await pause(350)
+  assert(
+    await evaluate(
+      `Boolean([...window.importDialog.querySelectorAll('button')].find(b=>b.textContent==='Import 1 subject' && !b.disabled))`
+    )
+  )
+  await selectProgram(0)
+  assert(
+    await evaluate(
+      `!window.importDialog.textContent.includes('new-program.csv') && !window.importDialog.textContent.includes('To Create')`
+    ),
+    "A completed preview survived the destination change"
+  )
+  await evaluate(`window.chooseCsv('confirmed-program.csv')`)
+  await pause(350)
+  await evaluate(
+    `[...window.importDialog.querySelectorAll('button')].find(b=>b.textContent==='Import 1 subject').click()`
+  )
+  await pause(500)
+  assert.deepEqual(await evaluate("window.importRequests"), [
+    { commit: false, program: "1", file: "old-program.csv" },
+    { commit: false, program: "2", file: "new-program.csv" },
+    { commit: false, program: "1", file: "confirmed-program.csv" },
+    { commit: true, program: "1", file: "confirmed-program.csv" },
+  ])
+  assert.equal(await evaluate("document.querySelector('[role=dialog]')"), null)
+  await evaluate(
+    `[...document.querySelectorAll('button')].find(b=>b.textContent==='Import').click()`
+  )
+  await pause(250)
+  assert(
+    await evaluate(
+      `document.querySelector('input[type="file"]').files.length===0 && !document.querySelector('[role="dialog"]').textContent.includes('To Create')`
+    ),
+    "Reopening retained an old preview"
+  )
+  console.log(
+    "Passed: subject and student destination changes keep the modal mounted and focused; changing programs clears pending and completed previews; only the freshly previewed file can be committed."
   )
 } finally {
   socket?.close()

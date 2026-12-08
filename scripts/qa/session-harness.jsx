@@ -99,11 +99,16 @@ axios.defaults.adapter = async (config) => {
       )
     return response({ ...profile, ...w.profileOverrides })
   }
-  if (config.url?.endsWith("/students/import")) {
+  if (
+    config.url?.endsWith("/students/import") ||
+    config.url?.endsWith("/subjects/import")
+  ) {
     const commit = config.data.get("commit") === "true"
     w.importRequests.push({
       commit,
-      batch: config.data.get("batch"),
+      ...(config.url.endsWith("/subjects/import")
+        ? { program: config.data.get("program") }
+        : { batch: config.data.get("batch") }),
       file: config.data.get("file").name,
     })
     if (w.holdPreview && !commit)
@@ -153,7 +158,20 @@ axios.defaults.adapter = async (config) => {
         },
       ],
     })
-  if (config.url?.endsWith("/students") || config.url?.endsWith("/programs"))
+  if (config.url?.endsWith("/programs"))
+    return response({
+      count: 2,
+      results: [
+        {
+          id: 1,
+          code: "BEI",
+          name: "Electronics Engineering",
+          totalSemesters: 8,
+        },
+        { id: 2, code: "BCT", name: "Computer Engineering", totalSemesters: 8 },
+      ],
+    })
+  if (config.url?.endsWith("/students") || config.url?.endsWith("/subjects"))
     return response({ count: 0, results: [] })
   if (config.url?.endsWith("/private-test"))
     await new Promise((resolve) => {
@@ -185,6 +203,8 @@ const { loginRequest } = await import("/src/pages/auth/redux/auth.api.ts")
 const { rootAPI } = await import("/src/lib/redux/api-slice.ts")
 const { StudentsSection } =
   await import("/src/pages/people/sections/students.tsx")
+const { SubjectsSection } =
+  await import("/src/pages/academics/sections/subjects.tsx")
 await import("/src/lib/api/teaching.api.ts")
 let root
 let host
@@ -225,6 +245,7 @@ w.mount = async (path = "/workspace") => {
             <Route element={<AuthGuard />}>
               <Route path="/workspace" element={<Workspace />} />
               <Route path="/dashboard" element={<Workspace />} />
+              <Route path="/subjects" element={<SubjectsSection />} />
               <Route
                 path="/students"
                 element={

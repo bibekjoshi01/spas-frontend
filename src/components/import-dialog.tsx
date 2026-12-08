@@ -29,13 +29,9 @@ interface ImportDialogProps {
   noun: { one: string; many: string }
   /** Where the rows will land — a batch, a program — chosen by the page. */
   preface?: ReactNode
-  /**
-   * False while that choice is still outstanding.
-   *
-   * A preview describes one file landing in one place, so when the
-   * destination changes the caller should remount this with a new `key`
-   * rather than leave a preview that is no longer about anything on screen.
-   */
+  /** Resets the file and preview when the destination changes, keeping the dialog mounted. */
+  destinationKey?: string
+  /** False while that choice is still outstanding. */
   ready?: boolean
 }
 
@@ -52,32 +48,48 @@ export function ImportDialog({
   onOpenChange,
   title,
   description,
+  preface,
+  destinationKey,
+  ...props
+}: ImportDialogProps) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-3xl">
+        <DialogHeading title={title} help={description} />
+        {preface}
+        <ImportForm
+          key={`${open}:${destinationKey ?? ""}`}
+          {...props}
+          onClose={() => onOpenChange(false)}
+        />
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+function ImportForm({
   templatePath,
   templateFilename,
   onPreview,
   onCommit,
   noun,
-  preface,
   ready = true,
-}: ImportDialogProps) {
+  onClose,
+}: Pick<
+  ImportDialogProps,
+  | "templatePath"
+  | "templateFilename"
+  | "onPreview"
+  | "onCommit"
+  | "noun"
+  | "ready"
+> & { onClose: () => void }) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [file, setFile] = useState<File | null>(null)
   const [result, setResult] = useState<ImportResult | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [isReading, setIsReading] = useState(false)
   const [isImporting, setIsImporting] = useState(false)
-
-  const reset = () => {
-    setFile(null)
-    setResult(null)
-    setError(null)
-    if (inputRef.current) inputRef.current.value = ""
-  }
-
-  const close = (next: boolean) => {
-    if (!next) reset()
-    onOpenChange(next)
-  }
 
   const choose = async (chosen: File | undefined) => {
     if (!chosen) return
@@ -106,7 +118,7 @@ export function ImportDialog({
             : noun.many
         }.`
       )
-      close(false)
+      onClose()
     } catch (cause) {
       setError(apiErrorMessage(cause))
     } finally {
@@ -134,120 +146,114 @@ export function ImportDialog({
   const canImport = Boolean(summary && summary.error === 0 && summary.total > 0)
 
   return (
-    <Dialog open={open} onOpenChange={close}>
-      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-3xl">
-        <DialogHeading title={title} help={description} />
-
-        <div className="space-y-4">
-          {preface}
-
-          <div className="flex flex-wrap items-center gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => inputRef.current?.click()}
-              disabled={!ready || isReading || isImporting}
-            >
-              <FileSpreadsheet className="size-4" aria-hidden />
-              {file ? "Choose Another File" : "Choose a File"}
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => void downloadTemplate()}
-            >
-              <Download className="size-4" aria-hidden />
-              Download Template
-            </Button>
-            <input
-              ref={inputRef}
-              type="file"
-              accept={ACCEPT}
-              className="sr-only"
-              onChange={(event) => void choose(event.target.files?.[0])}
-            />
-            {file && (
-              <span className="text-sm text-muted-foreground">{file.name}</span>
-            )}
-          </div>
-
-          {isReading && (
-            <p className="flex items-center gap-2 text-sm text-muted-foreground">
-              <InlineSpinner /> Checking every row…
-            </p>
-          )}
-
-          {error && (
-            <p className="rounded-sm border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive">
-              {error}
-            </p>
-          )}
-
-          {summary && (
-            <>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                <Tally label="Rows" value={summary.total} />
-                <Tally label="To Create" value={summary.create} tone="create" />
-                <Tally label="To Update" value={summary.update} tone="update" />
-                <Tally label="Errors" value={summary.error} tone="error" />
-              </div>
-
-              {result?.columns.ignored.length ? (
-                <p className="text-xs text-muted-foreground">
-                  Ignored columns: {result.columns.ignored.join(", ")}
-                </p>
-              ) : null}
-
-              <div className="max-h-72 overflow-y-auto rounded-sm border">
-                <table className="w-full bg-table-surface text-sm">
-                  <thead className="sticky top-0 bg-table-header text-table-header-foreground">
-                    <tr className="text-left">
-                      <th className="w-14 px-2 py-1.5 font-medium">Row</th>
-                      <th className="px-2 py-1.5 font-medium">Record</th>
-                      <th className="px-2 py-1.5 font-medium">Outcome</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y">
-                    {result?.rows.map((row) => (
-                      <ResultRow key={row.row} row={row} />
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-
-              {summary.error > 0 && (
-                <p className="text-sm text-destructive">
-                  Nothing will be imported until every row is fixed. Correct the
-                  file and choose it again.
-                </p>
-              )}
-            </>
-          )}
-        </div>
-
-        <DialogFooter>
-          <Button type="button" variant="outline" onClick={() => close(false)}>
-            Cancel
+    <>
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => inputRef.current?.click()}
+            disabled={!ready || isReading || isImporting}
+          >
+            <FileSpreadsheet className="size-4" aria-hidden />
+            {file ? "Choose Another File" : "Choose a File"}
           </Button>
           <Button
             type="button"
-            onClick={() => void commit()}
-            disabled={!canImport || isImporting || isReading}
+            variant="ghost"
+            size="sm"
+            onClick={() => void downloadTemplate()}
           >
-            {isImporting ? (
-              <InlineSpinner />
-            ) : (
-              <Upload className="size-4" aria-hidden />
-            )}
-            {summary && canImport
-              ? `Import ${summary.total} ${summary.total === 1 ? noun.one : noun.many}`
-              : "Import"}
+            <Download className="size-4" aria-hidden />
+            Download Template
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+          <input
+            ref={inputRef}
+            type="file"
+            accept={ACCEPT}
+            className="sr-only"
+            onChange={(event) => void choose(event.target.files?.[0])}
+          />
+          {file && (
+            <span className="text-sm text-muted-foreground">{file.name}</span>
+          )}
+        </div>
+
+        {isReading && (
+          <p className="flex items-center gap-2 text-sm text-muted-foreground">
+            <InlineSpinner /> Checking every row…
+          </p>
+        )}
+
+        {error && (
+          <p className="rounded-sm border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive">
+            {error}
+          </p>
+        )}
+
+        {summary && (
+          <>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              <Tally label="Rows" value={summary.total} />
+              <Tally label="To Create" value={summary.create} tone="create" />
+              <Tally label="To Update" value={summary.update} tone="update" />
+              <Tally label="Errors" value={summary.error} tone="error" />
+            </div>
+
+            {result?.columns.ignored.length ? (
+              <p className="text-xs text-muted-foreground">
+                Ignored columns: {result.columns.ignored.join(", ")}
+              </p>
+            ) : null}
+
+            <div className="max-h-72 overflow-y-auto rounded-sm border">
+              <table className="w-full bg-table-surface text-sm">
+                <thead className="sticky top-0 bg-table-header text-table-header-foreground">
+                  <tr className="text-left">
+                    <th className="w-14 px-2 py-1.5 font-medium">Row</th>
+                    <th className="px-2 py-1.5 font-medium">Record</th>
+                    <th className="px-2 py-1.5 font-medium">Outcome</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y">
+                  {result?.rows.map((row) => (
+                    <ResultRow key={row.row} row={row} />
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {summary.error > 0 && (
+              <p className="text-sm text-destructive">
+                Nothing will be imported until every row is fixed. Correct the
+                file and choose it again.
+              </p>
+            )}
+          </>
+        )}
+      </div>
+
+      <DialogFooter>
+        <Button type="button" variant="outline" onClick={onClose}>
+          Cancel
+        </Button>
+        <Button
+          type="button"
+          onClick={() => void commit()}
+          disabled={!canImport || isImporting || isReading}
+        >
+          {isImporting ? (
+            <InlineSpinner />
+          ) : (
+            <Upload className="size-4" aria-hidden />
+          )}
+          {summary && canImport
+            ? `Import ${summary.total} ${summary.total === 1 ? noun.one : noun.many}`
+            : "Import"}
+        </Button>
+      </DialogFooter>
+    </>
   )
 }
 

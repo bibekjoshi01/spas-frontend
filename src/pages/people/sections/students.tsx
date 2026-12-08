@@ -319,7 +319,7 @@ export function StudentsSection() {
       {isCreating && <StudentForm onClose={() => setIsCreating(false)} />}
 
       <ImportDialog
-        key={importBatch}
+        destinationKey={importBatch}
         open={isImporting}
         onOpenChange={setIsImporting}
         title="Import Students"

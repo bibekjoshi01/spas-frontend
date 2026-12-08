@@ -272,7 +272,7 @@ export function SubjectsSection() {
       {isCreating && <SubjectForm onClose={() => setIsCreating(false)} />}
 
       <ImportDialog
-        key={importProgram}
+        destinationKey={importProgram}
         open={isImporting}
         onOpenChange={setIsImporting}
         title="Import Subjects"

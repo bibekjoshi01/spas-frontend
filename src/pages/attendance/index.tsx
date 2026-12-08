@@ -95,18 +95,10 @@ export default function AttendancePage() {
     { allocation: allocation ?? 0, date: selectedKey },
     { skip: !allocation }
   )
-  const todayDay = useGetClassCalendarDayQuery(
-    { allocation: allocation ?? 0, date: toDateKey(today) },
-    { skip: !allocation }
-  )
   const selectedOpen =
     selectedDay.currentData?.isExpected &&
     !selectedDay.isFetching &&
     !selectedDay.isError
-  const todayOpen =
-    todayDay.currentData?.isExpected &&
-    !todayDay.isFetching &&
-    !todayDay.isError
   const selectedSessions =
     sessions.data?.results
       .filter((session) => session.date === selectedKey)
@@ -131,9 +123,6 @@ export default function AttendancePage() {
   const todayKey = toDateKey(today)
   const todaySessions =
     sessions.data?.results.filter((session) => session.date === todayKey) ?? []
-  const todayHref = todaySessions[0]
-    ? `/attendance/${allocation}/${todayKey}?period=${todaySessions[0].period}`
-    : `/attendance/${allocation}/${todayKey}`
 
   const viewTodayInline = () => {
     if (!allocation || !todaySessions[0]) return
@@ -188,19 +177,6 @@ export default function AttendancePage() {
           label="Select Class"
           className="w-52 sm:w-56 lg:w-[28rem]"
         />
-        {allocation &&
-          isWritable &&
-          todayIsInSemester &&
-          !todaySessions.length &&
-          canAddAttendance &&
-          todayOpen && (
-            <Button asChild size="sm" className="sm:ml-auto">
-              <Link to={todayHref}>
-                <Plus className="size-4" aria-hidden />
-                Take Attendance Today
-              </Link>
-            </Button>
-          )}
       </div>
 
       <QueryState
