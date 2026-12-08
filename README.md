@@ -133,6 +133,10 @@ Nepali text shaping across devices; PDF text is not selectable.
 
 ## Deployment
 
+For the current VPS setup, follow [Deploy frontend changes](docs/deployment.md):
+build locally, upload with SCP, activate a release, verify it, and roll back if
+needed. It also records the manual certificate renewal steps.
+
 `yarn build` emits static files to `dist/`. Any static host works, with two
 requirements:
 
