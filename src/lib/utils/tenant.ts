@@ -26,8 +26,8 @@ function hostParts(hostname: string): string[] {
 /**
  * The college slug for the host the app is being served from.
  *
- * `client1.localhost` and `client1.operon.app` both yield "client1"; a bare
- * `localhost` or `operon.app` yields null, meaning "no college addressed".
+ * `client1.localhost` and `client1.spas.app` both yield "client1"; a bare
+ * `localhost` or `spas.app` yields null, meaning "no college addressed".
  */
 export function getTenantSlug(
   hostname = window.location.hostname
