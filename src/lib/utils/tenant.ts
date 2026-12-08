@@ -23,6 +23,14 @@ function hostParts(hostname: string): string[] {
   return hostname.split(".").filter(Boolean)
 }
 
+function configuredAppDomain(): string | undefined {
+  return (
+    import.meta.env.VITE_PUBLIC_APP_DOMAIN?.trim()
+      .toLowerCase()
+      .replace(/^\.+|\.+$/g, "") || undefined
+  )
+}
+
 /**
  * The college slug for the host the app is being served from.
  *
@@ -35,10 +43,27 @@ export function getTenantSlug(
   const explicit = import.meta.env.VITE_TENANT_SLUG
   if (explicit) return explicit
 
+  hostname = hostname.toLowerCase().replace(/\.$/, "")
+  const appDomain = configuredAppDomain()
+  if (appDomain) {
+    const suffix = `.${appDomain}`
+    if (!hostname.endsWith(suffix)) return null
+
+    const candidate = hostname.slice(0, -suffix.length)
+    if (
+      !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(candidate) ||
+      RESERVED_SUBDOMAINS.has(candidate)
+    ) {
+      return null
+    }
+
+    return candidate
+  }
+
   const parts = hostParts(hostname)
 
   // An IP address never carries a subdomain.
-  if (/^\d+(\.\d+)*$/.test(hostname)) return null
+  if (/^\d+(\.\d+)*$/.test(hostname) || hostname.includes(":")) return null
 
   const isLocal = parts[parts.length - 1] === "localhost"
   const minimumParts = isLocal ? 2 : 3
@@ -136,7 +161,9 @@ export async function tenantExists(): Promise<boolean | null> {
 export function getPlatformAppUrl(): string {
   const parts = hostParts(window.location.hostname)
   const tenant = getTenantSlug()
-  const hostname = tenant ? parts.slice(1).join(".") : parts.join(".")
+  const hostname =
+    configuredAppDomain() ??
+    (tenant ? parts.slice(1).join(".") : parts.join("."))
   const port = window.location.port ? `:${window.location.port}` : ""
 
   return `${window.location.protocol}//${hostname}${port}/`
@@ -145,10 +172,9 @@ export function getPlatformAppUrl(): string {
 /** Builds the app URL for another college, used by the tenant switcher. */
 export function urlForTenant(slug: string): string {
   const parts = hostParts(window.location.hostname)
-  const isLocal = parts[parts.length - 1] === "localhost"
   const rootParts = getTenantSlug() ? parts.slice(1) : parts
-  const root = rootParts.join(".")
+  const root = configuredAppDomain() ?? rootParts.join(".")
   const port = window.location.port ? `:${window.location.port}` : ""
 
-  return `${window.location.protocol}//${slug}.${root}${port}${isLocal ? "" : ""}/`
+  return `${window.location.protocol}//${slug}.${root}${port}/`
 }

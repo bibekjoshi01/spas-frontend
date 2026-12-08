@@ -20,6 +20,11 @@ product — the app on `client1.<app-domain>` calls the API at
 **you must browse a subdomain, not a bare host**, or the app will stop and say
 no college was addressed.
 
+Set `VITE_PUBLIC_APP_DOMAIN` to the bare frontend base hostname. For example,
+`spas.kayobadger.com.np` is the frontend base and
+`client1.spas.kayobadger.com.np` selects `client1`. The base itself is not a
+tenant; foreign domains, nested tenant labels and reserved names are rejected.
+
 Locally that means `http://client1.localhost:3000`, not `http://localhost:3000`.
 `*.localhost` resolves to `127.0.0.1` in modern browsers with no `/etc/hosts`
 entry. To skip subdomains entirely, set `VITE_TENANT_SLUG` or `VITE_API_URL` in
@@ -141,9 +146,22 @@ build time, so a change needs a rebuild):
 
 ```
 VITE_PUBLIC_APP_HTTP_SCHEME=https://
-VITE_PUBLIC_APP_BASE_URL=api.example.edu
+VITE_PUBLIC_APP_BASE_URL=kayobadger.com.np/api
 VITE_PUBLIC_APP_API_VERSION=v1/internal
+VITE_PUBLIC_APP_DOMAIN=spas.kayobadger.com.np
 ```
+
+With this configuration, `client1.spas.kayobadger.com.np` calls
+`https://client1.kayobadger.com.np/api/v1/internal/`. Tenant discovery calls the
+public API at `https://kayobadger.com.np/api/v1/external/tenant-resolution`.
+Set the backend's `FRONTEND_DOMAIN=spas.kayobadger.com.np` so its CORS rules
+accept these frontend origins, while keeping its API domain suffix unchanged.
+The frontend needs DNS and a certificate for both `spas.kayobadger.com.np` and
+`*.spas.kayobadger.com.np`; a `*.kayobadger.com.np` certificate does not cover the
+extra tenant label. The same built `dist/` directory serves every frontend host.
+
+`yarn test:tenant` verifies base/tenant resolution, tenant switching, public API
+discovery, development overrides, and hostname isolation without a browser.
 
 Leave `VITE_API_URL` and `VITE_TENANT_SLUG` unset — they are local overrides
 that would pin production to a single college.
